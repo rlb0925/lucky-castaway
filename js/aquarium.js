@@ -102,6 +102,18 @@
     ctx.lineTo(w, h); ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,.06)';
     for (let i = 0; i < 40; i++) { ctx.beginPath(); ctx.arc((i * 97) % w, B.sand + 20 + ((i * 53) % 60), 2, 0, 7); ctx.fill(); }
+
+    // Submerged meadow: ribbon grass, soft coral fans and smooth pebble groups.
+    ctx.save();
+    for(let patch=0;patch<9;patch++){
+      const px=(patch*137+53)%w,base=B.sand-4+Math.sin(patch*2.1)*5;
+      ctx.globalAlpha=.5;ctx.fillStyle=patch%3?'#3d9c78':'#62b58c';
+      ctx.beginPath();ctx.ellipse(px,base+4,22,5,.04,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=patch%2?'#70d2a1':'#a0d8a8';ctx.lineWidth=2;
+      for(let blade=0;blade<5;blade++){const bx=px+(blade-2)*5,sway=Math.sin(t*1.5+patch+blade)*5;ctx.beginPath();ctx.moveTo(bx,base+4);ctx.quadraticCurveTo(bx+sway,base-10,bx+sway*1.4,base-20-(blade%3)*4);ctx.stroke();}
+    }
+    for(let peb=0;peb<28;peb++){const px=(peb*79+17)%w,py=B.sand+9+(peb%4)*9;ctx.fillStyle=peb%2?'rgba(190,190,165,.55)':'rgba(225,210,174,.52)';ctx.beginPath();ctx.ellipse(px,py,3+(peb%3),1.7,0,0,Math.PI*2);ctx.fill();}
+    ctx.restore();
     // decorations along the bottom
     const n = s.aqua.decor.length;
     s.aqua.decor.forEach((id, i) => {

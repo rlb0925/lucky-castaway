@@ -307,6 +307,34 @@
       }
     }
 
+
+    // Passing island traffic: a working fishing launch and a small inter-island ferry.
+    const drawPassingVessel=(x,y,scale,kind,phase)=>{
+      ctx.save();ctx.translate(x,y+Math.sin(t*1.25+phase)*2.4);ctx.scale(scale,scale);
+      ctx.globalAlpha=.94;
+      ctx.fillStyle='rgba(4,42,55,.18)';ctx.beginPath();ctx.ellipse(0,10,47,5,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=kind==='ferry'?'#244f58':'#694126';
+      ctx.beginPath();ctx.moveTo(-43,0);ctx.quadraticCurveTo(-28,15,26,10);ctx.lineTo(45,-1);ctx.quadraticCurveTo(5,4,-43,0);ctx.fill();
+      ctx.fillStyle=kind==='ferry'?'#f3e7c7':'#bd8050';
+      ctx.beginPath();ctx.moveTo(-32,-2);ctx.lineTo(32,-2);ctx.lineTo(24,7);ctx.lineTo(-24,7);ctx.closePath();ctx.fill();
+      if(kind==='ferry'){
+        ctx.fillStyle='#f8f2dc';G.rr(ctx,-13,-22,29,19,3);ctx.fill();
+        ctx.fillStyle='#78c5cb';for(let q=0;q<3;q++)ctx.fillRect(-9+q*8,-17,5,6);
+        ctx.fillStyle='#d45d48';ctx.fillRect(-15,-25,34,4);
+        ctx.strokeStyle='#fff4d4';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(2,-22);ctx.lineTo(2,-32);ctx.stroke();
+      }else{
+        ctx.strokeStyle='#58351f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(0,-31);ctx.stroke();
+        ctx.fillStyle='#f8e8c6';ctx.beginPath();ctx.moveTo(2,-29);ctx.lineTo(19,-7);ctx.lineTo(2,-7);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#d36d45';ctx.fillRect(-5,-9,10,5);
+      }
+      ctx.strokeStyle='rgba(238,255,250,.5)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-52,12);ctx.quadraticCurveTo(-30,17,-10,13);ctx.moveTo(26,13);ctx.quadraticCurveTo(48,17,62,11);ctx.stroke();
+      ctx.restore();
+    };
+    const ferryX=((t*10+240)%(w+220))-110;
+    drawPassingVessel(ferryX,h*.34,.72,'ferry',2.1);
+    const launchX=w-(((t*15+80)%(w+180))-90);
+    drawPassingVessel(launchX,h*.16,.48,'launch',.7);
+
     // Clip the tile ground to a softly irregular coastline so the island reads as one
     // continuous landform rather than a square pile of blocks.
     const coast = Farm.toScreen(iso(ISLAND_CX,ISLAND_CY).x,iso(ISLAND_CX,ISLAND_CY).y);
@@ -712,6 +740,29 @@
         G.drawEmoji(ctx,'🐠',p.x+Math.sin(t*.7)*38*z,p.y-8*z+Math.cos(t)*9*z,20*z,{flip:Math.cos(t)>.0});
         G.drawEmoji(ctx,'🐟',p.x-Math.sin(t*.55)*35*z,p.y+7*z+Math.cos(t*1.3)*7*z,17*z,{flip:Math.cos(t*.55)<0});
         G.drawEmoji(ctx,'🐚',p.x-76*z,p.y+1*z,15*z);
+
+        // Floating water lilies with layered pads, fine veins and lotus blooms.
+        for(let lily=0;lily<5;lily++){
+          const a=lily*2.399,lx=p.x+Math.cos(a)*(25+(lily%2)*17)*z,
+            ly=p.y-3*z+Math.sin(a)*(12+(lily%3)*5)*z,sway=Math.sin(t*.8+lily*1.7)*1.4*z;
+          ctx.save();ctx.translate(lx+sway,ly);
+          ctx.fillStyle='rgba(5,72,76,.18)';ctx.beginPath();ctx.ellipse(1*z,3*z,10*z,4.8*z,.18,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle=['#397d54','#4d985d','#34764d'][lily%3];ctx.beginPath();ctx.ellipse(0,0,10*z,5.6*z,-.22,0,Math.PI*2);ctx.fill();
+          ctx.strokeStyle='rgba(190,229,155,.52)';ctx.lineWidth=.75*z;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(8*z,-2*z);ctx.moveTo(0,0);ctx.lineTo(-5*z,3*z);ctx.stroke();ctx.restore();
+          if(lily===1||lily===3||lily===4){
+            ctx.save();ctx.translate(lx+sway,ly-4*z+Math.sin(t*1.7+lily)*.7*z);ctx.rotate(Math.sin(t*.7+lily)*.12);
+            for(let pet=0;pet<7;pet++){const pa=pet*Math.PI*2/7;ctx.fillStyle=pet%2?'#fff0f5':'#ffd4e5';ctx.beginPath();ctx.ellipse(Math.cos(pa)*3.5*z,Math.sin(pa)*3.5*z,2.6*z,1.7*z,pa,0,Math.PI*2);ctx.fill();}
+            ctx.fillStyle='#f4bd55';ctx.beginPath();ctx.arc(0,0,1.8*z,0,Math.PI*2);ctx.fill();ctx.restore();
+          }
+        }
+        // Fine reeds and tiny blossoms soften the lagoon's shallow edge.
+        for(let reed=0;reed<7;reed++){
+          const a=reed*.91+Math.PI*.12,rxp=p.x+Math.cos(a)*86*z,ryp=p.y-3*z+Math.sin(a)*45*z;
+          ctx.save();ctx.translate(rxp,ryp);ctx.strokeStyle='#477d48';ctx.lineWidth=1.3*z;
+          for(let blade=0;blade<3;blade++){ctx.beginPath();ctx.moveTo(0,4*z);ctx.quadraticCurveTo((blade-1)*4*z,-2*z,(blade-1)*6*z,-10*z+Math.sin(t*1.4+reed)*z);ctx.stroke();}
+          if(reed%2===0){ctx.fillStyle=reed%4?'#f8b4c8':'#fff0b5';for(let pet=0;pet<5;pet++){const pa=pet*Math.PI*2/5;ctx.beginPath();ctx.arc(Math.cos(pa)*2.2*z,-10*z+Math.sin(pa)*2.2*z,1.5*z,0,Math.PI*2);ctx.fill();}}
+          ctx.restore();
+        }
       }else G.drawEmoji(ctx,'🚧',p.x,p.y-7*z,22*z);
       ctx.restore();
       label(ctx, built ? 'Lagoon' : unlocked ? 'Restore Lagoon' : `🔒 Lagoon Lv ${D.areas.aqua.level}`, p.x, p.y + 66 * z, z);
@@ -744,6 +795,16 @@
     for(const [dx,dy] of [[-29,2],[29,8]]){ctx.fillStyle='rgba(60,40,20,.18)';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z+12*z,17*z,5*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#80502d';ctx.fillRect(p.x+dx*z-2*z,p.y+dy*z-1*z,4*z,14*z);ctx.fillStyle='#6e4025';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z,14*z,7*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d8a66b';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z-2*z,14*z,6*z,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,241,204,.7)';ctx.lineWidth=1*z;ctx.stroke();G.drawEmoji(ctx,'🍹',p.x+dx*z,p.y+dy*z-6*z,10*z);for(const side of [-1,1]){const cx=p.x+(dx+side*18)*z,cy=p.y+(dy+10)*z;ctx.fillStyle='#8b5738';G.rr(ctx,cx-5*z,cy-4*z,10*z,9*z,3*z);ctx.fill();ctx.strokeStyle='#d5a16a';ctx.lineWidth=1*z;ctx.stroke();}}
     // Flower beds frame the courtyard without crowding the center.
     for(const q of [-1,1]){const bx=p.x+q*67*z,by=p.y+5*z;ctx.fillStyle='#397a43';ctx.beginPath();ctx.ellipse(bx,by+5*z,13*z,8*z,0,0,Math.PI*2);ctx.fill();for(let n=0;n<3;n++){const sway=Math.sin(t*1.5+n+q)*1.5*z;G.drawEmoji(ctx,['🌺','🌼','🌸'][n],bx+(n-1)*7*z+sway,by-(n%2)*5*z,11*z);}G.drawEmoji(ctx,'🌿',bx-q*5*z,by-19*z,17*z,{rot:Math.sin(t*1.2+q)*.04});}
+
+    // Palm-thatch shade, fruit basket and a plated island special on the serving bar.
+    ctx.fillStyle='rgba(53,39,24,.18)';ctx.beginPath();ctx.ellipse(p.x,p.y-66*z,61*z,8*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#b88950';ctx.beginPath();ctx.moveTo(p.x-59*z,p.y-62*z);ctx.quadraticCurveTo(p.x,p.y-82*z,p.x+59*z,p.y-62*z);ctx.lineTo(p.x+48*z,p.y-58*z);ctx.quadraticCurveTo(p.x,p.y-72*z,p.x-48*z,p.y-58*z);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(104,66,35,.48)';ctx.lineWidth=1*z;
+    for(let q=-5;q<=5;q++){ctx.beginPath();ctx.moveTo(p.x+q*9*z,p.y-63*z);ctx.quadraticCurveTo(p.x+q*8*z,p.y-71*z,p.x+q*7*z,p.y-73*z);ctx.stroke();}
+    ctx.fillStyle='#f4e8d0';ctx.beginPath();ctx.ellipse(p.x-20*z,p.y-39*z,9*z,3*z,0,0,Math.PI*2);ctx.fill();
+    G.drawEmoji(ctx,'🍍',p.x-22*z,p.y-45*z,10*z);G.drawEmoji(ctx,'🥥',p.x-9*z,p.y-44*z,9*z);
+    ctx.fillStyle='#fffdf4';ctx.beginPath();ctx.ellipse(p.x+20*z,p.y-40*z,10*z,3.8*z,0,0,Math.PI*2);ctx.fill();
+    G.drawEmoji(ctx,'🥗',p.x+20*z,p.y-44*z,11*z);
     // Small chalkboard menu.
     ctx.fillStyle='#4b392a';G.rr(ctx,p.x-17*z,p.y-48*z,34*z,17*z,2*z);ctx.fill();ctx.strokeStyle='#d6b77b';ctx.lineWidth=1*z;ctx.stroke();ctx.fillStyle='#fff2d1';ctx.font=`bold ${7*z}px system-ui`;ctx.textAlign='center';ctx.fillText('FRESH BAR',p.x,p.y-37*z);
     ctx.restore();return 78*z;
@@ -849,6 +910,17 @@
     const rx=43*z,ry=23*z;
     ctx.fillStyle='#7caa55';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,rx,ry,0,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#8b5a2b';ctx.lineWidth=4*z;ctx.beginPath();ctx.ellipse(p.x,p.y,rx,ry,0,Math.PI,Math.PI*2);ctx.stroke();
+
+    // Pasture tufts, a little feed trough and worn earth around the animals.
+    for(let tuft=0;tuft<13;tuft++){
+      const gx=p.x+Math.sin(tuft*8.1)*rx*.78,gy=p.y+Math.cos(tuft*4.7)*ry*.62;
+      ctx.strokeStyle=tuft%3?'#91b96a':'#c0ca75';ctx.lineWidth=1.1*z;
+      ctx.beginPath();ctx.moveTo(gx,gy+2*z);ctx.quadraticCurveTo(gx-2*z,gy-3*z,gx-3*z,gy-5*z);ctx.moveTo(gx,gy+2*z);ctx.quadraticCurveTo(gx+2*z,gy-3*z,gx+4*z,gy-4*z);ctx.stroke();
+    }
+    ctx.fillStyle='rgba(75,52,30,.15)';ctx.beginPath();ctx.ellipse(p.x+20*z,p.y+9*z,13*z,4*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#80502d';G.rr(ctx,p.x+12*z,p.y-2*z,18*z,8*z,2*z);ctx.fill();
+    ctx.fillStyle='#c18a50';G.rr(ctx,p.x+11*z,p.y-4*z,20*z,4*z,2*z);ctx.fill();
+    ctx.fillStyle='#d7c18b';ctx.fillRect(p.x+14*z,p.y-3*z,14*z,1.2*z);
     ctx.strokeStyle='#c58a4c';ctx.lineWidth=3*z;
     for(let q=-3;q<=3;q++){const xx=p.x+q*10*z;const yy=p.y-ry*Math.sqrt(Math.max(0,1-Math.pow((q*10*z)/rx,2)));ctx.beginPath();ctx.moveTo(xx,yy-12*z);ctx.lineTo(xx,yy+2*z);ctx.stroke();}
     ctx.beginPath();ctx.ellipse(p.x,p.y-7*z,rx,ry,0,Math.PI,Math.PI*2);ctx.stroke();
@@ -857,8 +929,8 @@
     return 23*z;
   }
   function drawChicken(ctx,x,y,z,t,seed){
-    const phase=t*7+seed*2,bob=Math.sin(phase)*1.4*z,peck=Math.max(0,Math.sin(t*3+seed))*3*z;
-    const wing=Math.sin(t*5+seed*3)*.42,step=Math.sin(t*8+seed)*1.4;
+    const phase=t*7+seed*2,peck=Math.pow(Math.max(0,Math.sin(t*2.35+seed*1.7)),7)*5.5*z,bob=Math.sin(phase)*.9*z-peck*.16;
+    const wing=Math.sin(t*5+seed*3)*.42,step=Math.sin(t*8+seed)*1.4,scratch=Math.max(0,Math.sin(t*1.35+seed*2.2))*.9;
     ctx.save();ctx.translate(x,y+bob);ctx.scale(z,z);
     ctx.fillStyle='rgba(42,36,20,.16)';ctx.beginPath();ctx.ellipse(0,10,12,3,0,0,Math.PI*2);ctx.fill();
     // Rounded full body with a separately animated wing and tail feathers.
@@ -878,7 +950,7 @@
     ctx.restore();
   }
   function drawCow(ctx,x,y,z,t){
-    const bob=Math.sin(t*2.1)*1.2*z,tail=Math.sin(t*4.2)*5*z,chew=Math.abs(Math.sin(t*2.8))*1.4;
+    const graze=Math.pow(Math.max(0,Math.sin(t*.72+1.1)),5),bob=Math.sin(t*2.1)*.8*z-graze*1.8*z,tail=Math.sin(t*4.2)*5*z,chew=Math.abs(Math.sin(t*2.8))*1.4;
     const blink=Math.sin(t*.8+1.3)>.96;
     ctx.save();ctx.translate(x,y+bob);ctx.scale(z,z);
     ctx.fillStyle='rgba(42,36,20,.16)';ctx.beginPath();ctx.ellipse(0,13,20,4,0,0,Math.PI*2);ctx.fill();
@@ -891,7 +963,7 @@
     for(let leg=0;leg<4;leg++){const lx=-12+leg*8,phase=Math.sin(t*2.4+leg*Math.PI)*1.05;ctx.moveTo(lx,6);ctx.lineTo(lx+phase,12.5);}
     ctx.stroke();
     ctx.fillStyle='#574233';for(let leg=0;leg<4;leg++){const lx=-12+leg*8,phase=Math.sin(t*2.4+leg*Math.PI)*1.05;ctx.beginPath();ctx.ellipse(lx+phase,13,2.1,1.3,0,0,Math.PI*2);ctx.fill();}
-    ctx.save();ctx.translate(Math.sin(t*1.7)*.8,-Math.max(0,Math.sin(t*2.2))*1.3);
+    ctx.save();ctx.translate(Math.sin(t*1.7)*.8,-Math.max(0,Math.sin(t*2.2))*1.3-graze*2.4);
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(11,-8,8,7,0,0,Math.PI*2);ctx.fill();
     // Soft ears and a little forelock add a more animal-like head silhouette.
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(4,-13,4.5,2.4,-.55,0,Math.PI*2);ctx.ellipse(19,-13,4.5,2.4,.55,0,Math.PI*2);ctx.fill();

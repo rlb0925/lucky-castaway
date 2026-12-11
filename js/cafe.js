@@ -278,6 +278,10 @@
       ctx.fillStyle='#bd8751';G.rr(ctx,-10,-26,20,20,6);ctx.fill();
       ctx.strokeStyle='rgba(255,220,167,.55)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-7,-24);ctx.quadraticCurveTo(-1,-28,7,-24);ctx.stroke();
       ctx.fillStyle='#c58a4b';G.rr(ctx,-13,-8,26,23,7);ctx.fill();
+      ctx.fillStyle='rgba(244,210,157,.7)';G.rr(ctx,-9,-5,18,15,5);ctx.fill();
+      ctx.strokeStyle='rgba(111,68,38,.38)';ctx.lineWidth=.8;
+      for(let weave=-5;weave<=5;weave+=5){ctx.beginPath();ctx.moveTo(weave,-4);ctx.lineTo(weave,8);ctx.stroke();}
+
       ctx.fillStyle='#6d3d22';ctx.fillRect(-10,10,5,18);ctx.fillRect(5,10,5,18);
       ctx.strokeStyle='rgba(255,229,190,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-9,12);ctx.lineTo(-9,25);ctx.moveTo(8,12);ctx.lineTo(8,25);ctx.stroke();
       ctx.restore();
@@ -298,7 +302,11 @@
       ctx.strokeStyle='#d8e4e0';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(px,py,8,3,0,0,Math.PI*2);ctx.stroke();
       ctx.strokeStyle='#f8f1df';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px+15,py-5);ctx.lineTo(px+15,py+5);ctx.stroke();
     }
+    // Tropical centerpiece and a small shareable fruit plate.
     G.drawEmoji(ctx,'🌺',x,y-39,12);
+    ctx.fillStyle='#fff9e9';ctx.beginPath();ctx.ellipse(x+1,y-23,8,3,0,0,Math.PI*2);ctx.fill();
+    G.drawEmoji(ctx,'🍓',x-2,y-27,7);G.drawEmoji(ctx,'🥭',x+5,y-26,7);
+
     // Tiny glass with a straw catches light on the table between place settings.
     ctx.fillStyle='rgba(151,222,211,.72)';G.rr(ctx,x-4,y-33,8,11,2);ctx.fill();
     ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-1,y-34);ctx.lineTo(x+2,y-43);ctx.stroke();

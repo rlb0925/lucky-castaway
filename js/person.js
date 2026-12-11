@@ -8,7 +8,7 @@
     const t=o.t||0,phase=t+(o.seed||0),walk=o.walk||0,step=Math.sin(walk*Math.PI*2);
     const bob=walk>0?-Math.abs(step)*2.7:Math.sin(phase*2.1)*1.2;
     const kind=o.build||'classic',head=o.chibiScale||(kind==='kid'?1.34:kind==='elder'?1.23:1.27);
-    const sway=Math.sin(phase*1.55),breath=1+Math.sin(phase*1.8)*.014;
+    const sway=Math.sin(phase*1.55),breath=1+Math.sin(phase*1.8)*.014,idleSway=walk>0?step*.08:Math.sin(phase*1.35)*.035;
     ctx.save();ctx.translate(x,y+bob);ctx.scale(s*(o.look||1),s);if(o.rot)ctx.rotate(o.rot);
     ctx.lineCap='round';ctx.lineJoin='round';
     const line=(a,b,c,d)=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();};
@@ -26,7 +26,7 @@
       fillRound(-14,-16,28,10,4,pants);fillRound(-16,-6,12,6,3,o.shoes||'#3c3544');fillRound(4,-6,12,6,3,o.shoes||'#3c3544');
     }
     // Torso silhouette: broad, petite, tapered or rounded, never one shared capsule.
-    ctx.save();ctx.translate(0,-40);ctx.scale(kind==='broad'?1.17:kind==='slim'?.86:kind==='kid'?.9:kind==='elder'?1.05:1,1);
+    ctx.save();ctx.translate(idleSway*5,-40);ctx.rotate(idleSway*.12);ctx.scale(kind==='broad'?1.17:kind==='slim'?.86:kind==='kid'?.9:kind==='elder'?1.05:1,1);
     ctx.scale(1,breath);
     const bodyGrad=ctx.createLinearGradient(-15,-17,15,14);bodyGrad.addColorStop(0,o.trim||shirt);bodyGrad.addColorStop(.55,shirt);bodyGrad.addColorStop(1,o.shadow||'#334155');
     ctx.fillStyle=bodyGrad;ctx.beginPath();
