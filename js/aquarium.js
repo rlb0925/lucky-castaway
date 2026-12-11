@@ -77,11 +77,24 @@
       ctx.beginPath(); ctx.moveTo(x - 20, 0); ctx.lineTo(x + 30, 0); ctx.lineTo(x + 120, h); ctx.lineTo(x - 60, h); ctx.fill();
     }
     ctx.restore();
-    // surface caustics
-    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 3;
+    // A softly rolling surface line and drifting caustic ribbons.
+    ctx.strokeStyle = 'rgba(224,255,250,.34)'; ctx.lineWidth = 3;
     ctx.beginPath();
-    for (let x = 0; x <= w; x += 16) ctx.lineTo(x, B.y + 6 + Math.sin(x / 40 + t * 2) * 4);
+    for (let x = 0; x <= w; x += 10) {
+      const yy=B.y+5+Math.sin(x/43-t*1.6)*3.5+Math.sin(x/91+t*.7)*2;
+      if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);
+    }
     ctx.stroke();
+    for(let band=0;band<8;band++){
+      const yy=B.y+28+band*22, drift=t*(12+band*2.2)*(band%2?1:-1);
+      ctx.beginPath();
+      for(let x=-30;x<=w+30;x+=12){
+        const px=x+drift, py=yy+Math.sin((x/58)+t*1.1+band)*3.2+Math.sin(x/117-t*.6)*2;
+        if(x===-30)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+      }
+      ctx.strokeStyle=band%2?'rgba(200,249,255,.09)':'rgba(236,255,249,.13)';
+      ctx.lineWidth=1.4;ctx.stroke();
+    }
     // sand
     ctx.fillStyle = '#e9c46a';
     ctx.beginPath(); ctx.moveTo(0, h);
