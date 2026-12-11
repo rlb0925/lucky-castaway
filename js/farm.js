@@ -20,7 +20,7 @@
     kind[i] = [];
     for (let j = 0; j < N; j++) {
       const d = Math.hypot(i - ISLAND_CX, j - ISLAND_CY) + Math.sin(i * 1.7 + j * 0.9) * 0.34 + Math.sin(i * .63 - j * .82) * .22;
-      kind[i][j] = d > 10.75 ? 'water' : d > 9.15 ? 'sand' : 'grass';
+      kind[i][j] = d > 12.25 ? 'water' : d > 9.15 ? 'sand' : 'grass';
     }
   }
   const occ = {}; // "i,j" -> object
@@ -35,6 +35,8 @@
   for (let i = 5; i <= 9; i++) plotTiles.push([i, 10]);
   for (let i = 6; i <= 9; i++) plotTiles.push([i, 11]);
   plotTiles.push([10, 9]);
+  // Ten Mangrove Reach beds are appended, preserving every existing plot index.
+  [[0,2],[0,17],[1,1],[1,18],[2,0],[2,19],[17,0],[19,2],[18,1],[18,18]].forEach(([i,j])=>plotTiles.push([i,j]));
   plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
   const structureZones = [
@@ -339,6 +341,12 @@
     drawPassingVessel(ferryX,h*.075,.72,'ferry',2.1);
     const launchX=w-(((t*15+80)%(w+180))-90);
     drawPassingVessel(launchX,h*.13,.48,'launch',.7);
+    // A larger inter-island cargo dhow crosses on a slower route, with a longer wake.
+    const dhowX=((t*6.2+430)%(w+300))-150;
+    ctx.save();ctx.translate(dhowX,h*.235+Math.sin(t*.8+1.7)*2.8);ctx.scale(.92,.92);ctx.globalAlpha=.78;
+    ctx.fillStyle='#583c2c';ctx.beginPath();ctx.moveTo(-58,0);ctx.quadraticCurveTo(-36,17,38,12);ctx.lineTo(59,-2);ctx.quadraticCurveTo(0,5,-58,0);ctx.fill();
+    ctx.fillStyle='#d9b47a';ctx.beginPath();ctx.moveTo(-15,-3);ctx.lineTo(-9,-43);ctx.lineTo(20,-4);ctx.closePath();ctx.fill();ctx.fillStyle='#f5e8ca';ctx.beginPath();ctx.moveTo(-7,-38);ctx.lineTo(15,-7);ctx.lineTo(-7,-7);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#68452e';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(-9,-3);ctx.lineTo(-9,-46);ctx.stroke();ctx.strokeStyle='rgba(230,255,250,.42)';ctx.lineWidth=2;for(let wake=0;wake<3;wake++){ctx.beginPath();ctx.moveTo(-66-wake*7,10+wake*3);ctx.quadraticCurveTo(-42-wake*7,17+wake*3,-18-wake*7,12+wake*3);ctx.stroke();}ctx.restore();
 
     // Clip the tile ground to a softly irregular coastline so the island reads as one
     // continuous landform rather than a square pile of blocks.
@@ -624,9 +632,9 @@
     const plot = G.state.plots[idx];
     const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
     if (!plot.owned) {
-      const expansionNeeded = idx < 30 ? 1 : 2;
+      const expansionNeeded = idx < 20 ? 0 : idx < 30 ? 1 : idx < 40 ? 2 : 3;
       const expansionLocked = idx >= 20 && G.state.islandExpansions < expansionNeeded;
-      G.drawEmoji(ctx, idx >= 20 ? (expansionLocked ? '🌱' : '🌿') : ((i * 3 + j) % 3 ? '🌿' : '🌳'), p.x, p.y - 10 * z, 28 * z);
+      G.drawEmoji(ctx, idx >= 40 ? (expansionLocked ? '🌴' : '🌿') : idx >= 20 ? (expansionLocked ? '🌱' : '🌿') : ((i * 3 + j) % 3 ? '🌿' : '🌳'), p.x, p.y - 10 * z, 28 * z);
       const next = G.state.plots.filter((x) => x.owned).length;
       if (idx === next) label(ctx, expansionLocked ? '🔒 New Land' : `🪓 ${D.plotCost(next)}`, p.x, p.y - 30 * z, z);
       return;
@@ -647,7 +655,7 @@
         strawberry: ['#2e8747','#68b85a'], cacao: ['#276b43','#5d9b55'], pumpkin: ['#4b8d3b','#91b84b'],
         pineapple: ['#387b37','#a5b94c'], grapes: ['#367c43','#76a94d'], banana: ['#397b3d','#8dbb4d'],
         papaya: ['#267a3d','#75b84c'], dragonfruit: ['#317d45','#82b957'], lime: ['#347f3e','#9ac65a'],
-        passionfruit: ['#347b43','#8ebc5b']
+        passionfruit: ['#347b43','#8ebc5b'], watermelon: ['#2f8747','#6bb65b'], taro: ['#3d8247','#8a9e6d'], vanilla: ['#34774a','#82b65b']
       };
       const palette = palettes[plot.crop] || ['#2f8d45','#75b957'];
       [[-12,-2],[10,-4],[0,6],[-2,-8]].forEach(([dx,dy],k)=>{
@@ -659,6 +667,17 @@
         ctx.strokeStyle='rgba(223,247,190,.35)';ctx.lineWidth=Math.max(.65,z*.65);
         ctx.beginPath();ctx.moveTo(x+sway,y-1*z*leafScale);ctx.lineTo(x+sway,y-10*z*leafScale);ctx.stroke();
       });
+      // Distinct leaf silhouettes keep the newest crops from reading as identical sprouts.
+      if(plot.crop==='watermelon'){
+        ctx.strokeStyle='#4d8b43';ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(p.x-15*z,p.y+3*z);ctx.bezierCurveTo(p.x-8*z,p.y-8*z,p.x+8*z,p.y+4*z,p.x+16*z,p.y-8*z);ctx.stroke();
+        for(let leaf=0;leaf<4;leaf++){const lx=p.x+(-11+leaf*7)*z,ly=p.y-7*z+Math.sin(t*1.7+leaf)*z;ctx.fillStyle=leaf%2?'#3d9148':'#2e7e43';ctx.beginPath();ctx.ellipse(lx,ly,5*z,3*z,(leaf-1.5)*.32,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(224,248,185,.4)';ctx.lineWidth=.7*z;ctx.beginPath();ctx.moveTo(lx-3*z,ly);ctx.lineTo(lx+3*z,ly);ctx.stroke();}
+        if(prog>.7){ctx.fillStyle='#4d9a4b';ctx.beginPath();ctx.ellipse(p.x+7*z,p.y+2*z,5*z,3.5*z,-.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b6d878';ctx.lineWidth=.8*z;ctx.beginPath();ctx.moveTo(p.x+4*z,p.y+1*z);ctx.lineTo(p.x+10*z,p.y+3*z);ctx.stroke();}
+      }else if(plot.crop==='taro'){
+        for(let leaf=0;leaf<3;leaf++){const lx=p.x+(-8+leaf*8)*z,ly=p.y-13*z+Math.sin(t*1.2+leaf)*1.5*z;ctx.fillStyle=['#3f844b','#589a56','#347a47'][leaf];ctx.beginPath();ctx.moveTo(lx,ly+8*z);ctx.quadraticCurveTo(lx-13*z,ly-4*z,lx-2*z,ly-12*z);ctx.quadraticCurveTo(lx+3*z,ly-17*z,lx+8*z,ly-10*z);ctx.quadraticCurveTo(lx+14*z,ly+1*z,lx,ly+8*z);ctx.fill();ctx.strokeStyle='rgba(220,242,185,.45)';ctx.lineWidth=.8*z;ctx.beginPath();ctx.moveTo(lx,ly+7*z);ctx.lineTo(lx+2*z,ly-11*z);ctx.stroke();}
+      }else if(plot.crop==='vanilla'){
+        const sway=Math.sin(t*1.3+idx)*1.5*z;ctx.strokeStyle='#6a9650';ctx.lineWidth=1.8*z;ctx.beginPath();ctx.moveTo(p.x-5*z,p.y+5*z);ctx.bezierCurveTo(p.x+7*z,p.y-4*z,p.x-8*z,p.y-14*z,p.x+5*z+sway,p.y-22*z);ctx.stroke();
+        for(let bloom=0; bloom<3; bloom++){const bx=p.x+(-5+bloom*6)*z+sway,by=p.y+(-9-bloom*5)*z;ctx.fillStyle='#fff3d5';for(let pet=0;pet<5;pet++){const ang=pet*Math.PI*2/5;ctx.beginPath();ctx.ellipse(bx+Math.cos(ang)*2*z,by+Math.sin(ang)*2*z,2*z,1.3*z,ang,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#e6bf62';ctx.beginPath();ctx.arc(bx,by,1*z,0,Math.PI*2);ctx.fill();}
+      }
       if(prog>.48 && ['tomato','strawberry','pumpkin','papaya','dragonfruit'].includes(plot.crop)){
         const fruitColor={tomato:'#e75a45',strawberry:'#e94b67',pumpkin:'#e88b35',papaya:'#f5a04a',dragonfruit:'#ed719b'}[plot.crop];
         ctx.fillStyle=fruitColor;ctx.beginPath();ctx.arc(p.x+3*z,p.y-15*z,3.2*z*size,0,Math.PI*2);ctx.fill();
@@ -716,6 +735,22 @@
     ctx.restore();return 92*z;
   }
 
+  function drawHabitat(ctx,p,z,t,alpha=1,kind='mangrove'){
+    ctx.save();ctx.globalAlpha*=alpha;ctx.fillStyle='rgba(25,48,30,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+10*z,51*z,23*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=kind==='mangrove'?'#477f4d':'#5d9b50';ctx.beginPath();ctx.ellipse(p.x,p.y+3*z,48*z,20*z,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(239,222,173,.8)';ctx.lineWidth=2*z;ctx.beginPath();ctx.ellipse(p.x,p.y+3*z,48*z,20*z,0,0,Math.PI*2);ctx.stroke();
+    if(kind==='mangrove'){
+      ctx.fillStyle='rgba(17,112,119,.55)';ctx.beginPath();ctx.ellipse(p.x+7*z,p.y+4*z,27*z,10*z,-.08,0,Math.PI*2);ctx.fill();
+      for(let tree=0;tree<4;tree++){const tx=p.x+(-27+tree*17)*z,ty=p.y-4*z+Math.sin(tree*2)*2*z,sway=Math.sin(t*1.25+tree)*1.5*z;ctx.strokeStyle='#795438';ctx.lineWidth=3.2*z;ctx.beginPath();ctx.moveTo(tx,ty+8*z);ctx.quadraticCurveTo(tx+sway,ty-15*z,tx+sway*1.4,ty-31*z);ctx.stroke();ctx.lineWidth=1.7*z;for(let root=-1;root<=1;root++){ctx.beginPath();ctx.moveTo(tx,ty+7*z);ctx.quadraticCurveTo(tx+root*5*z,ty+4*z,tx+root*8*z,ty+13*z);ctx.stroke();}for(let leaf=0;leaf<6;leaf++){const ang=leaf*Math.PI/3;ctx.fillStyle=['#246b43','#31834c','#4b9c56'][leaf%3];ctx.beginPath();ctx.ellipse(tx+sway+Math.cos(ang)*8*z,ty-30*z+Math.sin(ang)*5*z,7*z,3.5*z,ang*.35,0,Math.PI*2);ctx.fill();}}
+      for(let crab=0;crab<2;crab++){const cx=p.x+(-18+crab*34)*z+Math.sin(t*2+crab)*2*z,cy=p.y+9*z;ctx.fillStyle='#df7754';ctx.beginPath();ctx.ellipse(cx,cy,4*z,2.6*z,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#8f4938';ctx.lineWidth=1*z;for(let side of [-1,1])for(let leg=0;leg<2;leg++){ctx.beginPath();ctx.moveTo(cx+side*2*z,cy);ctx.lineTo(cx+side*(5+leg*2)*z,cy+(-1+leg*2)*2*z);ctx.stroke();}}
+      for(let ripple=0;ripple<3;ripple++){ctx.strokeStyle='rgba(220,251,239,.45)';ctx.lineWidth=1*z;ctx.beginPath();ctx.ellipse(p.x+Math.sin(t*.8+ripple)*13*z,p.y+5*z+ripple*2*z,8*z+ripple*3*z,2*z,0,0,Math.PI*2);ctx.stroke();}
+    }else{
+      ctx.strokeStyle='#805b39';ctx.lineWidth=3*z;ctx.beginPath();ctx.moveTo(p.x-34*z,p.y+1*z);ctx.lineTo(p.x-31*z,p.y-28*z);ctx.quadraticCurveTo(p.x,p.y-37*z,p.x+31*z,p.y-28*z);ctx.lineTo(p.x+34*z,p.y+1*z);ctx.stroke();
+      for(let bed=0;bed<5;bed++){const bx=p.x+(-28+bed*14)*z,by=p.y+5*z+Math.sin(bed*2)*2*z,sway=Math.sin(t*1.4+bed)*1.2*z;ctx.strokeStyle='#477b43';ctx.lineWidth=1.6*z;ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx+sway,by-12*z,bx+sway,by-20*z);ctx.stroke();for(let bloom=0;bloom<5;bloom++){const ang=bloom*Math.PI*2/5;ctx.fillStyle=bloom%2?'#fff0f4':'#f2a9c7';ctx.beginPath();ctx.ellipse(bx+sway+Math.cos(ang)*3*z,by-21*z+Math.sin(ang)*3*z,3.1*z,2*z,ang,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#e8bf62';ctx.beginPath();ctx.arc(bx+sway,by-21*z,1.8*z,0,Math.PI*2);ctx.fill();}
+      const bx=p.x+Math.sin(t*1.1)*28*z,by=p.y-18*z+Math.cos(t*1.6)*9*z,flap=Math.sin(t*17)*3*z;ctx.fillStyle='#f4b4d2';ctx.beginPath();ctx.ellipse(bx-3*z-flap,by,4*z,2.5*z,-.45,0,Math.PI*2);ctx.ellipse(bx+3*z+flap,by,4*z,2.5*z,.45,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();return 59*z;
+  }
+
   function drawProducer(ctx, def, z, t, now) {
     const st = G.state.producers[def.id];
     const [i, j] = def.tile;
@@ -730,9 +765,13 @@
       : (def.id === 'coop' || def.id === 'barn') ? drawAnimalPen(ctx, p, z, t, def.id, alpha)
       : def.id === 'hive' ? drawApiary(ctx,p,z,t,alpha)
       : def.id === 'dock' ? drawFishingPier(ctx,p,z,t,alpha)
+      : def.type === 'habitat' ? drawHabitat(ctx,p,z,t,alpha,def.id==='mangroveNursery'?'mangrove':'orchid')
       : hut(ctx, p.x, p.y, z, def.wall, def.roof, 1, alpha);
     if (st.owned && def.type === 'fruitTree') {
       // Ripe fruit is shown on the canopy when the harvest timer completes.
+    } else if (st.owned && def.type === 'habitat') {
+      if(def.id==='mangroveNursery')G.drawEmoji(ctx,'🐚',p.x+24*z,p.y-35*z+Math.sin(t*2)*2*z,13*z);
+      else G.drawEmoji(ctx,'🦋',p.x-25*z+Math.sin(t*2.1)*3*z,p.y-42*z+Math.cos(t*2)*3*z,14*z);
     } else if (st.owned && def.id === 'coop') {
       drawChicken(ctx,p.x-24*z,p.y-3*z,1.22*z,t,0);
       drawChicken(ctx,p.x+22*z,p.y+5*z,1.18*z,t,1);
@@ -807,6 +846,12 @@
           if(reed%2===0){ctx.fillStyle=reed%4?'#f8b4c8':'#fff0b5';for(let pet=0;pet<5;pet++){const pa=pet*Math.PI*2/5;ctx.beginPath();ctx.arc(Math.cos(pa)*2.2*z,-10*z+Math.sin(pa)*2.2*z,1.5*z,0,Math.PI*2);ctx.fill();}}
           ctx.restore();
         }
+        // Dragonflies skim the quiet water, their wings flickering in the sun.
+        for(let fly=0;fly<3;fly++){const fx=p.x+Math.sin(t*(.72+fly*.12)+fly*2.2)*62*z,fy=p.y-24*z+Math.cos(t*1.1+fly*2.4)*15*z,flap=Math.sin(t*22+fly*2)*2.2*z;ctx.save();ctx.translate(fx,fy);ctx.rotate(Math.sin(t*.9+fly)*.18);ctx.strokeStyle='rgba(47,86,77,.75)';ctx.lineWidth=1.1*z;ctx.beginPath();ctx.moveTo(-4*z,0);ctx.lineTo(5*z,0);ctx.stroke();ctx.fillStyle='rgba(201,242,239,.78)';ctx.beginPath();ctx.ellipse(-1*z,-flap,4*z,1.2*z,-.3,0,Math.PI*2);ctx.ellipse(2*z,flap,4*z,1.2*z,.3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#397e69';ctx.beginPath();ctx.arc(5*z,0,1.2*z,0,Math.PI*2);ctx.fill();ctx.restore();}
+        // A tiny frog rests on a lily pad, then makes a short hop between blooms.
+        {const hop=Math.pow(Math.max(0,Math.sin(t*.72+1.4)),8)*7*z,fx=p.x+17*z+Math.sin(t*.42)*4*z,fy=p.y-8*z-hop;ctx.save();ctx.translate(fx,fy);ctx.fillStyle='#5e9d55';ctx.beginPath();ctx.ellipse(0,0,5*z,3*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#82b96a';ctx.beginPath();ctx.arc(-3*z,-2*z,2*z,0,Math.PI*2);ctx.arc(3*z,-2*z,2*z,0,Math.PI*2);ctx.fill();ctx.fillStyle='#243b2b';ctx.beginPath();ctx.arc(-3*z,-2*z,.7*z,0,Math.PI*2);ctx.arc(3*z,-2*z,.7*z,0,Math.PI*2);ctx.fill();ctx.restore();}
+        // Two little ducks drift between the lily pads with gentle body bobbing.
+        for(let duck=0;duck<2;duck++){const dx=p.x+(-28+duck*54)*z+Math.sin(t*.45+duck*2)*7*z,dy=p.y+13*z+Math.cos(t*.9+duck)*2*z;ctx.save();ctx.translate(dx,dy);ctx.fillStyle='rgba(232,242,221,.92)';ctx.beginPath();ctx.ellipse(0,0,7*z,4*z,-.12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4d9a2';ctx.beginPath();ctx.arc(4*z,-4*z,3*z,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e99a43';ctx.beginPath();ctx.moveTo(6*z,-4*z);ctx.lineTo(11*z,-3*z);ctx.lineTo(6*z,-2*z);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(228,250,245,.5)';ctx.lineWidth=1*z;ctx.beginPath();ctx.ellipse(-2*z,5*z,9*z,2*z,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
       }else G.drawEmoji(ctx,'🚧',p.x,p.y-7*z,22*z);
       ctx.restore();
       label(ctx, built ? 'Lagoon' : unlocked ? 'Restore Lagoon' : `🔒 Lagoon Lv ${D.areas.aqua.level}`, p.x, p.y + 66 * z, z);
@@ -1120,8 +1165,8 @@
   function tapPlot(idx, sx, sy) {
     const s = G.state, plot = s.plots[idx], now = G.now();
     if (!plot.owned) {
-      if (idx >= 20 && s.islandExpansions < (idx < 30 ? 1 : 2)) {
-        const region = D.landExpansions[idx < 30 ? 0 : 1];
+      if (idx >= 20 && s.islandExpansions < (idx < 30 ? 1 : idx < 40 ? 2 : 3)) {
+        const region = D.landExpansions[idx < 30 ? 0 : idx < 40 ? 1 : 2];
         return G.ui.toast(`Unlock ${region.name} from the Land action at level ${region.level}.`);
       }
       const owned = s.plots.filter((x) => x.owned).length;
@@ -1244,7 +1289,7 @@
       const available = s.islandExpansions === idx;
       const locked = s.level < land.level;
       return `<div class="card ${owned ? '' : locked || !available ? 'locked' : ''}">
-        <div class="ic">${owned ? '🌾' : idx === 0 ? '🌿' : '🌴'}</div>
+        <div class="ic">${owned ? '🌾' : idx === 0 ? '🌿' : idx === 1 ? '🌴' : '🦀'}</div>
         <div class="nm">${land.name}</div>
         <div class="meta">${land.description}</div>
         <div class="meta">+${land.plots} crop beds · ${owned ? 'Opened' : locked ? '🔒 Level ' + land.level : '🪙 ' + G.fmt(land.cost)}</div>
