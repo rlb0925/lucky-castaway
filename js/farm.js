@@ -63,7 +63,7 @@
   // people walking around the farm
   const avatar = { ...iso(7, 8.2), tx: null, ty: null, walk: 0, look: 1 };
   const V = D.villagers;
-  const walkers = Object.keys(V).map((id, k) => { const [i, j] = openWalkable()[(k * 7 + 3) % openWalkable().length]; const p = iso(i, j); return { id, x: p.x, y: p.y, tx: p.x, ty: p.y, walk: 0, look: 1, wait: k }; });
+  const walkers = Object.keys(V).map((id, k) => { const [i, j] = openWalkable()[(k * 7 + 3) % openWalkable().length]; const p = iso(i, j); return { id, x: p.x, y: p.y, tx: p.x, ty: p.y, walk: 0, look: 1, wait: k, emote: '', emoteT: 0, idleSeed: k * 2.37 }; });
   const villagerLines = {
     chief: ['The island is looking better every day!', 'Remember to check your tasks 📜', 'Our ancestors farmed this land for centuries.'],
     lola: ['My café needs fresh ingredients!', 'Customers love a full counter.', 'Cooking is just love you can eat!'],
@@ -108,10 +108,14 @@
     }
     walkers.forEach((v) => {
       const dx = v.tx - v.x, dy = v.ty - v.y, d = Math.hypot(dx, dy);
+      v.emoteT = Math.max(0, (v.emoteT || 0) - dt);
       if (d < 2) {
         v.walk = 0; v.wait -= dt;
-        if (v.wait <= 0) { const [i, j] = G.choice(nearbyWalkable(v.x,v.y)); const p = iso(i, j); v.tx = p.x; v.ty = p.y; v.wait = G.rand(2, 6); }
-      } else { const sp = Math.min(d, 40 * dt); v.x += (dx / d) * sp; v.y += (dy / d) * sp; v.walk += dt * 1.5; v.look = dx >= 0 ? 1 : -1; }
+        if (v.wait <= 0) {
+          if (Math.random() < 0.58) { v.emote = G.choice(['wave','heart','sparkle','thought']); v.emoteT = G.rand(1.1,2.0); }
+          const [i, j] = G.choice(nearbyWalkable(v.x,v.y)); const p = iso(i, j); v.tx = p.x; v.ty = p.y; v.wait = G.rand(3, 7);
+        }
+      } else { const sp = Math.min(d, 48 * dt); v.x += (dx / d) * sp; v.y += (dy / d) * sp; v.walk += dt * 1.8; v.look = dx >= 0 ? 1 : -1; }
     });
     Farm.bubbles = Farm.bubbles.filter((b) => (b.t -= dt) > 0);
   };
@@ -189,6 +193,17 @@
       ctx.restore();
     }
 
+    // A warm tropical sun and layered drifting clouds give the island a stronger sense of depth.
+    const sunX = w * .82, sunY = h * .12;
+    const sunGlow = ctx.createRadialGradient(sunX,sunY,3,sunX,sunY,Math.max(34,w*.085));
+    sunGlow.addColorStop(0,'rgba(255,244,183,.34)');sunGlow.addColorStop(1,'rgba(255,244,183,0)');
+    ctx.fillStyle=sunGlow;ctx.fillRect(sunX-w*.1,sunY-w*.1,w*.2,w*.2);
+    ctx.fillStyle='rgba(255,239,174,.9)';ctx.beginPath();ctx.arc(sunX,sunY,Math.max(10,w*.018),0,Math.PI*2);ctx.fill();
+    for(let c=0;c<3;c++){
+      const cx=((c* w*.43+t*(5+c*1.8))%(w+180))-90, cy=h*(.08+c*.075);
+      ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#f4ffff';
+      ctx.beginPath();ctx.ellipse(cx,cy,35,10,0,0,Math.PI*2);ctx.ellipse(cx+22,cy-5,22,12,0,0,Math.PI*2);ctx.ellipse(cx-20,cy-3,19,9,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
     // distant seabirds glide in lazy loops above the island
     ctx.save();
     ctx.strokeStyle = 'rgba(15,67,76,.48)';
@@ -309,6 +324,17 @@
     // End the coastline mask after terrain and ground details. Trees and other
     // tall objects must render beyond the beach edge instead of being sliced by it.
     ctx.restore();
+
+    // A soft moving shoreline glimmer follows the island edge without covering its trees.
+    ctx.save();ctx.strokeStyle='rgba(221,250,255,.42)';ctx.lineWidth=Math.max(1,2*z);
+    for(let q=0;q<24;q++){
+      const a=(q/24)*Math.PI*2+t*.025;
+      const wobble=1+Math.sin(a*3+.4)*.035+Math.sin(a*5+1.2)*.018+Math.cos(a*7)*.012;
+      const rx=coastRx*wobble,ry=coastRy*wobble;
+      const px=coast.x+Math.cos(a)*rx,py=coast.y+Math.sin(a)*ry;
+      ctx.globalAlpha=.18+.18*(.5+.5*Math.sin(t*2.3+q));
+      ctx.beginPath();ctx.ellipse(px,py,5*z,1.5*z,a,0,Math.PI*2);ctx.stroke();
+    }ctx.restore();
 
     // collect drawables
     const items = [];
@@ -673,15 +699,22 @@
     const d = V[v.id];
     const p = Farm.toScreen(v.x, v.y);
     const scale = (v.id === 'kiko' ? 0.57 : 0.62) * z;
-    const idleWave = v.walk === 0 && Math.sin(t * 0.72 + v.wait * 1.9) > 0.72;
+    const idleWave = v.walk === 0 && (v.emote === 'wave' && v.emoteT > 0 || Math.sin(t * 0.72 + v.wait * 1.9) > 0.88);
+    const mood = v.emoteT > 0 ? ({heart:'joy',sparkle:'happy',thought:'curious',wave:'happy'})[v.emote] : 'happy';
+    ctx.save();ctx.fillStyle='rgba(20,42,30,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+2*z,12*z,4*z,0,0,Math.PI*2);ctx.fill();ctx.restore();
     G.drawPerson(ctx, p.x, p.y, scale, {
       gender: v.id === 'lola' ? 'female' : 'male', skin: d.skin, shirt: d.shirt, hair: d.hair,
       hairStyle: ({chief:'sidepart',lola:'bun',tomas:'wavy',kiko:'messy'})[v.id],
       eyeColor: ({chief:'#4b342a',lola:'#68452f',tomas:'#263d58',kiko:'#493047'})[v.id],
-      walk: v.walk, look: v.look, t, seed: v.id.length * 1.7,
+      walk: v.walk, look: v.look, t, seed: v.id.length * 1.7, mood,
       feather: v.id === 'chief', apron: v.id === 'lola', hat: v.id === 'tomas',
       wave: idleWave, armL: idleWave ? 2.0 + Math.sin(t*5)*.32 : null,
     });
+    if(v.emoteT>0 && v.emote){
+      const bob=Math.sin(t*7+v.id.length)*3*z;
+      const icon=({wave:'👋',heart:'💗',sparkle:'✨',thought:'💭'})[v.emote];
+      G.drawEmoji(ctx,icon,p.x+14*z,p.y-83*z-bob,17*z,{alpha:Math.min(1,v.emoteT*1.5)});
+    }
     // Soft little footstep puffs make walking feel grounded instead of sliding.
     if (v.walk > 0) {
       ctx.save(); ctx.globalAlpha = .16 + .08 * Math.sin(t * 9);
