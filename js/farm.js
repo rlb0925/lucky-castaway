@@ -532,6 +532,17 @@
     }
     ctx.restore();
 
+    // Wind-shaped grasses and tiny flower heads bring organic motion to open island ground.
+    ctx.save();
+    for(let tuft=0;tuft<34;tuft++){
+      const gx=w*.22+((tuft*97)%Math.max(1,w*.56)),gy=h*.28+((tuft*61)%Math.max(1,h*.48));
+      const sway=Math.sin(t*1.7+tuft*1.9)*2.4*z,scale=(.55+(tuft%4)*.12)*z;
+      ctx.globalAlpha=.32;ctx.strokeStyle=tuft%3?'#376f43':'#8eaa59';ctx.lineWidth=Math.max(.7,1.2*scale);
+      for(let blade=0;blade<3;blade++){ctx.beginPath();ctx.moveTo(gx+(blade-1)*2*scale,gy);ctx.quadraticCurveTo(gx+(blade-1)*5*scale+sway*.4,gy-5*scale,gx+(blade-1)*7*scale+sway,gy-10*scale);ctx.stroke();}
+      if(tuft%7===0){ctx.fillStyle=tuft%2?'#f4c2a7':'#f6e6a2';ctx.beginPath();ctx.arc(gx+sway,gy-11*scale,1.7*scale,0,Math.PI*2);ctx.fill();}
+    }
+    ctx.restore();
+
     // collect drawables
     const items = [];
     plotTiles.forEach(([i, j], idx) => items.push({ d: i + j, f: () => drawPlot(ctx, idx, i, j, z, t, now) }));
@@ -926,8 +937,8 @@
     ctx.save();ctx.globalAlpha*=alpha;ctx.translate(p.x,p.y);ctx.scale(1.34,1.28);ctx.translate(-p.x,-p.y);
     // Layered oval garden footprint with a soft shadow and a clean stone border.
     ctx.fillStyle='rgba(24,54,28,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+14*z,82*z,38*z,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#4f9147';ctx.beginPath();ctx.ellipse(p.x,p.y+5*z,79*z,34*z,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#f6e7bd';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,70*z,28*z,-.04,0,Math.PI*2);ctx.fill();
+    const turf=ctx.createRadialGradient(p.x-18*z,p.y-10*z,4*z,p.x,p.y+7*z,86*z);turf.addColorStop(0,'#91bd62');turf.addColorStop(.72,'#5f984d');turf.addColorStop(1,'#386d3f');ctx.fillStyle=turf;ctx.beginPath();ctx.ellipse(p.x,p.y+5*z,79*z,34*z,0,0,Math.PI*2);ctx.fill();
+    const terrace=ctx.createLinearGradient(p.x-40*z,p.y-24*z,p.x+40*z,p.y+28*z);terrace.addColorStop(0,'#f4dfb4');terrace.addColorStop(.55,'#d7b681');terrace.addColorStop(1,'#b98756');ctx.fillStyle=terrace;ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,70*z,28*z,-.04,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='rgba(255,255,230,.8)';ctx.lineWidth=2*z;ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,68*z,26*z,-.04,0,Math.PI*2);ctx.stroke();
     for(let q=0;q<5;q++){const x=p.x-42*z+q*19*z,y=p.y+18*z+Math.sin(q*.8)*2*z;ctx.fillStyle='#d3bd91';ctx.beginPath();ctx.ellipse(x,y,6*z,3*z,-.15,0,Math.PI*2);ctx.fill();}
     // Timber bar counter at the rear, with a pale stone top and serving hatch.
@@ -957,6 +968,13 @@
     G.drawEmoji(ctx,'🍍',p.x-22*z,p.y-45*z,10*z);G.drawEmoji(ctx,'🥥',p.x-9*z,p.y-44*z,9*z);
     ctx.fillStyle='#fffdf4';ctx.beginPath();ctx.ellipse(p.x+20*z,p.y-40*z,10*z,3.8*z,0,0,Math.PI*2);ctx.fill();
     G.drawEmoji(ctx,'🥗',p.x+20*z,p.y-44*z,11*z);
+    // A tiny chef silhouette moves behind the serving hatch, with a warm oven glow.
+    const chefBob=Math.sin(t*4.5)*1.3*z,chefX=p.x-7*z;
+    ctx.fillStyle='rgba(43,35,25,.22)';ctx.beginPath();ctx.ellipse(chefX,p.y-31*z,7*z,2*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f0c69b';ctx.beginPath();ctx.arc(chefX,p.y-45*z+chefBob,5*z,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#2e3029';ctx.beginPath();ctx.arc(chefX,p.y-47*z+chefBob,5.5*z,Math.PI,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f4efe0';G.rr(ctx,chefX-5*z,p.y-40*z+chefBob,10*z,10*z,3*z);ctx.fill();
+    ctx.strokeStyle='#d48a46';ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(chefX+3*z,p.y-34*z+chefBob);ctx.lineTo(chefX+9*z,p.y-29*z+Math.sin(t*8)*2*z);ctx.stroke();
     // Small chalkboard menu.
     ctx.fillStyle='#4b392a';G.rr(ctx,p.x-17*z,p.y-48*z,34*z,17*z,2*z);ctx.fill();ctx.strokeStyle='#d6b77b';ctx.lineWidth=1*z;ctx.stroke();ctx.fillStyle='#fff2d1';ctx.font=`bold ${7*z}px system-ui`;ctx.textAlign='center';ctx.fillText('FRESH BAR',p.x,p.y-37*z);
     ctx.restore();return 78*z;
