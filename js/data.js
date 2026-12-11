@@ -34,8 +34,10 @@
   // Animals & production buildings on the farm
   D.producers = [
     { id: 'coop', name: 'Chicken Coop', icon: '🐔', product: 'egg', level: 2, cost: 100, feed: { wheat: 2 }, time: 60, yield: 2, xp: 3, wall: '#f5d0a9', roof: '#dc2626', tile: [15, 10] },
+    { id: 'mangoTree', name: 'Mango Tree', icon: '🥭', product: 'mango', level: 2, cost: 180, feed: {}, time: 120, yield: 3, xp: 4, type: 'fruitTree', tile: [12, 12] },
     { id: 'dock', name: 'Fishing Dock', icon: '🎣', product: 'fish', level: 3, cost: 200, feed: {}, time: 90, yield: 2, xp: 4, wall: '#a16207', roof: '#0ea5e9', tile: [0, 9] },
     { id: 'barn', name: 'Cow Barn', icon: '🐄', product: 'milk', level: 4, cost: 300, feed: { corn: 1 }, time: 120, yield: 2, xp: 5, wall: '#fef3c7', roof: '#b91c1c', tile: [15, 15] },
+    { id: 'guavaTree', name: 'Guava Tree', icon: '🍈', product: 'guava', level: 5, cost: 420, feed: {}, time: 180, yield: 3, xp: 6, type: 'fruitTree', tile: [10, 13] },
     { id: 'hive', name: 'Bee Hive', icon: '🐝', product: 'honey', level: 6, cost: 500, feed: { strawberry: 1 }, time: 180, yield: 2, xp: 6, wall: '#fbbf24', roof: '#92400e', tile: [9, 16] },
   ];
 
@@ -45,6 +47,8 @@
     { id: 'fish', name: 'Fish', icon: '🐟', sell: 6 },
     { id: 'milk', name: 'Milk', icon: '🥛', sell: 7 },
     { id: 'honey', name: 'Honey', icon: '🍯', sell: 10 },
+    { id: 'mango', name: 'Mango', icon: '🥭', sell: 9 },
+    { id: 'guava', name: 'Guava', icon: '🍈', sell: 11 },
   ];
 
   // Farm plot expansion
