@@ -16,8 +16,9 @@
     const line=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
     // Short legs, distinct shoes and a visible waist keep the silhouette human.
     if(!o.sit){
-      ctx.strokeStyle='#344054';ctx.lineWidth=5;line(-6,-17,-7+step*3,-6);line(6,-17,7-step*3,-6);
-      ctx.fillStyle='#26364b';ctx.beginPath();ctx.ellipse(-9+step*3,-5,6.5,3.5,-.12,0,Math.PI*2);ctx.ellipse(9-step*3,-5,6.5,3.5,.12,0,Math.PI*2);ctx.fill();
+      const stride=step*4.2;
+      ctx.strokeStyle='#344054';ctx.lineWidth=5;line(-6,-17,-7+stride,-6);line(6,-17,7-stride,-6);
+      ctx.fillStyle='#26364b';ctx.beginPath();ctx.ellipse(-9+stride,-5,6.5,3.5,-.12,0,Math.PI*2);ctx.ellipse(9-stride,-5,6.5,3.5,.12,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='rgba(255,255,255,.78)';ctx.beginPath();ctx.ellipse(-11+step*3,-6,2,1,0,0,Math.PI*2);ctx.ellipse(7-step*3,-6,2,1,0,0,Math.PI*2);ctx.fill();
     }else{
       ctx.fillStyle=pants;G.rr(ctx,-14,-15,28,10,5);ctx.fill();
@@ -49,13 +50,19 @@
     // Gentle breathing and a tiny idle lean keep characters from looking frozen.
     ctx.translate(0, moving ? 0 : Math.sin(phase * 1.6) * .35);
     ctx.rotate(moving ? step * .018 : Math.sin(phase * 1.15) * .012);
-    const arm=(sx,side,a)=>{const ex=sx+side*Math.sin(a)*13,ey=-44+Math.cos(a)*13;ctx.strokeStyle=skin;ctx.lineWidth=5.5;line(sx,-44,ex,ey);ctx.strokeStyle=shirt;ctx.lineWidth=7;line(sx,-45,ex,ey-1);ctx.fillStyle=skin;ctx.beginPath();ctx.arc(ex,ey,3.4,0,Math.PI*2);ctx.fill();};
-    arm(-10,-1,o.armL!=null?o.armL:.2+swing+(o.wave?Math.sin(phase*4)*.9:0));
+    const arm=(sx,side,a)=>{
+      const ex=sx+side*Math.sin(a)*10,ey=-44+Math.cos(a)*10;
+      const hx=ex+side*Math.sin(a+.45)*7,hy=ey+Math.cos(a+.45)*7;
+      ctx.strokeStyle=shirt;ctx.lineWidth=8;line(sx,-46,ex,ey);
+      ctx.strokeStyle=skin;ctx.lineWidth=5.2;line(ex,ey,hx,hy);
+      ctx.fillStyle=skin;ctx.beginPath();ctx.arc(hx,hy,3.1,0,Math.PI*2);ctx.fill();
+    };
+    arm(-10,-1,o.armL!=null?o.armL:.2+swing+(o.wave?Math.sin(phase*4)*1.25:0));
     arm(10,1,o.armR!=null?o.armR:.2-swing);
 
     // Compact the head slightly: still unmistakably chibi, but with more mature proportions.
     ctx.save();
-    ctx.translate(0,-79);ctx.scale(.9,.9);ctx.translate(0,79);
+    ctx.translate(0,-79);ctx.scale(.96,.96);ctx.translate(0,79);
     ctx.fillStyle=skin;ctx.beginPath();
     ctx.moveTo(-18,-76);ctx.bezierCurveTo(-22,-89,-16,-101,0,-102);
     ctx.bezierCurveTo(16,-102,22,-90,18,-76);
@@ -70,36 +77,55 @@
       ctx.quadraticCurveTo(-24,-98,-8,-103);ctx.quadraticCurveTo(8,-109,18,-94);
       ctx.quadraticCurveTo(21,-87,17,-80);ctx.quadraticCurveTo(9,-91,2,-88);
       ctx.quadraticCurveTo(-5,-80,-10,-87);ctx.quadraticCurveTo(-14,-79,-18,-79);ctx.closePath();ctx.fill();
-      if(gender==='female'){
+      const hairStyle=o.hairStyle|| (gender==='female'?'bob':'swept');
+      if(hairStyle==='bun'){
+        ctx.beginPath();ctx.ellipse(-16,-83,5,12,-.15,0,Math.PI*2);ctx.ellipse(16,-82,5,12,.15,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.arc(12,-103,8,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.arc(10,-106,3,0,Math.PI*2);ctx.fill();ctx.fillStyle=hair;
+      }else if(hairStyle==='wavy'){
+        ctx.beginPath();ctx.ellipse(-16,-82,6,15,-.18,0,Math.PI*2);ctx.ellipse(16,-82,6,15,.18,0,Math.PI*2);
+        ctx.ellipse(-9,-101,8,6,-.4,0,Math.PI*2);ctx.ellipse(2,-104,9,6,.2,0,Math.PI*2);ctx.ellipse(11,-99,8,6,.45,0,Math.PI*2);ctx.fill();
+      }else if(hairStyle==='messy'){
+        ctx.beginPath();ctx.ellipse(-5,-104,9,5,-.15,0,Math.PI*2);ctx.ellipse(8,-101,8,5,.2,0,Math.PI*2);
+        ctx.moveTo(-15,-96);ctx.lineTo(-19,-105);ctx.lineTo(-8,-101);ctx.moveTo(1,-100);ctx.lineTo(5,-109);ctx.lineTo(10,-100);ctx.fill();
+      }else if(hairStyle==='sidepart'){
+        ctx.beginPath();ctx.ellipse(-5,-103,10,5,-.2,0,Math.PI*2);ctx.ellipse(10,-99,8,4,.2,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1.4;line(-2,-102,7,-106);
+      }else{
         ctx.beginPath();ctx.ellipse(-16,-83,5,14,-.15,0,Math.PI*2);ctx.ellipse(16,-82,5,14,.15,0,Math.PI*2);
         ctx.ellipse(-6,-101,9,5,-.2,0,Math.PI*2);ctx.ellipse(7,-100,9,5,.2,0,Math.PI*2);ctx.fill();
-      }else{
-        ctx.beginPath();ctx.ellipse(-5,-104,9,4,-.15,0,Math.PI*2);ctx.ellipse(8,-99,7,4,.2,0,Math.PI*2);ctx.fill();
       }
       ctx.strokeStyle='rgba(255,255,255,.32)';ctx.lineWidth=1.5;line(-11,-97,-6,-102);
     }
     if(o.hat){ctx.fillStyle='#e7c07a';ctx.beginPath();ctx.ellipse(0,-98,21,5,0,0,Math.PI*2);ctx.fill();G.rr(ctx,-11,-111,22,14,5);ctx.fill();ctx.fillStyle='#fff0bf';G.rr(ctx,-9,-106,18,3,1);ctx.fill();}
     if(o.chefHat){ctx.fillStyle='#fff';G.rr(ctx,-12,-98,24,9,3);ctx.fill();ctx.beginPath();ctx.arc(-7,-99,7,0,Math.PI*2);ctx.arc(7,-99,7,0,Math.PI*2);ctx.arc(0,-105,8,0,Math.PI*2);ctx.fill();}
     if(o.glasses){ctx.strokeStyle='#334155';ctx.lineWidth=1.5;G.rr(ctx,-14,-81,12,9,3);ctx.stroke();G.rr(ctx,2,-81,12,9,3);ctx.stroke();line(-2,-77,2,-77);}
+    // Large, readable eyes with layered irises, catchlights and brows give each NPC a real expression.
     if(o.mood==='sleep'||blink){
-      ctx.strokeStyle='#553b3b';ctx.lineWidth=2;line(-10,-78,-4,-78);line(4,-78,10,-78);
-    }else if(o.mood==='joy'){
-      ctx.strokeStyle='#553b3b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-7,-79,3.5,Math.PI,0);ctx.stroke();ctx.beginPath();ctx.arc(7,-79,3.5,Math.PI,0);ctx.stroke();
+      ctx.strokeStyle='#553b3b';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(-7,-77,4.6,Math.PI+.12,.88*Math.PI);ctx.stroke();ctx.beginPath();ctx.arc(7,-77,4.6,Math.PI+.12,.88*Math.PI);ctx.stroke();
     }else{
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-7,-79,5.0,6.2,0,0,Math.PI*2);ctx.ellipse(7,-79,5.0,6.2,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#382536';ctx.beginPath();ctx.ellipse(-6.4,-78,2.9,4.0,0,0,Math.PI*2);ctx.ellipse(7.6,-78,2.9,4.0,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-7.7,-81.2,1.55,0,Math.PI*2);ctx.arc(6.3,-81.2,1.55,0,Math.PI*2);ctx.fill();
+      const eyeH=o.mood==='shock'?7.4:6.7;
+      ctx.fillStyle='#fffdf8';ctx.beginPath();ctx.ellipse(-7,-78,5.35,eyeH,0,0,Math.PI*2);ctx.ellipse(7,-78,5.35,eyeH,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=o.eyeColor||'#493047';ctx.beginPath();ctx.ellipse(-6.4,-77,3.35,4.55,0,0,Math.PI*2);ctx.ellipse(7.6,-77,3.35,4.55,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#171827';ctx.beginPath();ctx.ellipse(-6.2,-76,1.9,3.0,0,0,Math.PI*2);ctx.ellipse(7.8,-76,1.9,3.0,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-7.8,-80.3,1.75,0,Math.PI*2);ctx.arc(6.2,-80.3,1.75,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.arc(-4.8,-74.3,.75,0,Math.PI*2);ctx.arc(9.2,-74.3,.75,0,Math.PI*2);ctx.fill();
     }
-    ctx.strokeStyle='#553b3b';ctx.lineWidth=1.5;
-    if(o.mood==='angry'){line(-11,-88,-5,-86);line(11,-88,5,-86);}else{line(-10,-88,-5,-89);line(10,-88,5,-89);}
-    ctx.fillStyle='rgba(244,114,182,.42)';ctx.beginPath();ctx.ellipse(-13,-70,3.4,1.9,0,0,Math.PI*2);ctx.ellipse(13,-70,3.4,1.9,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#9b4b55';ctx.strokeStyle='#9b4b55';ctx.lineWidth=1.4;
-    if(o.mood==='shock'){ctx.beginPath();ctx.ellipse(0,-64,2.5,3.5,0,0,Math.PI*2);ctx.fill();}
-    else if(o.mood==='sad'){ctx.beginPath();ctx.arc(0,-61,3,1.15*Math.PI,1.85*Math.PI);ctx.stroke();}
-    else if(o.mood==='angry'){G.rr(ctx,-2.5,-66,5,2.5,1);ctx.fill();}
+    // Eyebrows sit above the eye line and move with the character's mood.
+    ctx.strokeStyle='#553b3b';ctx.lineCap='round';ctx.lineWidth=2;
+    if(o.mood==='angry'){line(-12,-87,-5,-84);line(12,-87,5,-84);}
+    else if(o.mood==='sad'){line(-12,-85,-5,-87);line(12,-87,5,-85);}
+    else{line(-11,-87,-5,-88);line(11,-88,5,-87);}
+    // Tiny nose and soft cheek color add depth without cluttering the face.
+    ctx.fillStyle='rgba(125,70,65,.55)';ctx.beginPath();ctx.ellipse(0,-70,1.15,.8,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(244,114,182,.34)';ctx.beginPath();ctx.ellipse(-13,-70,3.8,2.1,0,0,Math.PI*2);ctx.ellipse(13,-70,3.8,2.1,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#9b4b55';ctx.strokeStyle='#9b4b55';ctx.lineWidth=1.6;
+    if(o.mood==='shock'){ctx.beginPath();ctx.ellipse(0,-64,2.8,4,0,0,Math.PI*2);ctx.fill();}
+    else if(o.mood==='sad'){ctx.beginPath();ctx.arc(0,-62,4,1.12*Math.PI,1.88*Math.PI);ctx.stroke();}
+    else if(o.mood==='angry'){G.rr(ctx,-3,-66,6,2.7,1);ctx.fill();}
     else if(o.mood==='sleep'){line(-2,-63,2,-63);}
-    else if(o.mood==='joy'){ctx.beginPath();ctx.arc(0,-65,4.5,0,Math.PI);ctx.fill();}
-    else{ctx.beginPath();ctx.arc(0,-65,3.8,.12*Math.PI,.88*Math.PI);ctx.stroke();}
+    else if(o.mood==='joy'){ctx.beginPath();ctx.ellipse(0,-64,5.3,3.5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fda4af';ctx.fillRect(-3,-62,6,1.2);}
+    else{ctx.beginPath();ctx.moveTo(-4,-65);ctx.quadraticCurveTo(0,-60,4,-65);ctx.stroke();}
     if(o.bow){ctx.fillStyle=o.bow;ctx.beginPath();ctx.moveTo(-14,-94);ctx.lineTo(-24,-100);ctx.lineTo(-22,-87);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(-14,-94);ctx.lineTo(-4,-100);ctx.lineTo(-6,-87);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-14,-94,1.7,0,7);ctx.fill();}
     if(o.bandana){ctx.fillStyle=o.bandana;G.rr(ctx,-18,-91,36,5,2);ctx.fill();}
     ctx.restore();ctx.restore();
