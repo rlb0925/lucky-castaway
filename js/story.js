@@ -219,7 +219,7 @@
         const flipping = s.flags.flipT != null;
         const mood = s.li >= 6 ? 'angry' : s.li >= 5 ? 'angry' : s.li >= 2 ? 'shock' : 'happy';
         const typing = s.li < 1 ? Math.sin(s.t * 20) * 0.3 : 0;
-        P(ctx, 400, 432, 1.2, G.playerLook({ mood, t: s.t, armL: flipping ? 2.7 : 1.2 + typing, armR: flipping ? 2.7 : 1.2 - typing }));
+        P(ctx, 220, 432, 1.2, G.playerLook({ mood, t: s.t, armL: flipping ? 2.7 : 1.2 + typing, armR: flipping ? 2.7 : 1.2 - typing }));
 
         // boss walks in
         const bx = Math.max(600, 900 - s.t * 220);
@@ -383,9 +383,9 @@
         const bx = 330 + k * 160, by = 390 + Math.sin(s.t * 3) * 22 - k * 30;
         const br = crashed ? 0.5 * k : Math.sin(s.t * 2.4) * 0.25;
         ctx.save(); ctx.translate(bx, by); ctx.rotate(br);
-        if (!crashed || k < 0.8) P(ctx, -10, -50, 1, G.playerLook({ mood: 'shock', t: s.t, armL: 2.6 + Math.sin(s.t * 12) * 0.4, armR: 2.6 - Math.sin(s.t * 12) * 0.4 }));
-        ctx.restore();
         yacht(ctx, bx, by, br, 1, crashed);
+        if (!crashed || k < 0.8) P(ctx, -10, -52, 1, G.playerLook({ mood: 'shock', t: s.t, armL: 2.6 + Math.sin(s.t * 12) * 0.4, armR: 2.6 - Math.sin(s.t * 12) * 0.4 }));
+        ctx.restore();
         waves(ctx, s.t * 2.2 + 1, 420, '#1d4ed8', 30, 1.9, 80);
         rain(ctx, s.t, 200, 1.5);
         if (s.li === 3) { ctx.fillStyle = `rgba(0,0,0,${G.clamp(s.lt / 1.2, 0, 0.95)})`; ctx.fillRect(-2000, -2000, 4800, 4600); }
