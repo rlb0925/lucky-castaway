@@ -133,22 +133,51 @@
     const L = layout();
     const t = Cafe.t, now = G.now();
     // open-air tropical beach café, with the sea and palms visible beyond the dining garden
-    const sea = ctx.createLinearGradient(0,0,0,h);
-    sea.addColorStop(0,'#38c7df'); sea.addColorStop(.48,'#8de0df'); sea.addColorStop(.49,'#f6d58c'); sea.addColorStop(1,'#e8b86f');
-    ctx.fillStyle=sea; ctx.fillRect(0,0,w,h);
+    const sea = ctx.createLinearGradient(0, 0, 0, h);
+    sea.addColorStop(0, '#159ab7'); sea.addColorStop(.28, '#43c5d0'); sea.addColorStop(.43, '#9be1d6');
+    sea.addColorStop(.455, '#f1d39a'); sea.addColorStop(1, '#dfb778');
+    ctx.fillStyle = sea; ctx.fillRect(0, 0, w, h);
+    // A soft, uneven shoreline replaces the hard colour split; thin foam ribbons
+    // drift slowly along the shallows.
     ctx.save();
-    ctx.globalAlpha=.22; ctx.strokeStyle='#fff'; ctx.lineWidth=3;
-    for(let q=0;q<9;q++){const xx=((q*131+t*9)% (w+80))-40;ctx.beginPath();ctx.moveTo(xx,h*.34);ctx.quadraticCurveTo(xx+20,h*.34-4,xx+42,h*.34);ctx.stroke();}
+    ctx.globalAlpha = .22; ctx.strokeStyle = '#fffdf1'; ctx.lineWidth = 2.2;
+    for (let q = 0; q < 11; q++) {
+      const xx = ((q * 131 + t * (5 + q % 3)) % (w + 100)) - 50;
+      const yy = h * .445 + Math.sin(t * .7 + q) * 3;
+      ctx.beginPath(); ctx.moveTo(xx, yy); ctx.quadraticCurveTo(xx + 20, yy - 3, xx + 46, yy + 1); ctx.stroke();
+    }
+    ctx.globalAlpha = .12; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+    for (let q = 0; q < 8; q++) {
+      const xx = ((q * 173 - t * 7) % (w + 120)) - 60, yy = h * (.12 + q * .035);
+      ctx.beginPath(); ctx.moveTo(xx, yy); ctx.quadraticCurveTo(xx + 25, yy - 2, xx + 55, yy); ctx.stroke();
+    }
     ctx.restore();
     ctx.save();
     ctx.translate(L.ox, L.oy); ctx.scale(L.S, L.S);
     // garden floor with warm timber deck and soft grass border
-    ctx.fillStyle='#76b85b'; ctx.fillRect(0,0,L.W,L.H);
-    // Fine lawn flecks keep the open-air garden floor from reading as a flat rectangle.
-    ctx.save();ctx.globalAlpha=.13;ctx.fillStyle='#f7ffe6';for(let q=0;q<46;q++){const x=(q*83)%L.W,y=L.wallY+((q*47)%(L.H-L.wallY));ctx.beginPath();ctx.ellipse(x,y,5+(q%3)*2,1.5,0,0,Math.PI*2);ctx.fill();}ctx.restore();
-    ctx.fillStyle='#c99558'; G.rr(ctx,12,L.wallY,L.W-24,L.H-L.wallY-8,24); ctx.fill();
-    ctx.fillStyle='rgba(255,236,190,.28)';
-    for(let y=L.wallY+22;y<L.H-10;y+=34){ctx.fillRect(22,y,L.W-44,3);}
+    const lawn = ctx.createLinearGradient(0, 0, 0, L.H);
+    lawn.addColorStop(0, '#8acb68'); lawn.addColorStop(.48, '#70ad54'); lawn.addColorStop(1, '#4f8b48');
+    ctx.fillStyle = lawn; ctx.fillRect(0, 0, L.W, L.H);
+    // Soft ground shadows and varied grass flecks break up the garden edge.
+    ctx.save(); ctx.globalAlpha = .13; ctx.fillStyle = '#f7ffe6';
+    for (let q = 0; q < 58; q++) {
+      const x = (q * 83) % L.W, y = L.wallY + ((q * 47) % (L.H - L.wallY));
+      ctx.beginPath(); ctx.ellipse(x, y, 5 + (q % 3) * 2, 1.5, .08 * Math.sin(q), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    ctx.fillStyle = 'rgba(49,35,20,.2)'; G.rr(ctx, 8, L.wallY + 8, L.W - 16, L.H - L.wallY - 8, 28); ctx.fill();
+    const deck = ctx.createLinearGradient(0, L.wallY, 0, L.H);
+    deck.addColorStop(0, '#d9ad70'); deck.addColorStop(.5, '#c58d51'); deck.addColorStop(1, '#a97142');
+    ctx.fillStyle = deck; G.rr(ctx, 12, L.wallY, L.W - 24, L.H - L.wallY - 12, 24); ctx.fill();
+    // Plank seams and fine grain follow the deck perspective without a tiled look.
+    for (let y = L.wallY + 22; y < L.H - 14; y += 34) {
+      ctx.strokeStyle = 'rgba(255,239,200,.27)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(L.W - 24, y + Math.sin(y * .03) * 1.5); ctx.stroke();
+      ctx.strokeStyle = 'rgba(103,63,34,.12)'; ctx.lineWidth = 1;
+      for (let x = 55 + (Math.floor(y / 34) % 2) * 25; x < L.W - 45; x += 118) {
+        ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.quadraticCurveTo(x + 22, y - 10, x + 46, y - 7); ctx.stroke();
+      }
+    }
     // lush planted borders, lanterns and flowering tropical pots
     for(let x=34;x<L.W-20;x+=Math.max(95,L.W/7)){
       G.drawEmoji(ctx,'🪴',x,L.wallY-10,32);
