@@ -28,13 +28,13 @@
 
   // plots: a 5x4 field, unlocked from the middle out
   const plotTiles = [];
-  for (let i = 3; i <= 7; i++) for (let j = 3; j <= 6; j++) plotTiles.push([i, j]);
-  plotTiles.sort((a, b) => Math.hypot(a[0] - 4.6, a[1] - 4.4) - Math.hypot(b[0] - 4.6, b[1] - 4.4));
+  for (let i = 5; i <= 9; i++) for (let j = 4; j <= 7; j++) plotTiles.push([i, j]);
+  plotTiles.sort((a, b) => Math.hypot(a[0] - 7, a[1] - 5.5) - Math.hypot(b[0] - 7, b[1] - 5.5));
   plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
   const buildings = [
-    { type: 'bld', id: 'cafe', i: 9, j: 6 },
-    { type: 'bld', id: 'aqua', i: 2, j: 6 },
+    { type: 'bld', id: 'cafe', i: 12, j: 9 },
+    { type: 'bld', id: 'aqua', i: 4, j: 10 },
   ];
   buildings.forEach((b) => (occ[key(b.i, b.j)] = b));
   // palms on free sand
@@ -51,7 +51,7 @@
   const openWalkable = () => walkable.filter(([i,j]) => insideIsland(i,j,currentLevel()));
 
   // people walking around the farm
-  const avatar = { ...iso(5, 7.6), tx: null, ty: null, walk: 0, look: 1 };
+  const avatar = { ...iso(7, 8.2), tx: null, ty: null, walk: 0, look: 1 };
   const V = D.villagers;
   const walkers = Object.keys(V).map((id, k) => { const [i, j] = openWalkable()[(k * 7 + 3) % openWalkable().length]; const p = iso(i, j); return { id, x: p.x, y: p.y, tx: p.x, ty: p.y, walk: 0, look: 1, wait: k }; });
   const villagerLines = {
@@ -280,7 +280,7 @@
     palms.forEach((pl) => { if (insideIsland(pl.i,pl.j,s.level)) items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); G.drawPalm(ctx, p.x, p.y, 0.32 * z * pl.s, t, pl.lean); } }); });
     const depthOf = (o) => o.y / (TH / 2) + SHIFT * 2; // preserve depth sorting after island expansion
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
-    items.push({ d: depthOf(avatar) + 0.3, f: () => { const p = Farm.toScreen(avatar.x, avatar.y); G.drawPerson(ctx, p.x, p.y, 0.42 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, hat: true })); } });
+    items.push({ d: depthOf(avatar) + 0.3, f: () => { const p = Farm.toScreen(avatar.x, avatar.y); G.drawPerson(ctx, p.x, p.y, 0.52 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, hat: true })); } });
     items.sort((a, b) => a.d - b.d).forEach((it) => it.f());
     ctx.restore();
 
@@ -406,26 +406,34 @@
 
   function drawGardenRestaurant(ctx,p,z,t,alpha=1){
     ctx.save();ctx.globalAlpha*=alpha;
-    // Wide landscaped patio, open to the sky, with timber pergola posts instead of a house.
-    ctx.fillStyle='rgba(40,55,28,.22)';ctx.beginPath();ctx.ellipse(p.x,p.y+13*z,72*z,35*z,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#c99558';ctx.beginPath();ctx.ellipse(p.x,p.y,68*z,31*z,0,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#7c4a2a';ctx.lineWidth=5*z;
-    for(const q of [-1,1]){ctx.beginPath();ctx.moveTo(p.x+q*52*z,p.y-5*z);ctx.lineTo(p.x+q*52*z,p.y-49*z);ctx.stroke();}
-    ctx.beginPath();ctx.moveTo(p.x-54*z,p.y-49*z);ctx.lineTo(p.x+54*z,p.y-49*z);ctx.stroke();
-    ctx.strokeStyle='#d6a66b';ctx.lineWidth=3*z;
-    for(let q=-2;q<=2;q++){ctx.beginPath();ctx.moveTo(p.x+q*20*z,p.y-49*z);ctx.lineTo(p.x+q*24*z,p.y-29*z);ctx.stroke();}
-    // Flower beds and tiny round bistro tables.
-    for(const q of [-1,1]){
-      ctx.fillStyle='#477c3c';ctx.beginPath();ctx.ellipse(p.x+q*58*z,p.y+5*z,12*z,7*z,0,0,Math.PI*2);ctx.fill();
-      G.drawEmoji(ctx,'🌺',p.x+q*58*z,p.y-1*z,13*z);
+    // A light, landscaped garden courtyard with distinct dining islands, not a solid brown platform.
+    ctx.fillStyle='rgba(35,70,30,.16)';ctx.beginPath();ctx.ellipse(p.x,p.y+15*z,94*z,43*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#72a94f';ctx.beginPath();ctx.ellipse(p.x,p.y+5*z,91*z,39*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f4dfad';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,78*z,30*z,-.06,0,Math.PI*2);ctx.fill();
+    // Separate pale stepping-stone path and small timber deck beneath the bar counter.
+    ctx.fillStyle='#d9c18c';ctx.beginPath();ctx.ellipse(p.x-2*z,p.y+18*z,48*z,8*z,0,0,Math.PI*2);ctx.fill();
+    // Slim pergola posts and airy overhead beams.
+    ctx.strokeStyle='#8b633e';ctx.lineWidth=3.5*z;ctx.lineCap='round';
+    for(const q of [-1,1]){ctx.beginPath();ctx.moveTo(p.x+q*57*z,p.y-5*z);ctx.lineTo(p.x+q*57*z,p.y-52*z);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(p.x-59*z,p.y-52*z);ctx.quadraticCurveTo(p.x,p.y-59*z,p.x+59*z,p.y-52*z);ctx.stroke();
+    ctx.strokeStyle='#c99b63';ctx.lineWidth=2*z;
+    for(let q=-2;q<=2;q++){ctx.beginPath();ctx.moveTo(p.x+q*22*z,p.y-54*z);ctx.lineTo(p.x+q*18*z,p.y-36*z);ctx.stroke();}
+    // Two separate round café tables with visible tops and bases.
+    for(const [dx,dy] of [[-35,0],[34,7]]){
+      ctx.fillStyle='#76502f';ctx.fillRect(p.x+dx*z-2*z,p.y+dy*z,4*z,12*z);
+      ctx.fillStyle='#fff9e9';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z,15*z,7*z,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#c9a878';ctx.lineWidth=1.5*z;ctx.stroke();
+      G.drawEmoji(ctx,'🥤',p.x+dx*z,p.y+dy*z-5*z,9*z);
+      for(const side of [-1,1]){ctx.fillStyle='#b77b4d';ctx.beginPath();ctx.ellipse(p.x+(dx+side*19)*z,p.y+(dy+9)*z,5*z,3*z,0,0,Math.PI*2);ctx.fill();}
     }
-    ctx.fillStyle='#704323';ctx.beginPath();ctx.ellipse(p.x-18*z,p.y-3*z,15*z,7*z,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#d6a66b';ctx.beginPath();ctx.ellipse(p.x-18*z,p.y-5*z,15*z,6*z,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#704323';ctx.beginPath();ctx.ellipse(p.x+22*z,p.y+8*z,13*z,6*z,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#d6a66b';ctx.beginPath();ctx.ellipse(p.x+22*z,p.y+6*z,13*z,5*z,0,0,Math.PI*2);ctx.fill();
-    G.drawEmoji(ctx,'🌿',p.x-36*z,p.y-31*z,18*z);
-    G.drawEmoji(ctx,'🏮',p.x+37*z,p.y-43*z+Math.sin(t*2)*2*z,13*z);
-    ctx.restore();return 55*z;
+    // Flower beds, tropical foliage and warm hanging lanterns.
+    for(const q of [-1,1]){
+      ctx.fillStyle='#3f8a49';ctx.beginPath();ctx.ellipse(p.x+q*77*z,p.y+8*z,12*z,7*z,0,0,Math.PI*2);ctx.fill();
+      G.drawEmoji(ctx,'🌺',p.x+q*77*z,p.y+1*z,14*z);
+      G.drawEmoji(ctx,'🌿',p.x+q*65*z,p.y-22*z,17*z);
+    }
+    for(let q=-1;q<=1;q++){const lx=p.x+q*35*z;const ly=p.y-51*z+Math.sin(t*2+q)*2*z;ctx.fillStyle='rgba(255,226,150,.25)';ctx.beginPath();ctx.arc(lx,ly,8*z,0,Math.PI*2);ctx.fill();G.drawEmoji(ctx,'🏮',lx,ly,11*z);}
+    ctx.restore();return 68*z;
   }
 
   function drawApiary(ctx,p,z,t,alpha=1){
@@ -492,7 +500,7 @@
   function drawWalker(ctx, v, z, t) {
     const d = V[v.id];
     const p = Farm.toScreen(v.x, v.y);
-    G.drawPerson(ctx, p.x, p.y, (v.id === 'kiko' ? 0.32 : 0.4) * z, {
+    G.drawPerson(ctx, p.x, p.y, (v.id === 'kiko' ? 0.46 : 0.50) * z, {
       gender: v.id === 'lola' ? 'female' : 'male', skin: d.skin, shirt: d.shirt, hair: d.hair,
       walk: v.walk, look: v.look, t, feather: v.id === 'chief', apron: v.id === 'lola', hat: v.id === 'tomas',
     });
@@ -504,7 +512,7 @@
     // villagers first (they are on top)
     for (const v of walkers) {
       const p = Farm.toScreen(v.x, v.y);
-      if (Math.abs(sx - p.x) < 14 * z + 6 && sy < p.y + 4 && sy > p.y - 46 * z) {
+      if (Math.abs(sx - p.x) < 19 * z + 6 && sy < p.y + 5 && sy > p.y - 62 * z) {
         G.sfx('pop');
         Farm.bubbles = Farm.bubbles.filter((b) => b.who !== v);
         Farm.bubbles.push({ who: v, text: G.choice(villagerLines[v.id]), t: 3 });
