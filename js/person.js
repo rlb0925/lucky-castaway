@@ -82,17 +82,27 @@
     arm(-1);arm(1);
     // Head is intentionally oversized and individually shaped.
     ctx.save();ctx.translate(0,-79);ctx.scale(head,head);ctx.translate(0,79);
-    const shape=o.faceShape||'round';
+    const shape=o.faceShape||'soft';
+    const hw=o.headWidth||1, hh=o.headHeight||1;
+    ctx.save();ctx.translate(0,-81);ctx.scale(hw,hh);ctx.translate(0,81);
     ctx.fillStyle=skin;ctx.beginPath();
-    if(shape==='heart'){ctx.moveTo(0,-101);ctx.bezierCurveTo(-26,-111,-27,-84,0,-57);ctx.bezierCurveTo(27,-84,26,-111,0,-101);}
-    else if(shape==='square'){ctx.moveTo(-17,-101);ctx.quadraticCurveTo(-23,-101,-22,-85);ctx.lineTo(-18,-66);ctx.quadraticCurveTo(0,-53,18,-66);ctx.lineTo(22,-85);ctx.quadraticCurveTo(23,-101,17,-101);}
-    else if(shape==='oval'){ctx.ellipse(0,-81,16,23,0,0,Math.PI*2);}
-    else if(shape==='round'){ctx.ellipse(0,-81,21,23,0,0,Math.PI*2);}
-    else{ctx.moveTo(-19,-78);ctx.bezierCurveTo(-23,-96,-14,-104,0,-104);ctx.bezierCurveTo(15,-104,23,-95,19,-78);ctx.bezierCurveTo(17,-63,9,-56,0,-56);ctx.bezierCurveTo(-10,-56,-17,-64,-19,-78);}
-    ctx.fill();ctx.strokeStyle='rgba(77,45,35,.7)';ctx.lineWidth=1.3;ctx.stroke();
-    // Ear details and face lighting.
-    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-19,-78,4,0,Math.PI*2);ctx.arc(19,-78,4,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.13)';ctx.beginPath();ctx.ellipse(-8,-91,5,8,-.3,0,Math.PI*2);ctx.fill();
+    if(shape==='broad'){
+      ctx.moveTo(-18,-99);ctx.bezierCurveTo(-27,-100,-25,-83,-22,-73);ctx.bezierCurveTo(-20,-62,-12,-56,0,-56);ctx.bezierCurveTo(12,-56,20,-62,22,-73);ctx.bezierCurveTo(25,-83,27,-100,18,-99);ctx.bezierCurveTo(9,-107,-9,-107,-18,-99);
+    }else if(shape==='oval'){
+      ctx.moveTo(-17,-99);ctx.bezierCurveTo(-23,-91,-21,-72,-15,-63);ctx.bezierCurveTo(-8,-53,8,-53,15,-63);ctx.bezierCurveTo(21,-72,23,-91,17,-99);ctx.bezierCurveTo(8,-107,-8,-107,-17,-99);
+    }else if(shape==='square'){
+      ctx.moveTo(-17,-101);ctx.bezierCurveTo(-25,-101,-25,-91,-23,-81);ctx.lineTo(-20,-69);ctx.quadraticCurveTo(-17,-57,0,-57);ctx.quadraticCurveTo(17,-57,20,-69);ctx.lineTo(23,-81);ctx.bezierCurveTo(25,-91,25,-101,17,-101);ctx.quadraticCurveTo(0,-107,-17,-101);
+    }else if(shape==='heart'){
+      ctx.moveTo(-19,-96);ctx.bezierCurveTo(-25,-105,-9,-109,0,-101);ctx.bezierCurveTo(9,-109,25,-105,19,-96);ctx.bezierCurveTo(23,-84,19,-68,10,-61);ctx.quadraticCurveTo(0,-54,-10,-61);ctx.bezierCurveTo(-19,-68,-23,-84,-19,-96);
+    }else if(shape==='round'){
+      ctx.moveTo(-19,-99);ctx.bezierCurveTo(-27,-93,-24,-72,-16,-63);ctx.bezierCurveTo(-8,-54,8,-54,16,-63);ctx.bezierCurveTo(24,-72,27,-93,19,-99);ctx.bezierCurveTo(9,-108,-9,-108,-19,-99);
+    }else{
+      ctx.moveTo(-19,-98);ctx.bezierCurveTo(-25,-92,-23,-73,-16,-64);ctx.bezierCurveTo(-8,-55,8,-55,16,-64);ctx.bezierCurveTo(23,-73,25,-92,19,-98);ctx.bezierCurveTo(9,-106,-9,-106,-19,-98);
+    }
+    ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(77,45,35,.48)';ctx.lineWidth=1.1;ctx.stroke();
+    ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(-20,-79,4,5,0,0,Math.PI*2);ctx.ellipse(20,-79,4,5,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.ellipse(-8,-91,5,8,-.3,0,Math.PI*2);ctx.fill();
+    ctx.restore();
     // Hair silhouette: afro, locs, braids, bun, bob, undercut, swept fringe.
     const hs=o.hairStyle||'swept';ctx.fillStyle=hair;
     if(hs==='afro'||hs==='coily'){
@@ -125,19 +135,40 @@
     if(o.hat){ctx.fillStyle=o.hatColor||'#d7aa65';ctx.beginPath();ctx.ellipse(0,-101,23,5,0,0,Math.PI*2);ctx.fill();G.rr(ctx,-13,-114,26,14,5);ctx.fill();ctx.fillStyle=o.hatBand||'#f8e7bd';ctx.fillRect(-12,-105,24,3);}
     if(o.chefHat){fillRound(-12,-102,24,9,3,'#fff');ctx.beginPath();ctx.arc(-7,-102,7,0,Math.PI*2);ctx.arc(7,-102,7,0,Math.PI*2);ctx.arc(0,-108,8,0,Math.PI*2);ctx.fill();}
     if(o.glasses){ctx.strokeStyle=o.glassesColor||'#344054';ctx.lineWidth=1.7;G.rr(ctx,-14,-83,12,9,3);ctx.stroke();G.rr(ctx,2,-83,12,9,3);ctx.stroke();line(-2,-79,2,-79);}
-    // Eye shape, brows and mouth are character-specific and mood-aware.
-    const eyeY=-79,eyeH=o.eyeStyle==='almond'?4.4:o.eyeStyle==='round'?7.2:6;
-    ctx.fillStyle='#fffaf1';ctx.beginPath();
-    if(o.eyeStyle==='almond'){ctx.moveTo(-13,eyeY);ctx.quadraticCurveTo(-7,eyeY-eyeH,-1,eyeY);ctx.quadraticCurveTo(-7,eyeY+eyeH,-13,eyeY);ctx.moveTo(1,eyeY);ctx.quadraticCurveTo(7,eyeY-eyeH,13,eyeY);ctx.quadraticCurveTo(7,eyeY+eyeH,1,eyeY);}
-    else{ctx.ellipse(-7,eyeY,5,eyeH,0,0,Math.PI*2);ctx.ellipse(7,eyeY,5,eyeH,0,0,Math.PI*2);}ctx.fill();
-    const iris=o.eyeColor||'#493047';ctx.fillStyle=iris;ctx.beginPath();ctx.ellipse(-6,eyeY,3,4,0,0,Math.PI*2);ctx.ellipse(8,eyeY,3,4,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#171827';ctx.beginPath();ctx.arc(-6,eyeY+1,1.8,0,Math.PI*2);ctx.arc(8,eyeY+1,1.8,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-7.3,eyeY-2,1.5,0,Math.PI*2);ctx.arc(6.7,eyeY-2,1.5,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle=o.browColor||hair;ctx.lineWidth=2.2;
-    if(o.mood==='angry'){line(-12,-89,-5,-86);line(12,-89,5,-86);}
-    else if(o.mood==='sad'||o.mood==='worried'){line(-12,-87,-5,-90);line(12,-90,5,-87);}
-    else if(o.mood==='excited'||o.mood==='joy'){line(-12,-91,-5,-93);line(12,-93,5,-91);}
-    else{line(-12,-88,-5,-89);line(12,-89,5,-88);}
+    // Truly different eye construction for every character, including lids and iris proportions.
+    const style=o.eyeStyle||'soft', eyeY=style==='sleepy'?-78:-79;
+    const blink=Math.pow(Math.max(0,Math.sin(phase*1.73+(o.seed||0)*2.1)),34);
+    const iris=o.eyeColor||'#493047', gaze=Math.sin(phase*.7+(o.seed||0))*.8;
+    const drawEye=(cx,which)=>{
+      const side=which;
+      ctx.save();ctx.translate(cx,eyeY);ctx.scale(1,Math.max(.09,1-blink*.94));
+      ctx.fillStyle='#fffaf1';ctx.beginPath();
+      if(style==='round'){ctx.ellipse(0,0,5.6,7.1,0,0,Math.PI*2);}
+      else if(style==='droopy'||style==='sleepy'){ctx.ellipse(0,1,5.8,4.6,side*.08,0,Math.PI*2);}
+      else if(style==='narrow'){ctx.moveTo(-6,0);ctx.quadraticCurveTo(0,-4.6,6,0);ctx.quadraticCurveTo(0,3.8,-6,0);}
+      else if(style==='cat'){ctx.moveTo(-6,0);ctx.quadraticCurveTo(-1,-6,5,0);ctx.quadraticCurveTo(0,5,-6,0);ctx.lineTo(-9,-2);ctx.closePath();}
+      else if(style==='monolid'){ctx.ellipse(0,0,6.2,4.2,0,0,Math.PI*2);}
+      else if(style==='sparkle'){ctx.ellipse(0,0,5.5,6.7,0,0,Math.PI*2);}
+      else{ctx.moveTo(-6,0);ctx.quadraticCurveTo(0,-5.2,6,0);ctx.quadraticCurveTo(0,5.2,-6,0);}
+      ctx.fill();
+      const irisY=style==='droopy'||style==='sleepy'?1.5:0;
+      ctx.fillStyle=iris;ctx.beginPath();ctx.ellipse(gaze*.55,irisY,style==='round'?3.4:style==='monolid'?3.5:2.9,style==='round'?4.4:3.4,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#171827';ctx.beginPath();ctx.arc(gaze*.55,irisY+.8,1.7,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-1.2,-2,1.45,0,Math.PI*2);ctx.arc(1.8,1,0.7,0,Math.PI*2);ctx.fill();
+      if(style==='monolid'||style==='droopy'||style==='sleepy'){ctx.strokeStyle=hair;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-5,-1.5);ctx.quadraticCurveTo(0,-4,5,-1.5);ctx.stroke();}
+      if(style==='cat'){ctx.strokeStyle=hair;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(4,-1);ctx.lineTo(8,-4);ctx.stroke();}
+      ctx.restore();
+    };
+    if(style==='smile'){
+      ctx.strokeStyle=hair;ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(-13,-78);ctx.quadraticCurveTo(-7,-72,-1,-78);ctx.moveTo(1,-78);ctx.quadraticCurveTo(7,-72,13,-78);ctx.stroke();
+    }else{drawEye(-7,-1);drawEye(7,1);}
+    ctx.strokeStyle=o.browColor||hair;ctx.lineWidth=style==='droopy'?2.8:2.1;
+    if(o.mood==='angry'){line(-13,-89,-5,-86);line(13,-89,5,-86);}
+    else if(o.mood==='sad'||o.mood==='worried'){line(-13,-87,-5,-90);line(13,-90,5,-87);}
+    else if(o.mood==='excited'||o.mood==='joy'){line(-13,-91,-5,-94);line(13,-94,5,-91);}
+    else if(style==='droopy'||style==='sleepy'){line(-12,-86,-5,-87);line(12,-87,5,-86);}
+    else{line(-12,-89,-5,-90);line(12,-90,5,-89);}
     ctx.fillStyle='rgba(244,114,182,.3)';ctx.beginPath();ctx.ellipse(-14,-70,4,2.4,0,0,Math.PI*2);ctx.ellipse(14,-70,4,2.4,0,0,Math.PI*2);ctx.fill();
     if(o.freckles){ctx.fillStyle='rgba(70,42,32,.75)';for(const side of [-1,1])for(let j=0;j<4;j++){ctx.beginPath();ctx.arc(side*(10+(j%2)*2),-73+Math.floor(j/2)*3,.8,0,Math.PI*2);ctx.fill();}}
     if(o.beard){ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(-12,-67);ctx.quadraticCurveTo(0,-53,12,-67);ctx.lineTo(8,-60);ctx.quadraticCurveTo(0,-55,-8,-60);ctx.closePath();ctx.fill();}
