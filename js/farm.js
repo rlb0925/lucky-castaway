@@ -282,6 +282,10 @@
       ctx.beginPath();ctx.arc(sx,sy,1.4+(q%2),0,Math.PI*2);ctx.fill();
     }
     ctx.restore();
+    // End the coastline mask after terrain and ground details. Trees and other
+    // tall objects must render beyond the beach edge instead of being sliced by it.
+    ctx.restore();
+
     // collect drawables
     const items = [];
     plotTiles.forEach(([i, j], idx) => items.push({ d: i + j, f: () => drawPlot(ctx, idx, i, j, z, t, now) }));
@@ -292,7 +296,6 @@
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
     items.push({ d: depthOf(avatar) + 0.3, f: () => { const p = Farm.toScreen(avatar.x, avatar.y); G.drawPerson(ctx, p.x, p.y, 0.52 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, hat: true })); } });
     items.sort((a, b) => a.d - b.d).forEach((it) => it.f());
-    ctx.restore();
 
     // speech bubbles
     Farm.bubbles.forEach((b) => {
