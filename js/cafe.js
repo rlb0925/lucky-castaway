@@ -271,17 +271,26 @@
     ctx.fillStyle='rgba(48,35,20,.2)';ctx.beginPath();ctx.ellipse(x,y+28,58,13,0,0,Math.PI*2);ctx.fill();
     // chair backs and seats sit behind the table edge
     for(const side of [-1,1]){
-      const cx=x+side*57, cy=y+3;
-      ctx.fillStyle='#7b4728';G.rr(ctx,cx-13,cy-28,26,28,7);ctx.fill();
-      ctx.fillStyle='#c58a4b';G.rr(ctx,cx-13,cy-8,26,23,7);ctx.fill();
-      ctx.fillStyle='#6d3d22';ctx.fillRect(cx-10,cy+10,5,18);ctx.fillRect(cx+5,cy+10,5,18);
+      const cx=x+side*57, cy=y+3, backTilt=side*.035;
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(backTilt);
+      ctx.fillStyle='rgba(61,38,22,.18)';G.rr(ctx,-14,-28,28,31,8);ctx.fill();
+      ctx.fillStyle='#704126';G.rr(ctx,-13,-29,26,28,8);ctx.fill();
+      ctx.fillStyle='#bd8751';G.rr(ctx,-10,-26,20,20,6);ctx.fill();
+      ctx.strokeStyle='rgba(255,220,167,.55)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-7,-24);ctx.quadraticCurveTo(-1,-28,7,-24);ctx.stroke();
+      ctx.fillStyle='#c58a4b';G.rr(ctx,-13,-8,26,23,7);ctx.fill();
+      ctx.fillStyle='#6d3d22';ctx.fillRect(-10,10,5,18);ctx.fillRect(5,10,5,18);
+      ctx.strokeStyle='rgba(255,229,190,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-9,12);ctx.lineTo(-9,25);ctx.moveTo(8,12);ctx.lineTo(8,25);ctx.stroke();
+      ctx.restore();
     }
     // pedestal and tabletop
     ctx.fillStyle='#80502d';ctx.fillRect(x-5,y-2,10,28);
     ctx.fillStyle='#6e4025';G.rr(ctx,x-49,y-25,98,17,9);ctx.fill();
-    ctx.fillStyle='#c58b50';G.rr(ctx,x-52,y-34,104,18,9);ctx.fill();
-    ctx.strokeStyle='rgba(255,238,196,.6)';ctx.lineWidth=2;
-    for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(x-36,y-30+k*3);ctx.lineTo(x+36,y-30+k*3);ctx.stroke();}
+    const wood=ctx.createLinearGradient(x,y-38,x,y-15);wood.addColorStop(0,'#e2b77e');wood.addColorStop(.55,'#c58b50');wood.addColorStop(1,'#9a6339');
+    ctx.fillStyle=wood;G.rr(ctx,x-52,y-36,104,19,9);ctx.fill();
+    ctx.strokeStyle='rgba(255,238,196,.72)';ctx.lineWidth=1.5;
+    for(let k=-3;k<=3;k++){ctx.beginPath();ctx.moveTo(x-42,y-32+k*2.2);ctx.quadraticCurveTo(x,y-34+k*2.2,x+42,y-32+k*2.2);ctx.stroke();}
+    // Subtle wood knots and grain make the tabletop feel crafted, not plastic.
+    ctx.fillStyle='rgba(92,53,29,.24)';ctx.beginPath();ctx.ellipse(x-18,y-27,3,1.1,-.2,0,Math.PI*2);ctx.ellipse(x+25,y-31,2.2,.9,.2,0,Math.PI*2);ctx.fill();
     // plates, napkins, cutlery and a little vase
     for(const side of [-1,1]){
       const px=x+side*23, py=y-27;
@@ -289,7 +298,10 @@
       ctx.strokeStyle='#d8e4e0';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(px,py,8,3,0,0,Math.PI*2);ctx.stroke();
       ctx.strokeStyle='#f8f1df';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px+15,py-5);ctx.lineTo(px+15,py+5);ctx.stroke();
     }
-    G.drawEmoji(ctx,'🌺',x,y-38,13);
+    G.drawEmoji(ctx,'🌺',x,y-39,12);
+    // Tiny glass with a straw catches light on the table between place settings.
+    ctx.fillStyle='rgba(151,222,211,.72)';G.rr(ctx,x-4,y-33,8,11,2);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-1,y-34);ctx.lineTo(x+2,y-43);ctx.stroke();
     ctx.restore();
   }
 
