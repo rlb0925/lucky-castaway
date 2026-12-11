@@ -3,7 +3,7 @@
   const G = window.G;
   const D = G.DATA;
 
-  const Cafe = (G.Cafe = { t: 0, customers: [], spawnIn: 3, chef: { x: 200, tx: 200, walk: 0, look: 1 }, waiter: null, steam: [] });
+  const Cafe = (G.Cafe = { t: 0, customers: [], spawnIn: 1.2, chef: { x: 200, tx: 200, walk: 0, look: 1 }, waiter: null, steam: [] });
 
   // ---------- layout (portrait phones vs. wide screens) ----------
   function layout() {
@@ -16,13 +16,13 @@
         stoves: [0, 1, 2, 3, 4].map((i) => ({ x: 50 + i * 95, y: 200 })),
         counter: { x: 25, y: 300, w: 430, h: 46 },
         tables: [[130, 440], [350, 440], [130, 570], [350, 570], [130, 700], [350, 700]],
-        door: { x: 520, y: 760 } };
+        door: { x: 438, y: 710 } };
     } else {
       L = { W: 940, H: 560, wallY: 200, chefY: 240, portrait: false,
         stoves: [0, 1, 2, 3, 4].map((i) => ({ x: 70 + i * 98, y: 200 })),
         counter: { x: 580, y: 140, w: 330, h: 62 },
         tables: [[210, 345], [450, 345], [690, 345], [210, 480], [450, 480], [690, 480]],
-        door: { x: 980, y: 560 } };
+        door: { x: 900, y: 510 } };
     }
     L.S = Math.min(w / L.W, availH / L.H);
     L.ox = (w - L.W * L.S) / 2;
@@ -51,7 +51,7 @@
     const seats = [];
     for (let ti = 0; ti < s.cafe.tables; ti++) for (let side = 0; side < 2; side++) if (!Cafe.customers.some((k) => k.ti === ti && k.side === side)) seats.push([ti, side]);
     if (Cafe.spawnIn <= 0 && seats.length && unlockedDishes().length) {
-      Cafe.spawnIn = G.rand(5, 10) * (Cafe.customers.length > 3 ? 1.5 : 1);
+      Cafe.spawnIn = G.rand(7, 11) * (Cafe.customers.length > 3 ? 1.5 : 1);
       const [ti, side] = G.choice(seats);
       const inStock = unlockedDishes().filter((d) => (s.cafe.counter[d.id] || 0) > 0);
       const order = inStock.length && Math.random() < 0.7 ? G.choice(inStock) : G.choice(unlockedDishes());
