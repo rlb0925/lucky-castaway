@@ -181,6 +181,16 @@
         ctx.closePath();ctx.fill();
         strand([-13,-103,-6,-108,4,-107,11,-102],1.2);
       }
+      // Fine flyaways and layered highlights soften the silhouette and add movement.
+      const lockWave=Math.sin(phase*2.15+(o.seed||0))*1.8;
+      if(['longWavy','longStraight','longCurly','braids','locs','bob'].includes(hs)){
+        ctx.save();ctx.translate(-18,-74);ctx.rotate(lockWave*.012);ctx.strokeStyle=hairBase;ctx.lineWidth=hs==='braids'||hs==='locs'?2.2:3.1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-16);ctx.bezierCurveTo(-5,-7,3,1,-1,12);ctx.stroke();ctx.restore();
+        ctx.save();ctx.translate(18,-74);ctx.rotate(-lockWave*.012);ctx.strokeStyle=hairBase;ctx.lineWidth=hs==='braids'||hs==='locs'?2.2:3.1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-16);ctx.bezierCurveTo(5,-7,-3,1,1,12);ctx.stroke();ctx.restore();
+      }
+      ctx.save();ctx.globalAlpha=.7;ctx.strokeStyle=hairHi;ctx.lineWidth=.85;ctx.lineCap='round';
+      if(['afro','coily','shortCurly','curly'].includes(hs)){for(let q=0;q<5;q++){const xx=-13+q*6;ctx.beginPath();ctx.arc(xx,-102-(q%2)*2,2.5,Math.PI*1.1,Math.PI*1.85);ctx.stroke();}}
+      else{ctx.beginPath();ctx.moveTo(-13,-103);ctx.quadraticCurveTo(-4,-111,7,-106);ctx.stroke();ctx.beginPath();ctx.moveTo(-19,-84);ctx.quadraticCurveTo(-21,-72,-17,-59);ctx.stroke();ctx.beginPath();ctx.moveTo(19,-84);ctx.quadraticCurveTo(21,-72,17,-59);ctx.stroke();}
+      ctx.restore();
       // Soft edge wisps and highlights prevent the hard helmet/wig outline.
       ctx.strokeStyle=hairHi;ctx.lineWidth=1.15;ctx.lineCap='round';
       if(!['afro','coily','shortCurly','curly'].includes(hs)){ctx.beginPath();ctx.moveTo(-15,-99);ctx.quadraticCurveTo(-7,-108,3,-106);ctx.stroke();}
