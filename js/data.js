@@ -67,6 +67,10 @@
     { id: 'southField', name: 'South Garden', level: 5, cost: 900, plots: 10, description: 'Clear the warm, sunny lower meadow for ten more crop beds.' },
     { id: 'eastTerrace', name: 'East Terrace', level: 9, cost: 2600, plots: 10, description: 'Open a second fertile terrace with room for ten more crop beds.' },
   ];
+  D.farmUpgrades = [
+    { id: 'irrigation', name: 'Rainwater Irrigation', icon: '💧', max: 3, costs: [450, 1100, 2400], description: 'Shortens new crop growing time by 10% per level.' },
+    { id: 'compost', name: 'Rich Island Compost', icon: '🌿', max: 3, costs: [600, 1500, 3000], description: 'Adds one extra item to every harvest per level.' },
+  ];
 
   // ---------- CAFE ----------
   D.dishes = [
