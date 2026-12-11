@@ -805,7 +805,7 @@
 
     if (b.id === 'cafe') {
       const built = s.cafe.built, unlocked = s.level >= D.areas.cafe.level;
-      const beachAnchor = Farm.toScreen(iso(12.4, 13.7).x, iso(12.4, 13.7).y);
+      const beachAnchor = Farm.toScreen(iso(14.5, 14.5).x, iso(14.5, 14.5).y);
       drawBeachFront(ctx,beachAnchor,z,t,built?1:.7);
       const H = drawGardenRestaurant(ctx,p,z,t,built?1:.58);
       G.drawEmoji(ctx,built?'🍹':'🚧',p.x,p.y-H-8*z+(built?Math.sin(t*3)*3*z:0),22*z);
