@@ -672,12 +672,15 @@
   function drawWalker(ctx, v, z, t) {
     const d = V[v.id];
     const p = Farm.toScreen(v.x, v.y);
-    const scale = (v.id === 'kiko' ? 0.46 : 0.50) * z;
+    const scale = (v.id === 'kiko' ? 0.57 : 0.62) * z;
+    const idleWave = v.walk === 0 && Math.sin(t * 0.72 + v.wait * 1.9) > 0.72;
     G.drawPerson(ctx, p.x, p.y, scale, {
       gender: v.id === 'lola' ? 'female' : 'male', skin: d.skin, shirt: d.shirt, hair: d.hair,
+      hairStyle: ({chief:'sidepart',lola:'bun',tomas:'wavy',kiko:'messy'})[v.id],
+      eyeColor: ({chief:'#4b342a',lola:'#68452f',tomas:'#263d58',kiko:'#493047'})[v.id],
       walk: v.walk, look: v.look, t, seed: v.id.length * 1.7,
       feather: v.id === 'chief', apron: v.id === 'lola', hat: v.id === 'tomas',
-      wave: v.walk === 0 && Math.sin(t * 0.72 + v.wait * 1.9) > 0.82,
+      wave: idleWave, armL: idleWave ? 2.0 + Math.sin(t*5)*.32 : null,
     });
     // Soft little footstep puffs make walking feel grounded instead of sliding.
     if (v.walk > 0) {
