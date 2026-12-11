@@ -327,7 +327,12 @@
         <p class="hint">Lucky Castaway v1.0</p></div>`,
       onMount: () => {
         $('set-name').onchange = (e) => { s.player.name = e.target.value.trim().slice(0, 14) || s.player.name; ui.refresh(); G.save(); };
-        $('set-sound').onclick = () => { s.settings.mute = !s.settings.mute; $('set-sound').textContent = s.settings.mute ? '🔇 Sound: OFF' : '🔊 Sound: ON'; };
+        $('set-sound').onclick = () => {
+          s.settings.mute = !s.settings.mute;
+          $('set-sound').textContent = s.settings.mute ? '🔇 Sound: OFF' : '🔊 Sound: ON';
+          G.setMusicEnabled(!s.settings.mute);
+          if (!s.settings.mute) G.unlockAudio();
+        };
         $('set-intro').onclick = () => { ui.close(); G.Story.play(G.Story.intro(), () => G.main.enterGame()); };
         $('set-export').onclick = () => {
           const code = G.exportSave();
