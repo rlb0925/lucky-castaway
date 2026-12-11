@@ -522,6 +522,24 @@
       ctx.save(); ctx.font = `700 ${G.clamp(12 * Math.max(z, 0.9), 9, 16)}px system-ui`; ctx.fillStyle = '#1e293b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.text, p.x, p.y - 51 * z); ctx.restore();
     });
 
+    // Soft tropical atmosphere: slow drifting pollen, sun motes and a gentle
+    // canopy vignette add depth without obscuring crops, villagers or touch targets.
+    ctx.save();
+    for(let mote=0;mote<22;mote++){
+      const mx=(mote*173+t*(2.2+(mote%5)*.65))%(w+24)-12;
+      const my=h*(.18+(mote%8)*.085)+Math.sin(t*.48+mote*1.9)*13;
+      const pulse=.16+.22*(.5+.5*Math.sin(t*1.4+mote*2.2));
+      ctx.globalAlpha=pulse;ctx.fillStyle=mote%4===0?'#fff2bd':'#e6f7b8';
+      ctx.beginPath();ctx.arc(mx,my, mote%3===0?2.1:1.25,0,Math.PI*2);ctx.fill();
+    }
+    const warm=ctx.createLinearGradient(0,0,0,h);
+    warm.addColorStop(0,'rgba(255,236,174,.055)');warm.addColorStop(.48,'rgba(255,255,255,0)');warm.addColorStop(1,'rgba(8,42,38,.13)');
+    ctx.globalAlpha=1;ctx.fillStyle=warm;ctx.fillRect(0,0,w,h);
+    const vignette=ctx.createRadialGradient(w*.5,h*.46,Math.min(w,h)*.28,w*.5,h*.46,Math.max(w,h)*.78);
+    vignette.addColorStop(0,'rgba(4,28,32,0)');vignette.addColorStop(1,'rgba(4,28,32,.2)');
+    ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+    ctx.restore();
+
     // tutorial finger
     if (G.statVal('harvest') === 0 && s.level === 1) {
       const target = s.plots.findIndex((pl) => pl.owned && (!pl.crop || now >= pl.t));
