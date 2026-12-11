@@ -84,7 +84,7 @@
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       c.width = 120 * dpr; c.height = 150 * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
       x.clearRect(0, 0, 120, 150);
-      G.drawPerson(x, 60, 140, 1.25, { gender: g, skin: p.skin, hair: p.hair, shirt: g === 'male' ? '#3b82f6' : '#ec4899', mood: p.gender === g ? 'joy' : 'happy', t: main.t });
+      G.drawPerson(x, 60, 140, 1.0, { gender: g, skin: p.skin, hair: p.hair, shirt: g === 'male' ? '#3b82f6' : '#ec4899', mood: p.gender === g ? 'joy' : 'happy', t: main.t });
       $('pick-' + g).classList.toggle('sel', p.gender === g);
     });
     $('skins').innerHTML = G.SKINS.map((c) => `<button class="sw ${c === p.skin ? 'sel' : ''}" style="background:${c}" data-c="${c}"></button>`).join('');
@@ -246,7 +246,7 @@
     ['male', 'female'].forEach((g) => {
       const c = $('pv-' + g), x = c.getContext('2d');
       x.clearRect(0, 0, 120, 150);
-      G.drawPerson(x, 60, 140, 1.25, { gender: g, skin: p.skin, hair: p.hair, shirt: g === 'male' ? '#3b82f6' : '#ec4899', mood: p.gender === g ? 'joy' : 'happy', t: main.t, armR: p.gender === g ? 2.4 + Math.sin(main.t * 6) * 0.3 : null });
+      G.drawPerson(x, 60, 140, 1.0, { gender: g, skin: p.skin, hair: p.hair, shirt: g === 'male' ? '#3b82f6' : '#ec4899', mood: p.gender === g ? 'joy' : 'happy', t: main.t, armR: p.gender === g ? 2.4 + Math.sin(main.t * 6) * 0.3 : null });
     });
   }
 
