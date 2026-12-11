@@ -372,6 +372,19 @@
         ctx.restore();
       }
     }
+    // Organic understory: layered shrubs, fern fans, wildflowers and weathered stones.
+    for(let i=1;i<N-1;i++) for(let j=1;j<N-1;j++){
+      if(kind[i][j]==='water'||kind[i][j]==='sand'||!insideIsland(i,j,G.state.level)||occ[key(i,j)]||nearStructure(i,j)) continue;
+      const seed=(i*37+j*19)%23;
+      if(seed===2||seed===9||seed===16){
+        const p=Farm.toScreen(iso(i+.28,j+.34).x,iso(i+.28,j+.34).y), sway=Math.sin(t*1.35+i*.7+j)*1.3*z;
+        ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='rgba(32,76,39,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+3*z,12*z,4*z,0,0,Math.PI*2);ctx.fill();
+        [[-6,0,7],[-1,-4,9],[6,0,7],[2,-7,6]].forEach(([dx,dy,r,k])=>{ctx.fillStyle=['#286b3d','#347f43','#4b984e','#5ca957'][Math.abs(Math.round(dx+dy))%4];ctx.beginPath();ctx.ellipse(p.x+dx*z+sway,p.y+dy*z,r*z,r*.58*z,dx*.06,0,Math.PI*2);ctx.fill();});
+        if(seed===9){for(let q=0;q<3;q++){const fx=p.x+(q-1)*5*z+sway,fy=p.y-9*z-(q%2)*2*z;ctx.fillStyle=['#f9a8d4','#ffdf79','#c4b5fd'][q];for(let pet=0;pet<5;pet++){const a=pet*Math.PI*2/5;ctx.beginPath();ctx.arc(fx+Math.cos(a)*2.3*z,fy+Math.sin(a)*2.3*z,1.8*z,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#f6bd38';ctx.beginPath();ctx.arc(fx,fy,1.5*z,0,Math.PI*2);ctx.fill();}}
+        if(seed===16){ctx.strokeStyle='#75ad57';ctx.lineWidth=1.8*z;for(let q=-1;q<=1;q++){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.quadraticCurveTo(p.x+q*10*z,p.y-10*z,p.x+q*8*z+sway,p.y-18*z);ctx.stroke();}}
+        ctx.restore();
+      }else if(seed===5||seed===20){const p=Farm.toScreen(iso(i+.4,j+.4).x,iso(i+.4,j+.4).y);ctx.save();ctx.fillStyle='rgba(38,55,43,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+2*z,7*z,3*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=seed===5?'#a9a99b':'#c1b8a3';ctx.beginPath();ctx.ellipse(p.x,p.y,5.5*z,3.2*z,-.18,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.38)';ctx.beginPath();ctx.ellipse(p.x-1.4*z,p.y-1*z,2*z,.8*z,-.2,0,Math.PI*2);ctx.fill();ctx.restore();}
+    }
     // tiny shore crabs scuttle between shells on the currently unlocked beach.
     const activeBeachTiles = beachTiles.filter(([i,j]) => insideIsland(i,j,G.state.level));
     for (let c = 0; c < Math.min(3, activeBeachTiles.length); c++) {
