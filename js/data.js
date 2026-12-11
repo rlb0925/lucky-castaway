@@ -29,6 +29,10 @@
     { id: 'pineapple', name: 'Pineapple', icon: '🍍', level: 8, cost: 26, time: 420, yield: 2, xp: 11, sell: 17 },
     { id: 'grapes', name: 'Grapes', icon: '🍇', level: 9, cost: 30, time: 600, yield: 3, xp: 13, sell: 15 },
     { id: 'banana', name: 'Banana', icon: '🍌', level: 10, cost: 34, time: 900, yield: 3, xp: 16, sell: 18 },
+    { id: 'papaya', name: 'Papaya', icon: '🍈', level: 11, cost: 40, time: 1050, yield: 3, xp: 18, sell: 23 },
+    { id: 'dragonfruit', name: 'Dragon Fruit', icon: '🍉', level: 12, cost: 48, time: 1200, yield: 3, xp: 20, sell: 27 },
+    { id: 'lime', name: 'Island Lime', icon: '🍋', level: 13, cost: 55, time: 1500, yield: 4, xp: 23, sell: 30 },
+    { id: 'passionfruit', name: 'Passion Fruit', icon: '🟣', level: 14, cost: 62, time: 1800, yield: 4, xp: 26, sell: 34 },
   ];
 
   // Animals & production buildings on the farm
@@ -39,6 +43,9 @@
     { id: 'barn', name: 'Cow Barn', icon: '🐄', product: 'milk', level: 4, cost: 300, feed: { corn: 1 }, time: 120, yield: 2, xp: 5, wall: '#fef3c7', roof: '#b91c1c', tile: [15, 15] },
     { id: 'guavaTree', name: 'Guava Tree', icon: '🍈', product: 'guava', level: 5, cost: 420, feed: {}, time: 180, yield: 3, xp: 6, type: 'fruitTree', tile: [10, 13] },
     { id: 'hive', name: 'Bee Hive', icon: '🐝', product: 'honey', level: 6, cost: 500, feed: { strawberry: 1 }, time: 180, yield: 2, xp: 6, wall: '#fbbf24', roof: '#92400e', tile: [9, 16] },
+    { id: 'coconutTree', name: 'Coconut Grove', icon: '🥥', product: 'coconut', level: 7, cost: 700, feed: {}, time: 210, yield: 3, xp: 7, type: 'fruitTree', tile: [3, 7] },
+    { id: 'papayaTree', name: 'Papaya Tree', icon: '🍈', product: 'papaya', level: 11, cost: 1200, feed: {}, time: 300, yield: 3, xp: 10, type: 'fruitTree', tile: [4, 5] },
+    { id: 'dragonTree', name: 'Dragon Fruit Trellis', icon: '🍉', product: 'dragonfruit', level: 12, cost: 1650, feed: {}, time: 360, yield: 3, xp: 12, type: 'fruitTree', tile: [6, 4] },
   ];
 
   // Non-crop items (from producers)
@@ -79,6 +86,10 @@
     { id: 'colada', name: 'Piña Colada', icon: '🍹', level: 9, ing: { pineapple: 2, coconut: 2 }, time: 120, servings: 6, price: 70, xp: 8 },
     { id: 'juice', name: 'Grape Juice', icon: '🧃', level: 10, ing: { grapes: 3 }, time: 90, servings: 6, price: 60, xp: 7 },
     { id: 'split', name: 'Banana Split', icon: '🍨', level: 11, ing: { banana: 2, milk: 1, strawberry: 1 }, time: 150, servings: 6, price: 80, xp: 9 },
+    { id: 'papayaBowl', name: 'Sunrise Papaya Bowl', icon: '🍈', level: 11, ing: { papaya: 2, banana: 1, honey: 1 }, time: 150, servings: 6, price: 88, xp: 10 },
+    { id: 'dragonShake', name: 'Dragon Fruit Cooler', icon: '🥤', level: 12, ing: { dragonfruit: 2, milk: 1, passionfruit: 1 }, time: 180, servings: 6, price: 105, xp: 11 },
+    { id: 'limePie', name: 'Island Lime Pie', icon: '🥧', level: 13, ing: { lime: 3, wheat: 2, egg: 1 }, time: 210, servings: 6, price: 118, xp: 12 },
+    { id: 'passionTart', name: 'Passion Fruit Tart', icon: '🍰', level: 14, ing: { passionfruit: 2, wheat: 2, egg: 1 }, time: 240, servings: 6, price: 135, xp: 14 },
   ];
   D.maxStoves = 5;
   D.stoveCost = [0, 150, 600, 1500, 3500];
