@@ -168,6 +168,18 @@
       ctx.stroke();
     }
     ctx.restore();
+    // Clip the tile ground to a softly irregular coastline so the island reads as one
+    // continuous landform rather than a square pile of blocks.
+    const coast = Farm.toScreen(iso(ISLAND_CX,ISLAND_CY).x,iso(ISLAND_CX,ISLAND_CY).y);
+    const coastR = islandRadius(G.state.level), coastRx = coastR * 45 * z, coastRy = coastR * 22.7 * z;
+    ctx.save();ctx.beginPath();
+    for(let q=0;q<64;q++){
+      const a=q/64*Math.PI*2;
+      const wobble=1+Math.sin(a*3+.4)*.035+Math.sin(a*5+1.2)*.018+Math.cos(a*7)*.012;
+      const px=coast.x+Math.cos(a)*coastRx*wobble,py=coast.y+Math.sin(a)*coastRy*wobble;
+      if(q===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.closePath();ctx.clip();
     const hw = (TW / 2) * z, hh = (TH / 2) * z;
     // island slab + foam
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
@@ -269,6 +281,7 @@
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
     items.push({ d: depthOf(avatar) + 0.3, f: () => { const p = Farm.toScreen(avatar.x, avatar.y); G.drawPerson(ctx, p.x, p.y, 0.42 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, hat: true })); } });
     items.sort((a, b) => a.d - b.d).forEach((it) => it.f());
+    ctx.restore();
 
     // speech bubbles
     Farm.bubbles.forEach((b) => {
@@ -334,6 +347,8 @@
     const alpha = st.owned ? 1 : unlocked ? 0.58 : 0.34;
     const H = (def.id === 'coop' || def.id === 'barn')
       ? drawAnimalPen(ctx, p, z, t, def.id, alpha)
+      : def.id === 'hive' ? drawApiary(ctx,p,z,t,alpha)
+      : def.id === 'dock' ? drawFishingPier(ctx,p,z,t,alpha)
       : hut(ctx, p.x, p.y, z, def.wall, def.roof, 1, alpha);
     if (st.owned && def.id === 'coop') {
       drawChicken(ctx,p.x-24*z,p.y-3*z,1.22*z,t,0);
@@ -415,6 +430,27 @@
     G.drawEmoji(ctx,'🌿',p.x-36*z,p.y-31*z,18*z);
     G.drawEmoji(ctx,'🏮',p.x+37*z,p.y-43*z+Math.sin(t*2)*2*z,13*z);
     ctx.restore();return 55*z;
+  }
+
+  function drawApiary(ctx,p,z,t,alpha=1){
+    ctx.save();ctx.globalAlpha*=alpha;
+    ctx.fillStyle='#6f9d4f';ctx.beginPath();ctx.ellipse(p.x,p.y+5*z,43*z,22*z,0,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<3;i++){
+      const x=p.x+(i-1)*22*z,y=p.y+(i%2)*-7*z;
+      ctx.fillStyle='#80502d';G.rr(ctx,x-8*z,y-3*z,16*z,18*z,4*z);ctx.fill();
+      ctx.fillStyle=i===1?'#facc15':'#f5c15c';G.rr(ctx,x-9*z,y-12*z,18*z,11*z,4*z);ctx.fill();
+      ctx.fillStyle='#4b2d1c';ctx.beginPath();ctx.arc(x,y+5*z,2*z,0,Math.PI*2);ctx.fill();
+      G.drawEmoji(ctx,'🐝',x+Math.sin(t*2+i)*5*z,y-18*z+Math.cos(t*3+i)*3*z,12*z);
+    }
+    ctx.restore();return 25*z;
+  }
+  function drawFishingPier(ctx,p,z,t,alpha=1){
+    ctx.save();ctx.globalAlpha*=alpha;ctx.strokeStyle='#80502d';ctx.lineWidth=8*z;ctx.lineCap='round';
+    for(let i=0;i<4;i++){const x=p.x-38*z+i*24*z;ctx.beginPath();ctx.moveTo(x,p.y-4*z);ctx.lineTo(x+18*z,p.y+7*z);ctx.stroke();}
+    ctx.strokeStyle='#d6a66b';ctx.lineWidth=5*z;
+    for(let i=0;i<4;i++){const x=p.x-38*z+i*24*z;ctx.beginPath();ctx.moveTo(x,p.y-4*z);ctx.lineTo(x+18*z,p.y+7*z);ctx.stroke();}
+    G.drawEmoji(ctx,'🪝',p.x+38*z,p.y-14*z+Math.sin(t*2)*2*z,17*z);
+    ctx.restore();return 12*z;
   }
 
   // Open-air animal paddocks replace decorative houses. Individual rails and posts
