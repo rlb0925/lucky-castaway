@@ -33,6 +33,9 @@
     { id: 'dragonfruit', name: 'Dragon Fruit', icon: '🍉', level: 12, cost: 48, time: 1200, yield: 3, xp: 20, sell: 27 },
     { id: 'lime', name: 'Island Lime', icon: '🍋', level: 13, cost: 55, time: 1500, yield: 4, xp: 23, sell: 30 },
     { id: 'passionfruit', name: 'Passion Fruit', icon: '🟣', level: 14, cost: 62, time: 1800, yield: 4, xp: 26, sell: 34 },
+    { id: 'watermelon', name: 'Watermelon', icon: '🍉', level: 15, cost: 72, time: 2100, yield: 4, xp: 29, sell: 38 },
+    { id: 'taro', name: 'Purple Taro', icon: '🍠', level: 16, cost: 82, time: 2400, yield: 4, xp: 32, sell: 43 },
+    { id: 'vanilla', name: 'Vanilla Bean', icon: '🌿', level: 17, cost: 95, time: 2700, yield: 4, xp: 36, sell: 48 },
   ];
 
   // Animals & production buildings on the farm
@@ -46,6 +49,8 @@
     { id: 'coconutTree', name: 'Coconut Grove', icon: '🥥', product: 'coconut', level: 7, cost: 700, feed: {}, time: 210, yield: 3, xp: 7, type: 'fruitTree', tile: [2, 6] },
     { id: 'papayaTree', name: 'Papaya Tree', icon: '🍈', product: 'papaya', level: 11, cost: 1200, feed: {}, time: 300, yield: 3, xp: 10, type: 'fruitTree', tile: [2, 11] },
     { id: 'dragonTree', name: 'Dragon Fruit Trellis', icon: '🍉', product: 'dragonfruit', level: 12, cost: 1650, feed: {}, time: 360, yield: 3, xp: 12, type: 'fruitTree', tile: [4, 16] },
+    { id: 'mangroveNursery', name: 'Mangrove Sanctuary', icon: '🦀', product: 'shell', level: 13, cost: 2400, feed: {}, time: 300, yield: 3, xp: 14, type: 'habitat', tile: [17, 12] },
+    { id: 'orchidGarden', name: 'Orchid Garden', icon: '🌺', product: 'orchid', level: 15, cost: 3200, feed: {}, time: 360, yield: 3, xp: 16, type: 'habitat', tile: [17, 6] },
   ];
 
   // Non-crop items (from producers)
@@ -56,16 +61,19 @@
     { id: 'honey', name: 'Honey', icon: '🍯', sell: 10 },
     { id: 'mango', name: 'Mango', icon: '🥭', sell: 9 },
     { id: 'guava', name: 'Guava', icon: '🍈', sell: 11 },
+    { id: 'shell', name: 'Mangrove Shell', icon: '🐚', sell: 13 },
+    { id: 'orchid', name: 'Island Orchid', icon: '🌺', sell: 16 },
   ];
 
   // Farm plot expansion
-  D.maxPlots = 40;
+  D.maxPlots = 50;
   D.startPlots = 6;
   D.plotCost = (owned) => { const base = Math.round(40 * Math.pow(1.35, Math.min(owned, 20) - D.startPlots) / 5) * 5; return owned <= 20 ? base : Math.round(base * Math.pow(1.14, owned - 20) / 5) * 5; };
-  // Two permanent land-development milestones add real usable farm space.
+  // Permanent land-development milestones add real usable farm space.
   D.landExpansions = [
     { id: 'southField', name: 'South Garden', level: 5, cost: 900, plots: 10, description: 'Clear the warm, sunny lower meadow for ten more crop beds.' },
     { id: 'eastTerrace', name: 'East Terrace', level: 9, cost: 2600, plots: 10, description: 'Open a second fertile terrace with room for ten more crop beds.' },
+    { id: 'mangroveReach', name: 'Mangrove Reach', level: 13, cost: 5200, plots: 10, description: 'Restore the wild outer shoreline, uncover ten coastal plots and open a new habitat district.' },
   ];
   D.farmUpgrades = [
     { id: 'irrigation', name: 'Rainwater Irrigation', icon: '💧', max: 3, costs: [450, 1100, 2400], description: 'Shortens new crop growing time by 10% per level.' },
@@ -94,6 +102,9 @@
     { id: 'dragonShake', name: 'Dragon Fruit Cooler', icon: '🥤', level: 12, ing: { dragonfruit: 2, milk: 1, strawberry: 1 }, time: 180, servings: 6, price: 105, xp: 11 },
     { id: 'limePie', name: 'Island Lime Pie', icon: '🥧', level: 13, ing: { lime: 3, wheat: 2, egg: 1 }, time: 210, servings: 6, price: 118, xp: 12 },
     { id: 'passionTart', name: 'Passion Fruit Tart', icon: '🍰', level: 14, ing: { passionfruit: 2, wheat: 2, egg: 1 }, time: 240, servings: 6, price: 135, xp: 14 },
+    { id: 'watermelonCooler', name: 'Watermelon Cooler', icon: '🍉', level: 15, ing: { watermelon: 3, lime: 1 }, time: 210, servings: 6, price: 148, xp: 15 },
+    { id: 'taroPudding', name: 'Coconut Taro Pudding', icon: '🍮', level: 16, ing: { taro: 2, coconut: 1, milk: 1 }, time: 270, servings: 6, price: 168, xp: 17 },
+    { id: 'vanillaCake', name: 'Vanilla Orchid Cake', icon: '🧁', level: 17, ing: { vanilla: 2, wheat: 2, egg: 1, milk: 1 }, time: 300, servings: 6, price: 190, xp: 19 },
   ];
   D.maxStoves = 5;
   D.stoveCost = [0, 150, 600, 1500, 3500];
@@ -115,6 +126,9 @@
     { id: 'dolphin', name: 'Mini Dolphin', icon: '🐬', level: 10, cost: 1200, coin: 30, interval: 60 },
     { id: 'shark', name: 'Reef Shark', icon: '🦈', level: 11, cost: 1800, coin: 40, interval: 70 },
     { id: 'whale', name: 'Baby Whale', icon: '🐳', level: 12, cost: 3000, coin: 60, interval: 80 },
+    { id: 'seahorse', name: 'Golden Seahorse', icon: '🐠', level: 13, cost: 3600, coin: 72, interval: 85 },
+    { id: 'mandarin', name: 'Mandarinfish', icon: '🐠', level: 14, cost: 4200, coin: 82, interval: 90 },
+    { id: 'manta', name: 'Reef Manta', icon: '🐟', level: 16, cost: 5600, coin: 105, interval: 100 },
   ];
   D.decor = [
     { id: 'seaweed', name: 'Seaweed', icon: '🌿', level: 4, cost: 50, bonus: 2 },
@@ -125,6 +139,8 @@
     { id: 'statue', name: 'Stone Head', icon: '🗿', level: 8, cost: 600, bonus: 8 },
     { id: 'castle', name: 'Sand Castle', icon: '🏰', level: 9, cost: 900, bonus: 10 },
     { id: 'gem', name: 'Crystal', icon: '💎', level: 10, cost: 1500, bonus: 12 },
+    { id: 'mangroveRoot', name: 'Mangrove Roots', icon: '🪵', level: 13, cost: 1800, bonus: 15 },
+    { id: 'lotusLantern', name: 'Lotus Lantern', icon: '🏮', level: 15, cost: 2400, bonus: 18 },
   ];
   D.tankCap = [5, 8, 12, 16, 20];
   D.tankCost = [0, 500, 1500, 4000, 9000];
