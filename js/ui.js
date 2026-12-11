@@ -320,6 +320,7 @@
       title: '⚙️ Settings',
       body: `<div class="settings">
         <label>Name <input id="set-name" maxlength="14" value="${G.esc(s.player.name)}"></label>
+        <button class="btn primary" id="set-wardrobe">👗 Character Wardrobe &amp; Customization</button>
         <button class="btn" id="set-sound">${s.settings.mute ? '🔇 Sound: OFF' : '🔊 Sound: ON'}</button>
         <button class="btn" id="set-voice">${s.settings.voice ? '🗣️ Character Voices: ON' : '🔕 Character Voices: OFF'}</button>
         <p class="hint">Character voices use your device's built-in speech engine. Available voices and accents vary by browser and phone.</p>
@@ -331,6 +332,7 @@
         <p class="hint">Lucky Castaway v1.0</p></div>`,
       onMount: () => {
         $('set-name').onchange = (e) => { s.player.name = e.target.value.trim().slice(0, 14) || s.player.name; ui.refresh(); G.save(); };
+        $('set-wardrobe').onclick = () => ui.wardrobe();
         $('set-sound').onclick = () => {
           s.settings.mute = !s.settings.mute;
           $('set-sound').textContent = s.settings.mute ? '🔇 Sound: OFF' : '🔊 Sound: ON';
@@ -358,6 +360,18 @@
     });
   };
 
+  // Character wardrobe with persistent unlocks and a live player preview.
+  ui.wardrobe = (category) => {
+    const s=G.state,p=s.player,active=category||ui._wardrobeCategory||'hairStyle';ui._wardrobeCategory=active;
+    const tabs=D.cosmeticCategories.map(c=>'<button class="wardrobe-tab '+(c.id===active?'active':'')+'" data-cat="'+c.id+'">'+c.label+'</button>').join('');
+    const items=D.cosmetics.filter(x=>x.category===active).map(item=>{const owned=p.unlockedCosmetics.includes(item.id),selected=p[active]===item.value,locked=s.level<item.level;const status=selected?'Equipped':owned?'Owned':locked?'🔒 Level '+item.level:'🪙 '+G.fmt(item.cost);return '<button class="wardrobe-item '+(selected?'selected ':'')+(!owned?'not-owned':'')+'" data-item="'+item.id+'"><span class="wardrobe-icon">'+item.icon+'</span><b>'+item.label+'</b><small>'+status+'</small></button>';}).join('');
+    ui.modal({title:'✨ Character Wardrobe',body:'<div class="wardrobe-preview"><canvas id="wardrobe-preview" width="180" height="210"></canvas><div><b>'+G.esc(p.name)+'</b><p class="hint">Mix and match your island look. Unlock new styles as you level up.</p></div></div><div class="wardrobe-tabs">'+tabs+'</div><div class="wardrobe-grid">'+items+'</div>',
+      onMount:(el)=>{const canvas=el.querySelector('#wardrobe-preview'),ctx=canvas.getContext('2d');const draw=()=>{const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=180*dpr;canvas.height=210*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,180,210);ctx.fillStyle='#dff4ed';ctx.beginPath();ctx.ellipse(90,185,65,12,0,0,Math.PI*2);ctx.fill();G.drawPerson(ctx,90,185,1.35,G.playerLook({t:G.main.t,mood:'happy'}));};draw();
+        el.querySelectorAll('.wardrobe-tab').forEach(b=>b.onclick=()=>ui.wardrobe(b.dataset.cat));
+        el.querySelectorAll('.wardrobe-item').forEach(b=>b.onclick=()=>{const item=D.cosmetics.find(x=>x.id===b.dataset.item);if(!item)return;const owned=p.unlockedCosmetics.includes(item.id);if(!owned){if(s.level<item.level)return ui.toast(item.label+' unlocks at level '+item.level+'.');if(!G.spendCoins(item.cost))return;p.unlockedCosmetics.push(item.id);G.sfx('coin');}p[item.category]=item.value;if(item.category==='outfitColor')p.shirt=item.value;G.save();G.ui.drawAvatar();G.ui.refresh();G.fx.sparkle(G.main.w/2,G.main.h/2,12);ui.wardrobe(active);ui.toast(item.label+(owned?' equipped':' unlocked and equipped')+'! ✨');});
+      }
+    });
+  };
   // ---------- wire static buttons ----------
   ui.init = () => {
     $('modal-x').onclick = () => { G.sfx('tap'); ui.close(); };
