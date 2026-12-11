@@ -84,7 +84,7 @@
 
   // ---------- camera ----------
   Farm.fit = (w, h) => {
-    const z = Math.min(w / (N * TW * 0.92), (h - 160) / (N * TH * 1.16));
+    const z = Math.min(w / (N * TW * 0.84), (h - 160) / (N * TH * 1.06));
     Farm.cam.zoom = G.clamp(z, 0.35, 2.2);
     Farm.cam.x = 0; Farm.cam.y = 176 - 10;
   };
