@@ -348,11 +348,11 @@
         [[120, 120], [330, 80], [700, 140]].forEach(([x, y], i) => { const cx = x + Math.sin(s.t * 0.3 + i) * 20; ctx.beginPath(); ctx.ellipse(cx, y, 60, 18, 0, 0, 7); ctx.ellipse(cx + 30, y - 10, 40, 18, 0, 0, 7); ctx.fill(); });
         waves(ctx, s.t, 360, '#0ea5e9', 6, 1);
         const by = 380 + Math.sin(s.t * 1.6) * 6, br = Math.sin(s.t * 1.2) * 0.03;
-        ctx.save(); ctx.translate(400, by); ctx.rotate(br);
+        yacht(ctx, 400, by, br);
+        ctx.save(); ctx.translate(400, by - 42); ctx.rotate(br);
         P(ctx, -10, -50, 1, G.playerLook({ mood: 'cool', glasses: true, t: s.t, armL: 2.9, armR: 2.9 }));
         G.drawEmoji(ctx, '🍹', 30, -70, 26);
         ctx.restore();
-        yacht(ctx, 400, by, br);
         waves(ctx, s.t + 1, 410, '#0284c7', 8, 1.3);
         waves(ctx, s.t + 2, 450, '#0369a1', 10, 1.6);
         if (dark > 0) { ctx.fillStyle = `rgba(15,23,42,${dark * 0.7})`; ctx.fillRect(-2000, -2000, 4800, 4600); }
