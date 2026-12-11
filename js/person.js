@@ -7,7 +7,7 @@
     const skin=o.skin||'#c68642',hair=o.hair||'#2b1d14',shirt=o.shirt||'#3b82f6',pants=o.pants||'#40516a';
     const t=o.t||0,phase=t+(o.seed||0),walk=o.walk||0,step=Math.sin(walk*Math.PI*2);
     const bob=walk>0?-Math.abs(step)*2.7:Math.sin(phase*2.1)*1.2;
-    const kind=o.build||'classic',head=o.chibiScale||(kind==='kid'?1.42:kind==='elder'?1.34:1.39);
+    const kind=o.build||'classic',head=o.chibiScale||(kind==='kid'?1.48:kind==='elder'?1.4:1.45);
     const sway=Math.sin(phase*1.55),breath=1+Math.sin(phase*1.8)*.014,idleSway=walk>0?step*.08:Math.sin(phase*1.35)*.035;
     ctx.save();ctx.translate(x,y+bob);ctx.scale(s*(o.look||1),s);if(o.rot)ctx.rotate(o.rot);
     ctx.lineCap='round';ctx.lineJoin='round';
@@ -105,7 +105,7 @@
     ctx.restore();
     // Natural hair system: a continuous scalp cap first, then connected locks and strand detail.
     // Hair follows the head, with a light island breeze and extra sway while walking.
-    const hairWind=Math.sin(phase*1.65+(o.seed||0))*.022 + Math.sin(phase*3.1)*.008;
+    const hairWind=Math.sin(phase*1.35+(o.seed||0))*.018 + Math.sin(phase*2.7)*.006;
     const hairStride=walk>0?Math.sin(walk*Math.PI*2)*.035:0;
     ctx.save();ctx.translate(0,-91);ctx.rotate(hairWind+hairStride);ctx.translate(0,91);
     const hs=o.hairStyle||'swept', hairBase=o.hair||'#2b1d14', hairHi=o.hairHighlight||'rgba(255,220,170,.28)';
@@ -182,7 +182,7 @@
         strand([-13,-103,-6,-108,4,-107,11,-102],1.2);
       }
       // Fine flyaways and layered highlights soften the silhouette and add movement.
-      const lockWave=Math.sin(phase*2.15+(o.seed||0))*1.8;
+      const lockWave=Math.sin(phase*1.8+(o.seed||0))*1.35;
       if(['longWavy','longStraight','longCurly','braids','locs','bob'].includes(hs)){
         ctx.save();ctx.translate(-18,-74);ctx.rotate(lockWave*.012);ctx.strokeStyle=hairBase;ctx.lineWidth=hs==='braids'||hs==='locs'?2.2:3.1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-16);ctx.bezierCurveTo(-5,-7,3,1,-1,12);ctx.stroke();ctx.restore();
         ctx.save();ctx.translate(18,-74);ctx.rotate(-lockWave*.012);ctx.strokeStyle=hairBase;ctx.lineWidth=hs==='braids'||hs==='locs'?2.2:3.1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-16);ctx.bezierCurveTo(5,-7,-3,1,1,12);ctx.stroke();ctx.restore();
