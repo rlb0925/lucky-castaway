@@ -35,6 +35,9 @@
   const seatPos = (ti, side) => { const [x, y] = Cafe.L.tables[ti]; return { x: x + (side ? 52 : -52), y: y + 8 }; };
 
   function unlockedDishes() { return D.dishes.filter((d) => d.level <= G.state.level); }
+  function dishDef(id) {
+    return D.dish(id) || { id: 'unknown', name: 'Unknown dish', icon: '🍽️', time: 1, servings: 1, price: 0, xp: 0, ing: {} };
+  }
 
   // ---------- simulation ----------
   Cafe.update = (dt) => {
@@ -67,7 +70,7 @@
       if (k.state === 'in' || k.state === 'out') {
         const tx = k.state === 'in' ? seat.x : L.door.x, ty = k.state === 'in' ? seat.y : L.door.y;
         const dx = tx - k.x, dy = ty - k.y, d = Math.hypot(dx, dy);
-        if (d < 3) { if (k.state === 'in') { k.state = 'wait'; k.walk = 0; } else { Cafe.customers.splice(i, 1); continue; } }
+        if (d < 3) { if (k.state === 'in') { k.state = 'wait'; k.walk = 0; } else { if (Cafe.waiter && Cafe.waiter.target === k) Cafe.waiter.target = null; Cafe.customers.splice(i, 1); continue; } }
         else { const sp = Math.min(d, 150 * dt); k.x += (dx / d) * sp; k.y += (dy / d) * sp; k.walk += dt * 2; k.dir = dx >= 0 ? 1 : -1; }
       } else if (k.state === 'wait') {
         k.patience -= dt;
@@ -83,7 +86,7 @@
     if (s.cafe.waiter) {
       const w = Cafe.waiter || (Cafe.waiter = { x: L.counter.x + 40, y: L.chefY + 70, target: null, walk: 0, look: 1, cd: 0 });
       w.cd -= dt;
-      if (w.target && w.target.state !== 'wait') w.target = null;
+      if (w.target && w.target.state !== 'wait') { w.target.claimed = false; w.target = null; }
       if (!w.target && w.cd <= 0) w.target = Cafe.customers.find((k) => k.state === 'wait' && (s.cafe.counter[k.order] || 0) > 0 && !k.claimed);
       if (w.target) {
         w.target.claimed = true;
@@ -107,6 +110,7 @@
     const s = G.state;
     if ((s.cafe.counter[k.order] || 0) <= 0) return false;
     const d = D.dish(k.order);
+    if (!d) return false;
     s.cafe.counter[k.order]--;
     const tip = Math.round(d.price * 0.3 * (k.patience / k.max));
     k.state = 'eat'; k.eat = 4;
@@ -119,6 +123,7 @@
     G.speak('That was delicious! Thank you!',{pitch:k.look&&k.look.gender==='female'?1.12:.96});
     G.track('serve', d.id, 1);
     G.addXP(1);
+    G.save();
     return true;
   }
 
@@ -198,45 +203,94 @@
     ctx.fillStyle='#8b4b27';G.rr(ctx,22,18,L.portrait?126:248,42,12);ctx.fill();
     ctx.fillStyle='#fff7df';ctx.font=`900 ${L.portrait?16:24}px system-ui`;ctx.textBaseline='middle';
     ctx.fillText(L.portrait?'🌿 GARDEN BAR':'🌿 Isla Suerte Garden Resto & Bar',34,39);
-    // stoves
+    // Individual cast-iron cooktops. Each burner always renders its own recipe ID,
+    // so a salad can never inherit the icon from a previously cooked bread batch.
     for (let i = 0; i < D.maxStoves; i++) {
-      const sp = L.stoves[i];
-      const st = s.cafe.stoves[i];
+      const sp = L.stoves[i], st = s.cafe.stoves[i];
       if (!st) {
         if (i === s.cafe.stoves.length) {
-          ctx.save(); ctx.globalAlpha = 0.45; ctx.setLineDash([6, 6]); ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+          ctx.save(); ctx.globalAlpha = 0.48; ctx.setLineDash([6, 6]); ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
           G.rr(ctx, sp.x - 36, sp.y - 66, 72, 66, 8); ctx.stroke(); ctx.restore();
           G.outlinedText(ctx, `+${G.fmt(D.stoveCost[i])}`, sp.x, sp.y - 33, 16, '#fde047');
         }
         continue;
       }
-      ctx.fillStyle = '#94a3b8'; G.rr(ctx, sp.x - 36, sp.y - 66, 72, 66, 8); ctx.fill();
-      ctx.fillStyle = '#475569'; ctx.fillRect(sp.x - 36, sp.y - 66, 72, 10);
-      ctx.fillStyle = '#1e293b'; G.rr(ctx, sp.x - 24, sp.y - 44, 48, 30, 5); ctx.fill();
-      ctx.fillStyle = st.dish && now < st.t ? '#f97316' : '#334155'; ctx.fillRect(sp.x - 20, sp.y - 40, 40, 22);
-      // Burner glow and dancing flame tongues make active cooking readable at a glance.
-      if(st.dish && now < st.t){const pulse=.55+.35*Math.sin(t*13+i*2);ctx.save();ctx.globalAlpha=pulse;ctx.fillStyle='rgba(251,146,60,.22)';ctx.beginPath();ctx.ellipse(sp.x,sp.y-31,28+Math.sin(t*10+i)*3,12,0,0,Math.PI*2);ctx.fill();for(let flame=0;flame<3;flame++){const fx=sp.x+(flame-1)*11,fy=sp.y-42-Math.abs(Math.sin(t*11+flame+i))*5;ctx.fillStyle=flame===1?'#fde68a':'#fb923c';ctx.beginPath();ctx.moveTo(fx-4,fy+7);ctx.quadraticCurveTo(fx-5,fy-2,fx,fy-9-Math.sin(t*12+flame)*2);ctx.quadraticCurveTo(fx+6,fy,fx+4,fy+7);ctx.closePath();ctx.fill();}ctx.restore();}
-      if (!st.dish) {
-        G.drawEmoji(ctx, '🍳', sp.x, sp.y - 76, 26, { alpha: 0.6 + Math.sin(t * 3 + i) * 0.2 });
-      } else if (now < st.t) {
-        const d = D.dish(st.dish);
-        G.drawEmoji(ctx, '🍲', sp.x + Math.sin(t * 20) * 1.5, sp.y - 76, 30);
-        G.bar(ctx, sp.x, sp.y - 100, 60, 9, 1 - (st.t - now) / (d.time * 1000), '#fb923c');
-        G.outlinedText(ctx, G.fmtTime((st.t - now) / 1000), sp.x, sp.y - 116, 12);
-      } else {
-        const d = D.dish(st.dish);
-        G.drawEmoji(ctx, d.icon, sp.x, sp.y - 84 + Math.sin(t * 5 + i) * 5, 38);
-        if (Math.sin(t * 4 + i) > 0.5) G.drawEmoji(ctx, '✨', sp.x + 22, sp.y - 100, 18);
+      const d = st.dish ? dishDef(st.dish) : null;
+      const active = !!(d && now < Number(st.t || 0));
+      const ready = !!(d && !active);
+      ctx.save();
+      // Ground shadow and warm stone surround.
+      ctx.fillStyle = 'rgba(43,35,24,.22)'; ctx.beginPath(); ctx.ellipse(sp.x, sp.y - 1, 42, 9, 0, 0, Math.PI * 2); ctx.fill();
+      const metal = ctx.createLinearGradient(sp.x - 34, sp.y - 70, sp.x + 34, sp.y - 5);
+      metal.addColorStop(0, '#d5d9d5'); metal.addColorStop(.42, '#87949a'); metal.addColorStop(1, '#53616a');
+      ctx.fillStyle = metal; G.rr(ctx, sp.x - 36, sp.y - 66, 72, 66, 9); ctx.fill();
+      ctx.fillStyle = '#39464c'; G.rr(ctx, sp.x - 29, sp.y - 58, 58, 47, 7); ctx.fill();
+      ctx.fillStyle = '#202b31'; G.rr(ctx, sp.x - 24, sp.y - 51, 48, 35, 7); ctx.fill();
+      // Circular burner rings and a restrained warm glow.
+      ctx.strokeStyle = active ? 'rgba(255,143,64,.95)' : '#7d8b8e'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(sp.x, sp.y - 34, 21, 12, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(225,235,231,.35)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(sp.x, sp.y - 34, 15, 8, 0, 0, Math.PI * 2); ctx.stroke();
+      if (active) {
+        const pulse = .18 + .12 * (1 + Math.sin(t * 8 + i));
+        ctx.fillStyle = `rgba(251,146,60,${pulse})`; ctx.beginPath(); ctx.ellipse(sp.x, sp.y - 33, 28, 16, 0, 0, Math.PI * 2); ctx.fill();
+        for (let flame = 0; flame < 3; flame++) {
+          const fx = sp.x + (flame - 1) * 10, lift = Math.abs(Math.sin(t * 10 + flame * 1.7 + i)) * 5;
+          ctx.fillStyle = flame === 1 ? '#fde68a' : '#fb923c';
+          ctx.beginPath(); ctx.moveTo(fx - 3, sp.y - 28); ctx.quadraticCurveTo(fx - 5, sp.y - 37 - lift, fx, sp.y - 43 - lift); ctx.quadraticCurveTo(fx + 5, sp.y - 36 - lift, fx + 3, sp.y - 28); ctx.closePath(); ctx.fill();
+        }
       }
+      if (!d) {
+        G.drawEmoji(ctx, '🍳', sp.x, sp.y - 76, 25, { alpha: .62 + Math.sin(t * 2.6 + i) * .12 });
+      } else if (active) {
+        // Recipe-specific food stays visible throughout the cooking cycle.
+        const bob = Math.sin(t * 5.5 + i) * 1.8;
+        G.drawEmoji(ctx, d.icon, sp.x, sp.y - 78 + bob, d.id === 'salad' ? 32 : 34, { rot: Math.sin(t * 3 + i) * .025 });
+        const duration = Math.max(1000, Number(d.time) * 1000);
+        const started = Number(st.startedAt) || (Number(st.t) - duration);
+        const progress = Math.max(0, Math.min(1, 1 - (Number(st.t) - now) / Math.max(1, Number(st.t) - started)));
+        G.bar(ctx, sp.x, sp.y - 103, 58, 8, progress, '#fb923c');
+        G.outlinedText(ctx, G.fmtTime((st.t - now) / 1000), sp.x, sp.y - 118, 11);
+        if (d.id === 'salad') {
+          const chop = Math.sin(t * 13 + i) * 2.5;
+          ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(sp.x + 18, sp.y - 67 + chop); ctx.lineTo(sp.x + 25, sp.y - 78 + chop); ctx.stroke();
+        }
+      } else {
+        // A plated, gently bobbing finished dish with a clear ready cue.
+        ctx.fillStyle = 'rgba(255,255,255,.94)'; ctx.beginPath(); ctx.ellipse(sp.x, sp.y - 78, 25, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#d6d3c1'; ctx.lineWidth = 1.5; ctx.stroke();
+        G.drawEmoji(ctx, d.icon, sp.x, sp.y - 82 + Math.sin(t * 4 + i) * 2, 30);
+        if (Math.sin(t * 3.5 + i) > .25) G.drawEmoji(ctx, '✨', sp.x + 24, sp.y - 99, 15);
+        G.outlinedText(ctx, 'READY', sp.x, sp.y - 108, 10, '#bbf7d0');
+      }
+      // Small enamel control knobs.
+      for (const side of [-1, 1]) {
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(sp.x + side * 25, sp.y - 7, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#64748b'; ctx.beginPath(); ctx.arc(sp.x + side * 25, sp.y - 7, 1.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
     }
     Cafe.steam.forEach((p) => G.drawEmoji(ctx, '💨', p.x + Math.sin(p.t * 5) * 6, p.y - p.t * 40, 16 + p.t * 10, { alpha: 1 - p.t / 1.4 }));
 
     // chef (player)
     const c = Cafe.chef;
     if (!c.init) { c.x = c.tx = L.stoves[0].x; c.init = true; }
-    G.drawPerson(ctx, c.x, L.chefY + 34, 0.85, G.playerLook({ chefHat: true, apron: true, walk: c.walk, look: c.look, t, armL: c.walk ? null : 1.4 + Math.sin(t * 8) * 0.2, armR: c.walk ? null : 1.4 - Math.sin(t * 8) * 0.2 }));
-    // Wooden spoon follows the chef's stirring hand while working.
-    if(!c.walk){const stir=Math.sin(t*8)*2.5,handX=c.x+12*c.look,handY=L.chefY+2;ctx.save();ctx.translate(handX,handY);ctx.rotate(.45+stir*.025);ctx.strokeStyle='#8b5a2b';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(1,-19);ctx.stroke();ctx.fillStyle='#b87945';ctx.beginPath();ctx.ellipse(1,-21,3,5,.15,0,Math.PI*2);ctx.fill();ctx.restore();}
+    const chopping = c.action === 'chop';
+    const work = Math.sin(t * (chopping ? 14 : 8)) * (chopping ? .42 : .2);
+    G.drawPerson(ctx, c.x, L.chefY + 34, 0.85, G.playerLook({ chefHat: true, apron: true, walk: c.walk, look: c.look, t,
+      armL: c.walk ? null : chopping ? 1.05 + Math.max(0, work) : 1.4 + work,
+      armR: c.walk ? null : chopping ? 1.8 - Math.max(0, work) : 1.4 - work }));
+    // The chef switches between a chopping knife and a wooden spoon.
+    if (!c.walk) {
+      const swing = Math.sin(t * (chopping ? 14 : 8)) * (chopping ? 3.2 : 2.5);
+      const handX = c.x + 12 * c.look, handY = L.chefY + 2;
+      ctx.save(); ctx.translate(handX, handY); ctx.rotate(chopping ? -.2 + swing * .018 : .45 + swing * .025);
+      ctx.strokeStyle = chopping ? '#cbd5e1' : '#8b5a2b'; ctx.lineWidth = chopping ? 2 : 2.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(chopping ? 4 : 1, chopping ? -15 : -19); ctx.stroke();
+      if (!chopping) { ctx.fillStyle = '#b87945'; ctx.beginPath(); ctx.ellipse(1, -21, 3, 5, .15, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
 
     // counter
     const C = L.counter;
@@ -247,7 +301,7 @@
     const slot = Math.min(56, C.w / Math.max(1, stock.length));
     stock.forEach((id, k) => {
       const x = C.x + slot / 2 + 6 + k * slot, y = C.y + C.h / 2 + 2;
-      G.drawEmoji(ctx, D.dish(id).icon, x, y - 4, 28);
+      G.drawEmoji(ctx, dishDef(id).icon, x, y - 4, 28);
       G.outlinedText(ctx, '×' + s.cafe.counter[id], x + 14, y + 14, 13);
     });
 
@@ -340,7 +394,7 @@
       G.rr(ctx, bx - 26, by - 26, 52, 46, 12); ctx.fill();
       ctx.beginPath(); ctx.moveTo(bx - 6, by + 19); ctx.lineTo(bx, by + 30); ctx.lineTo(bx + 6, by + 19); ctx.fill();
       ctx.strokeStyle = have ? '#22c55e' : '#cbd5e1'; ctx.lineWidth = 2.5; G.rr(ctx, bx - 26, by - 26, 52, 46, 12); ctx.stroke();
-      G.drawEmoji(ctx, D.dish(k.order).icon, bx, by - 6 + (have ? Math.sin(t * 6) * 2 : 0), 26);
+      G.drawEmoji(ctx, dishDef(k.order).icon, bx, by - 6 + (have ? Math.sin(t * 6) * 2 : 0), 26);
       const p = k.patience / k.max;
       G.bar(ctx, bx, by + 12, 40, 6, p, p > 0.5 ? '#22c55e' : p > 0.25 ? '#facc15' : '#ef4444');
     }
@@ -350,7 +404,7 @@
 
   // ---------- input ----------
   Cafe.onTap = (sx, sy) => {
-    const s = G.state, L = Cafe.L || layout();
+    const s = G.state, L = layout();
     const p = toStage(sx, sy), now = G.now();
     // customers
     for (const k of Cafe.customers) {
@@ -360,29 +414,28 @@
         return;
       }
     }
-    // stoves
+    // Choose the closest stove in the touch zone. This avoids a tap on a phone
+    // being claimed by a neighbouring burner at scaled canvas sizes.
+    let stoveHit = -1, stoveDistance = Infinity;
     for (let i = 0; i < D.maxStoves; i++) {
       const sp = L.stoves[i];
-      if (Math.abs(p.x - sp.x) < 44 && p.y > sp.y - 120 && p.y < sp.y + 50) {
-        const st = s.cafe.stoves[i];
-        Cafe.chef.tx = sp.x;
-        if (!st) { if (i === s.cafe.stoves.length) buyStove(); return; }
-        if (!st.dish) return G.ui.dishPicker((id) => cook(i, id));
-        const d = D.dish(st.dish);
-        if (now >= st.t) {
-          s.cafe.counter[d.id] = (s.cafe.counter[d.id] || 0) + d.servings;
-          st.dish = null;
-          G.track('cook', d.id, 1);
-          G.sfx('cookDone');
-          G.speak(d.name+' is ready!');
-          const q = toScreen(sp.x, sp.y - 80);
-          G.fx.float(q.x, q.y, `+${d.servings} ${d.icon}`, '#fff');
-          G.fx.sparkle(q.x, q.y, 6);
-          G.addXP(d.xp);
-          return;
-        }
-        return G.ui.timerModal(d.icon, d.name, st.t, () => { st.t = G.now(); });
+      const dx = Math.abs(p.x - sp.x), dy = p.y - sp.y;
+      if (dx < 43 && dy < 86) {
+        const score = dx * dx + dy * dy * .32;
+        if (score < stoveDistance) { stoveDistance = score; stoveHit = i; }
       }
+    }
+    if (stoveHit >= 0) {
+      const i = stoveHit, sp = L.stoves[i], st = s.cafe.stoves[i];
+      Cafe.chef.tx = sp.x;
+      if (!st) { if (i === s.cafe.stoves.length) buyStove(); return; }
+      if (!st.dish) { Cafe.chef.action = 'idle'; return G.ui.dishPicker((id) => cook(i, id)); }
+      if (now >= Number(st.t || 0)) return collectCooked(i);
+      const d = dishDef(st.dish);
+      return G.ui.timerModal(d.icon, d.name, Number(st.t), () => {
+        st.t = G.now();
+        G.save();
+      });
     }
     // locked table
     const ti = s.cafe.tables;
@@ -395,11 +448,42 @@
     if (p.x > C.x && p.x < C.x + C.w && p.y > C.y && p.y < C.y + C.h) return G.ui.toast('The counter holds cooked food. Tap waiting customers to serve them!');
   };
 
+  function collectCooked(i) {
+    const s = G.state, st = s.cafe.stoves[i];
+    if (!st || !st.dish || G.now() < Number(st.t || 0)) return false;
+    const d = D.dish(st.dish);
+    // Clear the burner first. Even if a reward/UI callback fails, the same batch
+    // cannot remain visually on the stove or be collected twice.
+    st.dish = null;
+    st.t = 0;
+    st.startedAt = 0;
+    Cafe.chef.action = 'idle';
+    if (!d) { G.save(); G.ui.refresh(); return true; }
+    s.cafe.counter[d.id] = (s.cafe.counter[d.id] || 0) + d.servings;
+    G.track('cook', d.id, 1);
+    G.sfx('cookDone');
+    G.speak(d.name + ' is ready!');
+    const sp = Cafe.L.stoves[i], q = toScreen(sp.x, sp.y - 80);
+    G.fx.float(q.x, q.y, `+${d.servings} ${d.icon}`, '#fff');
+    G.fx.sparkle(q.x, q.y, 6);
+    G.addXP(d.xp);
+    G.save();
+    G.ui.refresh();
+    return true;
+  }
+
   function cook(i, id) {
     const d = D.dish(id), st = G.state.cafe.stoves[i];
+    if (!d || !st || st.dish) return;
     if (!G.takeItems(d.ing)) { G.sfx('error'); return G.ui.toast(`Missing ${G.missingText(d.ing)}`); }
-    st.dish = id; st.t = G.now() + d.time * 1000;
+    const startedAt = G.now();
+    st.dish = d.id;
+    st.startedAt = startedAt;
+    st.t = startedAt + d.time * 1000;
+    Cafe.chef.tx = Cafe.L.stoves[i].x;
+    Cafe.chef.action = d.id === 'salad' ? 'chop' : 'stir';
     G.sfx('cook');
+    G.save();
     G.ui.refresh();
   }
   function buyStove() {
