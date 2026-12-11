@@ -791,15 +791,18 @@
     const idleWave = v.walk === 0 && (v.emote === 'wave' && v.emoteT > 0 || Math.sin(t * 0.72 + v.wait * 1.9) > 0.88);
     const idleMoods=['happy','curious','excited','love','tired','worried'];
     const mood = v.emoteT > 0 ? ({heart:'love',sparkle:'excited',thought:'curious',wave:'happy'})[v.emote] : idleMoods[Math.floor((t*.12+v.wait*.37+v.id.length)%idleMoods.length)];
+    const gestureCycle=(t*.32+v.wait*.41+v.id.length)%6;
+    const idlePose=v.walk>0?'walk':gestureCycle<1?'hip':gestureCycle<2?'wave':gestureCycle<3?'hold':'relaxed';
+    const headTilt=Math.sin(t*.8+v.wait*1.7)*.035;
     ctx.save();ctx.fillStyle='rgba(20,42,30,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+2*z,12*z,4*z,0,0,Math.PI*2);ctx.fill();ctx.restore();
     G.drawPerson(ctx, p.x, p.y, scale, {
       gender:d.gender||'male', skin:d.skin, shirt:d.shirt, trim:d.trim, hair:d.hair,
       hairStyle:d.hairStyle, faceShape:d.faceShape, eyeStyle:d.eyeStyle, eyeColor:({chief:'#3d251d',lola:'#5b3828',tomas:'#24150f',kiko:'#493047',amara:'#24150f',mei:'#35251f'})[v.id],
       outfit:d.outfit, outfitColor:d.outfitColor, necklace:d.necklace, earrings:d.earrings, freckles:d.freckles,
-      build:d.build, pose:d.pose, personality:d.personality, pattern:d.pattern, hairAccessory:d.hairAccessory,
+      build:d.build, pose:d.personality==='wise'&&idlePose==='wave'?'hip':idlePose, personality:d.personality, pattern:d.pattern, hairAccessory:d.hairAccessory,
       braidTie:d.braidTie, glasses:d.glasses, glassesColor:d.glassesColor, beard:d.beard, badge:d.badge,
       feather:d.feather, apron:d.apron, hat:d.hat, hatColor:d.hatColor, bandana:d.bandana,
-      chibiScale:d.build==='kid'?1.36:d.build==='elder'?1.28:1.3, walk:v.walk, look:v.look, t, seed:v.id.length*1.7, mood,
+      chibiScale:d.build==='kid'?1.30:d.build==='elder'?1.23:1.26, walk:v.walk, look:v.look, t, seed:v.id.length*1.7, mood, rot:headTilt,
       wave:idleWave, armL:idleWave?2.0+Math.sin(t*5)*.32:null,
     });
     if(v.emoteT>0 && v.emote){
