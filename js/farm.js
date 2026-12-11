@@ -33,9 +33,6 @@
   const buildings = [
     { type: 'bld', id: 'cafe', i: 9, j: 6 },
     { type: 'bld', id: 'aqua', i: 2, j: 6 },
-    { type: 'hut', i: 6, j: 1, wall: '#d6a35c', roof: '#a16207' },
-    { type: 'hut', i: 9, j: 2, wall: '#e0b874', roof: '#854d0e' },
-    { type: 'tent', i: 3, j: 1 },
   ];
   buildings.forEach((b) => (occ[key(b.i, b.j)] = b));
   // palms on free sand
@@ -330,13 +327,18 @@
       ctx.restore();
       G.drawEmoji(ctx, '⛵', p.x - 50 * z, p.y + 10 * z + Math.sin(t * 2) * 2 * z, 26 * z, { alpha: st.owned ? 1 : 0.4 });
     }
-    const H = hut(ctx, p.x, p.y, z, def.wall, def.roof, 1, st.owned ? 1 : unlocked ? 0.55 : 0.3);
-    // animal wandering beside the building
-    if (st.owned) {
-      const a = t * 0.8 + i;
-      const ax = p.x + Math.cos(a) * 16 * z + 10 * z, ay = p.y + 10 * z + Math.sin(a) * 5 * z;
-      if (def.id !== 'dock') G.drawEmoji(ctx, def.icon, ax, ay - Math.abs(Math.sin(t * 6)) * 3 * z, 18 * z, { flip: Math.sin(a) > 0 });
-      else G.drawEmoji(ctx, '🎣', p.x + 14 * z, p.y - 8 * z, 16 * z);
+    const alpha = st.owned ? 1 : unlocked ? 0.58 : 0.34;
+    const H = (def.id === 'coop' || def.id === 'barn')
+      ? drawAnimalPen(ctx, p, z, t, def.id, alpha)
+      : hut(ctx, p.x, p.y, z, def.wall, def.roof, 1, alpha);
+    if (st.owned && def.id === 'coop') {
+      drawChicken(ctx,p.x-12*z,p.y-2*z,z,t,0);
+      drawChicken(ctx,p.x+12*z,p.y+2*z,z,t,1);
+      drawChicken(ctx,p.x+2*z,p.y-9*z,z,t,2);
+    } else if (st.owned && def.id === 'barn') {
+      drawCow(ctx,p.x+2*z,p.y-2*z,z,t);
+    } else if (st.owned && def.id === 'dock') {
+      G.drawEmoji(ctx, '🎣', p.x + 14 * z, p.y - 8 * z, 16 * z);
     }
     const top = p.y - H - 8 * z;
     if (!unlocked) return label(ctx, `🔒 Lv ${def.level}`, p.x, top, z);
@@ -357,8 +359,7 @@
   function drawBuilding(ctx, b, z, t) {
     const p = Farm.toScreen(iso(b.i, b.j).x, iso(b.i, b.j).y);
     const s = G.state;
-    if (b.type === 'hut') return hut(ctx, p.x, p.y, z, b.wall, b.roof, 0.9);
-    if (b.type === 'tent') return G.drawEmoji(ctx, '⛺', p.x, p.y - 12 * z, 38 * z);
+
     if (b.id === 'cafe') {
       const built = s.cafe.built, unlocked = s.level >= D.areas.cafe.level;
       const H = hut(ctx, p.x, p.y, z, built ? '#fde68a' : '#9ca3af', built ? '#e11d48' : '#6b7280', 1.35, built ? 1 : 0.7);
@@ -367,15 +368,65 @@
     }
     if (b.id === 'aqua') {
       const built = s.aqua.built, unlocked = s.level >= D.areas.aqua.level;
-      const hw = TW * 0.48 * z, hh = TH * 0.48 * z;
-      ctx.fillStyle = '#9ca3af'; diamond(ctx, p.x, p.y, hw, hh); ctx.fill();
-      ctx.fillStyle = built ? '#22d3ee' : '#78716c'; diamond(ctx, p.x, p.y + 1 * z, hw * 0.82, hh * 0.82); ctx.fill();
-      if (built) {
-        G.drawEmoji(ctx, '🐠', p.x + Math.sin(t) * 10 * z, p.y + Math.cos(t * 1.3) * 3 * z, 14 * z, { flip: Math.cos(t) > 0 });
-        G.drawEmoji(ctx, '🐟', p.x - Math.sin(t * 0.8) * 9 * z, p.y + 3 * z, 11 * z, { flip: Math.cos(t * 0.8) < 0 });
-      } else G.drawEmoji(ctx, '🚧', p.x, p.y - 8 * z, 20 * z);
-      label(ctx, built ? 'Lagoon' : unlocked ? 'Restore Lagoon' : `🔒 Lagoon Lv ${D.areas.aqua.level}`, p.x, p.y + 22 * z, z);
+      // A broad, rounded natural lagoon with a sandy rim, shallow shelf and moving ripples.
+      ctx.save();
+      ctx.fillStyle='#b9a06a';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,76*z,43*z,-.08,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=built?'#27c6d7':'#7b8b82';ctx.beginPath();ctx.ellipse(p.x,p.y-2*z,67*z,36*z,-.08,0,Math.PI*2);ctx.fill();
+      if(built){
+        const water=ctx.createLinearGradient(p.x-30*z,p.y-30*z,p.x+35*z,p.y+35*z);
+        water.addColorStop(0,'#67e8f9');water.addColorStop(.55,'#0891b2');water.addColorStop(1,'#0e7490');
+        ctx.fillStyle=water;ctx.beginPath();ctx.ellipse(p.x,p.y-3*z,61*z,31*z,-.08,0,Math.PI*2);ctx.fill();
+        ctx.save();ctx.strokeStyle='rgba(219,250,255,.65)';ctx.lineWidth=1.8*z;
+        for(let r=0;r<3;r++){ctx.beginPath();ctx.ellipse(p.x+Math.sin(t*.7+r)*9*z,p.y-5*z+r*9*z,24*z-r*4*z,5*z,0,0,Math.PI*2);ctx.stroke();}
+        ctx.restore();
+        G.drawEmoji(ctx,'🐠',p.x+Math.sin(t*.7)*28*z,p.y-8*z+Math.cos(t)*7*z,20*z,{flip:Math.cos(t)>.0});
+        G.drawEmoji(ctx,'🐟',p.x-Math.sin(t*.55)*25*z,p.y+7*z+Math.cos(t*1.3)*5*z,17*z,{flip:Math.cos(t*.55)<0});
+        G.drawEmoji(ctx,'🐚',p.x-53*z,p.y+1*z,13*z);
+      }else G.drawEmoji(ctx,'🚧',p.x,p.y-7*z,22*z);
+      ctx.restore();
+      label(ctx, built ? 'Lagoon' : unlocked ? 'Restore Lagoon' : `🔒 Lagoon Lv ${D.areas.aqua.level}`, p.x, p.y + 49 * z, z);
     }
+  }
+
+
+  // Open-air animal paddocks replace decorative houses. Individual rails and posts
+  // make the enclosure read as a real fenced pen at the game's isometric angle.
+  function drawAnimalPen(ctx,p,z,t,type,alpha=1){
+    ctx.save();ctx.globalAlpha*=alpha;
+    const rx=39*z,ry=20*z;
+    ctx.fillStyle='#7caa55';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,rx,ry,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#8b5a2b';ctx.lineWidth=4*z;ctx.beginPath();ctx.ellipse(p.x,p.y,rx,ry,0,Math.PI,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='#c58a4c';ctx.lineWidth=3*z;
+    for(let q=-3;q<=3;q++){const xx=p.x+q*10*z;const yy=p.y-ry*Math.sqrt(Math.max(0,1-Math.pow((q*10*z)/rx,2)));ctx.beginPath();ctx.moveTo(xx,yy-12*z);ctx.lineTo(xx,yy+2*z);ctx.stroke();}
+    ctx.beginPath();ctx.ellipse(p.x,p.y-7*z,rx,ry,0,Math.PI,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(p.x+rx*.72,p.y+ry*.7);ctx.lineTo(p.x+rx*.35,p.y+ry*.95);ctx.stroke();
+    ctx.restore();
+    return 23*z;
+  }
+  function drawChicken(ctx,x,y,z,t,seed){
+    const bob=Math.sin(t*7+seed*2)*1.4*z,peck=Math.max(0,Math.sin(t*3+seed))*2*z;
+    ctx.save();ctx.translate(x,y+bob);ctx.scale(z,z);
+    // full plump body, wing, tail and two visible feet
+    ctx.fillStyle='#fff8e9';ctx.beginPath();ctx.ellipse(0,0,10,7,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#eadfc9';ctx.beginPath();ctx.ellipse(-1,1,5,4,-.25,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff8e9';ctx.beginPath();ctx.arc(5,-7-peck,5.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fca5a5';ctx.beginPath();ctx.arc(3,-13-peck,2,0,Math.PI*2);ctx.arc(7,-13-peck,2,0,Math.PI*2);ctx.arc(5,-15-peck,2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.moveTo(10,-7-peck);ctx.lineTo(15,-5-peck);ctx.lineTo(10,-3-peck);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(7,-9-peck,1,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#d97706';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-3,6);ctx.lineTo(-3,10);ctx.lineTo(-6,11);ctx.moveTo(3,6);ctx.lineTo(3,10);ctx.lineTo(6,11);ctx.stroke();
+    ctx.restore();
+  }
+  function drawCow(ctx,x,y,z,t){
+    const bob=Math.sin(t*2)*.8*z;
+    ctx.save();ctx.translate(x,y+bob);ctx.scale(z,z);
+    ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(0,0,17,10,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#374151';ctx.beginPath();ctx.ellipse(-7,-2,5,5,-.4,0,Math.PI*2);ctx.ellipse(8,3,4,5,.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(11,-8,8,7,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f3c4b8';ctx.beginPath();ctx.ellipse(14,-5,5,3,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.moveTo(6,-13);ctx.lineTo(2,-18);ctx.lineTo(10,-15);ctx.moveTo(16,-13);ctx.lineTo(21,-18);ctx.lineTo(19,-11);ctx.fill();
+    ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(13,-9,1.2,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,7);ctx.lineTo(-9,13);ctx.moveTo(7,7);ctx.lineTo(7,13);ctx.moveTo(-16,-2);ctx.quadraticCurveTo(-23,-8,-19,-12);ctx.stroke();
+    ctx.restore();
   }
 
   function drawWalker(ctx, v, z, t) {
