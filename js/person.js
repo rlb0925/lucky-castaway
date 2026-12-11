@@ -74,10 +74,20 @@
     ctx.translate(0,-79);ctx.scale(o.chibiScale||1.2,o.chibiScale||1.2);ctx.translate(0,79);
     // Opaque base skin first. Never let a translucent gradient define the face itself.
     ctx.fillStyle=skin;ctx.beginPath();
-    ctx.moveTo(-18,-76);ctx.bezierCurveTo(-22,-89,-16,-101,0,-102);
-    ctx.bezierCurveTo(16,-102,22,-90,18,-76);
-    ctx.bezierCurveTo(16,-64,9,-57,0,-57);
-    ctx.bezierCurveTo(-10,-57,-16,-65,-18,-76);ctx.closePath();ctx.fill();
+    if(o.faceShape==='broad'){
+      ctx.moveTo(-19,-77);ctx.bezierCurveTo(-23,-91,-15,-101,0,-102);
+      ctx.bezierCurveTo(15,-101,23,-91,19,-77);ctx.bezierCurveTo(18,-64,10,-56,0,-56);
+      ctx.bezierCurveTo(-10,-56,-18,-64,-19,-77);
+    }else if(o.faceShape==='soft'){
+      ctx.moveTo(-17,-78);ctx.bezierCurveTo(-22,-91,-14,-102,0,-102);
+      ctx.bezierCurveTo(14,-102,22,-91,17,-78);ctx.bezierCurveTo(15,-63,8,-57,0,-57);
+      ctx.bezierCurveTo(-8,-57,-15,-63,-17,-78);
+    }else{
+      ctx.moveTo(-18,-76);ctx.bezierCurveTo(-22,-89,-16,-101,0,-102);
+      ctx.bezierCurveTo(16,-102,22,-90,18,-76);ctx.bezierCurveTo(16,-64,9,-57,0,-57);
+      ctx.bezierCurveTo(-10,-57,-16,-65,-18,-76);
+    }
+    ctx.closePath();ctx.fill();
     // Subtle opaque shading is clipped to the face silhouette.
     ctx.save();ctx.clip();
     const faceShade=ctx.createLinearGradient(-8,-102,12,-58);
