@@ -181,3 +181,14 @@ h3 { margin: 14px 0 6px; }
   .act { font-size: 14px; min-width: 76px; }
   #tabs { justify-content: center; gap: 24px; }
 }
+
+
+/* tropical polish pass */
+.btn, .pill, .act, #tabs button { transition: transform .16s ease, filter .16s ease, box-shadow .16s ease; }
+.btn:hover, .act:hover { filter: brightness(1.04) saturate(1.08); }
+.panel, .sheet { box-shadow: 0 14px 36px rgba(32,48,28,.28), inset 0 1px 0 rgba(255,255,255,.65); }
+#tabs { background: linear-gradient(180deg,#fff4ce 0%,#f6d88b 100%); box-shadow: 0 -8px 24px rgba(44,76,40,.16); }
+.pill { backdrop-filter: blur(8px); box-shadow: 0 3px 12px rgba(0,0,0,.18); }
+.act { border: 1px solid rgba(120,80,35,.12); }
+#hud-avatar { box-shadow: 0 4px 12px rgba(0,0,0,.28), 0 0 0 2px rgba(255,255,255,.25); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
