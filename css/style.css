@@ -192,3 +192,20 @@ h3 { margin: 14px 0 6px; }
 .act { border: 1px solid rgba(120,80,35,.12); }
 #hud-avatar { box-shadow: 0 4px 12px rgba(0,0,0,.28), 0 0 0 2px rgba(255,255,255,.25); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+
+/* visual polish: softer layered surfaces, clearer focus and crisp touch feedback */
+:root { --panel: #fffdf3; --edge: #a94f1c; }
+.btn, .act, .pill, .icon-btn, #tabs button { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.btn { border: 1px solid rgba(120,75,32,.14); box-shadow: 0 4px 0 rgba(120,75,32,.22), 0 7px 16px rgba(28,45,35,.12); }
+.btn.primary { background: linear-gradient(180deg,#4ade80,#16a34a); }
+.panel, .sheet { background: linear-gradient(145deg,#fffef8 0%,#fff6dc 100%); border-color: #b85d24; }
+#hud-avatar { background: radial-gradient(circle at 32% 25%,#f0fdff,#7dd3fc 72%,#0284c7); }
+.xpbar { box-shadow: inset 0 2px 4px rgba(0,0,0,.24), 0 1px 0 rgba(255,255,255,.35); }
+#tabs { border-top-color: #a94f1c; }
+#tabs button.active { background: linear-gradient(180deg,#fff 0%,#fff4d6 100%); }
+.act { border-color: rgba(140,91,40,.2); box-shadow: 0 4px 0 #9ca3af, 0 7px 14px rgba(15,23,42,.16); }
+.card { background: linear-gradient(155deg,#fff 0%,#fffaf0 100%); border-color: #f5d78c; box-shadow: 0 3px 0 #e9c36b, 0 6px 14px rgba(80,55,20,.08); }
+.quest { box-shadow: 0 3px 12px rgba(80,55,20,.06); }
+.toast { border: 1px solid rgba(255,255,255,.22); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+button:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
