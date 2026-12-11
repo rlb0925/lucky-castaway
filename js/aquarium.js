@@ -148,7 +148,8 @@
     // drop food
     if (sy > B.y && sy < B.sand) {
       for (let i = 0; i < 3; i++) Aqua.food.push({ x: sx + G.rand(-15, 15), y: Math.max(B.y + 10, sy - 40 + i * 8), s: Math.random() * 6, life: 12 });
-      G.sfx('splash');
+      G.sfx('feed');
+      G.speak('Here you go, little fish!',{pitch:1.18});
     }
   };
   function collect(f, r) {
@@ -157,7 +158,7 @@
     f.nextCoin = G.now() + D.fishType(f.id).interval * 1000;
     G.addCoins(amt);
     G.track('fishcoins', null, amt);
-    G.sfx('coin');
+    G.sfx('collect');
     G.fx.float(r.x, r.y - 40, `+${amt} 🪙`, '#fde047');
     G.fx.fly(r.x, r.y - 30, '🪙', 'hud-coins', 2);
     G.addXP(1);

@@ -23,7 +23,7 @@
       quests: { active: [], done: [], gen: 0 },
       stats: {},
       daily: { last: '', streak: 0 },
-      settings: { mute: false },
+      settings: { mute: false, voice: false },
     };
     for (let i = 0; i < D.maxPlots; i++) s.plots.push({ owned: i < D.startPlots, crop: null, t: 0 });
     D.producers.forEach((p) => (s.producers[p.id] = { owned: false, t: 0, running: false }));
@@ -42,6 +42,7 @@
       // fill in anything missing from older saves
       const fresh = G.newState(s.player);
       for (const k in fresh) if (s[k] === undefined) s[k] = fresh[k];
+      s.settings = Object.assign({ mute: false, voice: false }, s.settings || {});
       D.producers.forEach((p) => { if (!s.producers[p.id]) s.producers[p.id] = { owned: false, t: 0, running: false }; });
       while (s.plots.length < D.maxPlots) s.plots.push({ owned: false, crop: null, t: 0 });
       return s;

@@ -758,7 +758,8 @@
     const p = Farm.toScreen(v.x, v.y);
     const scale = (v.id === 'kiko' ? 0.57 : 0.62) * z;
     const idleWave = v.walk === 0 && (v.emote === 'wave' && v.emoteT > 0 || Math.sin(t * 0.72 + v.wait * 1.9) > 0.88);
-    const mood = v.emoteT > 0 ? ({heart:'joy',sparkle:'happy',thought:'curious',wave:'happy'})[v.emote] : 'happy';
+    const idleMoods=['happy','curious','excited','love','tired','worried'];
+    const mood = v.emoteT > 0 ? ({heart:'love',sparkle:'excited',thought:'curious',wave:'happy'})[v.emote] : idleMoods[Math.floor((t*.12+v.wait*.37+v.id.length)%idleMoods.length)];
     ctx.save();ctx.fillStyle='rgba(20,42,30,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+2*z,12*z,4*z,0,0,Math.PI*2);ctx.fill();ctx.restore();
     G.drawPerson(ctx, p.x, p.y, scale, {
       gender: v.id === 'lola' ? 'female' : 'male', skin: d.skin, shirt: d.shirt, hair: d.hair,
@@ -795,7 +796,9 @@
       if (Math.abs(sx - p.x) < 19 * z + 6 && sy < p.y + 5 && sy > p.y - 62 * z) {
         G.sfx('pop');
         Farm.bubbles = Farm.bubbles.filter((b) => b.who !== v);
-        Farm.bubbles.push({ who: v, text: G.choice(villagerLines[v.id]), t: 3 });
+        const line=G.choice(villagerLines[v.id]);
+        Farm.bubbles.push({ who: v, text: line, t: 3 });
+        G.speak(line,{pitch:v.id==='kiko'?1.25:v.id==='chief'?.82:1.02});
         return;
       }
     }
@@ -835,7 +838,7 @@
     }
     const c = D.crop(plot.crop);
     if (now >= plot.t) {
-      plot.crop = null;
+      plot.crop = null; plot.watered = false;
       G.addItem(c.id, c.yield);
       G.track('harvest', c.id, c.yield);
       G.sfx('harvest');
@@ -844,6 +847,13 @@
       G.fx.float(sx + 30, sy - 10, `+${c.xp} XP`, '#a5f3fc', 14);
       G.addXP(c.xp);
       return;
+    }
+    if (!plot.watered) {
+      const remaining=Math.max(0,plot.t-now), boost=Math.min(remaining*.22,c.time*1000*.22);
+      plot.watered=true;plot.t=Math.max(now+1000,plot.t-boost);
+      G.sfx('water');G.track('water',c.id,1);G.addXP(1);
+      G.fx.float(sx,sy-34,'Watered! 💧','#b9f4ff',15);G.fx.burst(sx,sy-12,'💧',3,12);
+      return G.ui.toast('Watered! Your crop will grow faster 🌱');
     }
     G.ui.timerModal(c.icon, c.name, plot.t, () => { plot.t = G.now(); });
   }
@@ -872,7 +882,7 @@
       if (!G.hasItems(def.feed)) { G.sfx('error'); return G.ui.toast(`Need ${G.missingText(def.feed)} more to feed the ${def.name}. Grow some!`); }
       G.takeItems(def.feed);
       st.running = true; st.t = now + def.time * 1000;
-      G.sfx('plant'); G.fx.float(p.x, p.y - 50, def.id === 'dock' ? 'Nets cast!' : 'Yum!', '#fff', 16);
+      G.sfx(def.id === 'dock' ? 'fishing' : 'feed'); G.fx.float(p.x, p.y - 50, def.id === 'dock' ? 'Nets cast!' : 'Yum!', '#fff', 16);
       G.ui.refresh();
       return;
     }
@@ -881,7 +891,7 @@
       const it = D.item(def.product);
       G.addItem(def.product, def.yield);
       G.track('collect', def.product, def.yield);
-      G.sfx('harvest'); G.fx.burst(p.x, p.y - 40, it.icon, 4, 20);
+      G.sfx(def.id === 'dock' ? 'catch' : 'collect'); G.fx.burst(p.x, p.y - 40, it.icon, 4, 20);
       G.fx.float(p.x, p.y - 60, `+${def.yield} ${it.icon}`, '#fff');
       G.addXP(def.xp);
       return;

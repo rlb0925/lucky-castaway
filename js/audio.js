@@ -74,8 +74,27 @@
     jackpot:()=>[523,659,784,988,1175].forEach((f,i)=>tone(f,.18,'sine',.045,0,i*.07)),
     pop:()=>tone(520,.07,'sine',.045,300),
     quest:()=>{tone(784,.11,'sine',.04);tone(988,.15,'sine',.035,0,.09);},
-    crash:()=>tone(85,.5,'triangle',.10,-30)
+    crash:()=>tone(85,.5,'triangle',.10,-30),
+    water:()=>{tone(740,.12,'sine',.035,-260);tone(520,.18,'sine',.025,-160,.08);},
+    fishing:()=>{tone(330,.18,'triangle',.04,110);tone(520,.12,'sine',.03,0,.12);},
+    catch:()=>{tone(880,.08,'sine',.05);tone(1175,.13,'sine',.045,0,.07);tone(1568,.16,'sine',.025,0,.13);},
+    feed:()=>{tone(390,.08,'sine',.03,80);tone(590,.11,'sine',.035,0,.08);},
+    serve:()=>{tone(660,.08,'triangle',.035);tone(880,.12,'sine',.045,0,.07);},
+    cookDone:()=>{tone(523,.10,'sine',.04);tone(659,.10,'sine',.04,0,.08);tone(784,.16,'sine',.04,0,.16);},
+    collect:()=>{tone(520,.07,'sine',.035);tone(740,.1,'sine',.04,0,.06);}
   };
   G.sfx=(name)=>{if(G.state&&G.state.settings&&G.state.settings.mute)return;try{S[name]&&S[name]();}catch(e){}};
   G.unlockAudio=()=>{const a=ctx();if(a&&musicOn&&!(G.state&&G.state.settings&&G.state.settings.mute))startMusic();return a;};
+  G.speak=(message,opts={})=>{
+    if(!G.state||!G.state.settings||!G.state.settings.voice||!('speechSynthesis' in window)||!message)return;
+    try{
+      window.speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(String(message).slice(0,180));
+      u.lang='en-US';u.rate=opts.rate||.96;u.pitch=opts.pitch||1.08;u.volume=.82;
+      const voices=window.speechSynthesis.getVoices();
+      const preferred=voices.find(v=>/^en(-|_)/i.test(v.lang)&&/female|samantha|zira|aria|jenny/i.test(v.name))||voices.find(v=>/^en(-|_)/i.test(v.lang));
+      if(preferred)u.voice=preferred;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  };
 })();

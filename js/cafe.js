@@ -115,7 +115,8 @@
     G.fx.float(p.x, p.y, `+${d.price + tip} 🪙`, '#fde047', 18);
     if (tip > 0) G.fx.float(p.x, p.y - 22, 'Tip! 😋', '#fff', 13);
     G.fx.fly(p.x, p.y, '🪙', 'hud-coins', 3);
-    G.sfx('coin');
+    G.sfx('serve');
+    G.speak('That was delicious! Thank you!',{pitch:k.look&&k.look.gender==='female'?1.12:.96});
     G.track('serve', d.id, 1);
     G.addXP(1);
     return true;
@@ -346,7 +347,8 @@
           s.cafe.counter[d.id] = (s.cafe.counter[d.id] || 0) + d.servings;
           st.dish = null;
           G.track('cook', d.id, 1);
-          G.sfx('ding');
+          G.sfx('cookDone');
+          G.speak(d.name+' is ready!');
           const q = toScreen(sp.x, sp.y - 80);
           G.fx.float(q.x, q.y, `+${d.servings} ${d.icon}`, '#fff');
           G.fx.sparkle(q.x, q.y, 6);
