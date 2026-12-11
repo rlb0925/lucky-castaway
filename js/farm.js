@@ -160,9 +160,33 @@
     g.addColorStop(0, '#0891b2'); g.addColorStop(1, '#0e7490');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2;
-    for (let k = 0; k < 26; k++) {
-      const yy = ((k * 53 + t * 8) % (h + 40)) - 20, xx = ((k * 211) % w);
-      ctx.beginPath(); ctx.moveTo(xx, yy); ctx.quadraticCurveTo(xx + 15, yy - 5, xx + 30, yy); ctx.stroke();
+    for (let k = 0; k < 34; k++) {
+      const yy = ((k * 47 + t * (7 + k % 4)) % (h + 40)) - 20;
+      const xx = ((k * 211 + t * (5 + k % 3)) % (w + 50)) - 25;
+      const len = 18 + (k % 4) * 8;
+      ctx.globalAlpha = 0.55 + 0.25 * Math.sin(t * 1.7 + k);
+      ctx.beginPath(); ctx.moveTo(xx, yy);
+      ctx.quadraticCurveTo(xx + len * .5, yy - 4 - Math.sin(t + k) * 2, xx + len, yy);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // Sunlit glints and soft drifting cloud reflections animate the open water.
+    for (let q = 0; q < 18; q++) {
+      const x = ((q * 97 + t * (9 + q % 5)) % (w + 24)) - 12;
+      const y = h * (.08 + (q % 7) * .105) + Math.sin(t * .8 + q * 1.7) * 5;
+      const pulse = .18 + .28 * (.5 + .5 * Math.sin(t * 2.4 + q));
+      ctx.fillStyle = 'rgba(230,255,250,' + pulse + ')';
+      ctx.beginPath(); ctx.ellipse(x, y, 2.5 + (q % 3), 1.1, -.12, 0, Math.PI * 2); ctx.fill();
+    }
+    // Little fish silhouettes glide beneath the surface, visible only in the water layer.
+    for (let q = 0; q < 4; q++) {
+      const fx = ((t * (13 + q * 3) + q * (w / 4)) % (w + 80)) - 40;
+      const fy = h * (.12 + q * .075) + Math.sin(t * 1.1 + q * 2) * 7;
+      ctx.save(); ctx.translate(fx, fy); ctx.scale(Math.cos(t * .45 + q) < 0 ? -1 : 1, 1);
+      ctx.globalAlpha = .24; ctx.fillStyle = '#d5fbf5';
+      ctx.beginPath(); ctx.ellipse(0, 0, 8, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(-13, -4); ctx.lineTo(-13, 4); ctx.closePath(); ctx.fill();
+      ctx.restore();
     }
 
     // distant seabirds glide in lazy loops above the island
@@ -294,7 +318,16 @@
     palms.forEach((pl) => { if (insideIsland(pl.i,pl.j,s.level)) items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); G.drawPalm(ctx, p.x, p.y, 0.43 * z * pl.s, t, pl.lean); } }); });
     const depthOf = (o) => o.y / (TH / 2) + SHIFT * 2; // preserve depth sorting after island expansion
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
-    items.push({ d: depthOf(avatar) + 0.3, f: () => { const p = Farm.toScreen(avatar.x, avatar.y); G.drawPerson(ctx, p.x, p.y, 0.52 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, hat: true })); } });
+    items.push({ d: depthOf(avatar) + 0.3, f: () => {
+      const p = Farm.toScreen(avatar.x, avatar.y);
+      G.drawPerson(ctx, p.x, p.y, 0.52 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, seed: 4.2, hat: true }));
+      if (avatar.walk > 0) {
+        ctx.save(); ctx.globalAlpha = .2; ctx.fillStyle = '#fff1cf';
+        const puff = (t * 20) % 16;
+        ctx.beginPath(); ctx.ellipse(p.x - 5 * z - puff * .25, p.y - 2 * z, (3 + puff * .1) * z, 1.5 * z, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    } });
     items.sort((a, b) => a.d - b.d).forEach((it) => it.f());
 
     // Keep coconut clusters readable even when a nearby villager or building
@@ -639,11 +672,24 @@
   function drawWalker(ctx, v, z, t) {
     const d = V[v.id];
     const p = Farm.toScreen(v.x, v.y);
-    G.drawPerson(ctx, p.x, p.y, (v.id === 'kiko' ? 0.46 : 0.50) * z, {
+    const scale = (v.id === 'kiko' ? 0.46 : 0.50) * z;
+    G.drawPerson(ctx, p.x, p.y, scale, {
       gender: v.id === 'lola' ? 'female' : 'male', skin: d.skin, shirt: d.shirt, hair: d.hair,
-      walk: v.walk, look: v.look, t, feather: v.id === 'chief', apron: v.id === 'lola', hat: v.id === 'tomas',
+      walk: v.walk, look: v.look, t, seed: v.id.length * 1.7,
+      feather: v.id === 'chief', apron: v.id === 'lola', hat: v.id === 'tomas',
       wave: v.walk === 0 && Math.sin(t * 0.72 + v.wait * 1.9) > 0.82,
     });
+    // Soft little footstep puffs make walking feel grounded instead of sliding.
+    if (v.walk > 0) {
+      ctx.save(); ctx.globalAlpha = .16 + .08 * Math.sin(t * 9);
+      ctx.fillStyle = '#fff1cf';
+      for (let q = 0; q < 2; q++) {
+        const drift = ((t * 18 + q * 11) % 18) * z;
+        ctx.beginPath(); ctx.ellipse(p.x + (q ? 7 : -7) * z - drift * .35, p.y - 2 * z,
+          (2.5 + drift * .12) * z, (1.2 + drift * .05) * z, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
   }
 
   // ---------- input ----------
