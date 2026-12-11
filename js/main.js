@@ -114,18 +114,30 @@
   function drawUnbuilt(ctx, w, h, area) {
     const s = G.state, a = D.areas[area], t = main.t;
     if (area === 'cafe') {
-      ctx.fillStyle = '#7dd3fc'; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#fde68a'; ctx.fillRect(0, h * 0.55, w, h);
-      const cx = w / 2, cy = h * 0.55, S = Math.min(w / 500, h / 700);
-      ctx.save(); ctx.translate(cx, cy); ctx.scale(S, S);
-      ctx.fillStyle = '#78716c'; ctx.fillRect(-160, -170, 320, 170);
-      ctx.fillStyle = '#57534e'; ctx.beginPath(); ctx.moveTo(-190, -160); ctx.lineTo(-20, -260); ctx.lineTo(60, -200); ctx.lineTo(190, -150); ctx.fill();
-      ctx.fillStyle = '#44403c'; ctx.fillRect(-40, -110, 80, 110);
-      ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(-150, -40); ctx.lineTo(-60, -150); ctx.moveTo(60, -150); ctx.lineTo(150, -60); ctx.stroke();
-      G.drawEmoji(ctx, '🚧', -110, 10, 60); G.drawEmoji(ctx, '🚧', 110, 10, 60);
-      G.drawEmoji(ctx, '🕸️', 120, -140, 40);
-      ctx.restore();
-    } else {
+      const sea=ctx.createLinearGradient(0,0,0,h);
+      sea.addColorStop(0,'#38bdf8');sea.addColorStop(.52,'#a5e8dc');sea.addColorStop(.53,'#f4d28c');sea.addColorStop(1,'#d5a66a');
+      ctx.fillStyle=sea;ctx.fillRect(0,0,w,h);
+      const cx=w/2,cy=h*.58,S=Math.min(w/520,h/700);
+      ctx.save();ctx.translate(cx,cy);ctx.scale(S,S);
+      // Open-air garden restaurant under construction: no walls and no roof.
+      ctx.fillStyle='#6c9c4e';ctx.beginPath();ctx.ellipse(0,18,220,105,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#c99558';ctx.beginPath();ctx.ellipse(0,8,182,78,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#80502d';ctx.lineWidth=13;ctx.lineCap='round';
+      for(const x of [-155,155]){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,-220);ctx.stroke();}
+      ctx.beginPath();ctx.moveTo(-160,-220);ctx.lineTo(160,-220);ctx.stroke();
+      ctx.strokeStyle='#d6a66b';ctx.lineWidth=6;
+      for(let x=-140;x<=140;x+=42){ctx.beginPath();ctx.moveTo(x,-220);ctx.lineTo(x+14,-165);ctx.stroke();}
+      for(const x of [-185,185]){G.drawEmoji(ctx,'🌴',x,-105,88);G.drawEmoji(ctx,'🌺',x*.72,28,38);}
+      for(const x of [-85,0,85]){
+        ctx.fillStyle='#80502d';ctx.beginPath();ctx.ellipse(x,10,34,14,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#d6a66b';ctx.beginPath();ctx.ellipse(x,5,35,13,0,0,Math.PI*2);ctx.fill();
+        G.drawEmoji(ctx,'🌼',x,0,22);
+      }
+      for(let x=-125;x<=125;x+=42){const glow=.6+.4*Math.sin(t*2+x);ctx.fillStyle='rgba(255,224,140,.35)';ctx.beginPath();ctx.arc(x,-190+Math.sin(x*.03)*10,12,0,Math.PI*2);ctx.fill();ctx.fillStyle=glow>.7?'#fff1b8':'#fbbf24';ctx.beginPath();ctx.arc(x,-190+Math.sin(x*.03)*10,4,0,Math.PI*2);ctx.fill();}
+      G.drawEmoji(ctx,'🚧',-105,90,42);G.drawEmoji(ctx,'🚧',105,90,42);
+      ctx.fillStyle='#fff7df';ctx.font='900 28px system-ui';ctx.textAlign='center';ctx.fillText('GARDEN RESTO & BAR',0,-260);
+      ctx.fillStyle='#78350f';ctx.font='700 18px system-ui';ctx.fillText('A little island paradise is growing here',0,150);
+      ctx.restore();    } else {
       ctx.fillStyle = '#86efac'; ctx.fillRect(0, 0, w, h);
       const cx = w / 2, cy = h * 0.5, S = Math.min(w / 500, h / 700);
       ctx.save(); ctx.translate(cx, cy); ctx.scale(S, S);
