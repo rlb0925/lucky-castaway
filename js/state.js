@@ -45,7 +45,7 @@
       const fresh = G.newState(s.player);
       for (const k in fresh) if (s[k] === undefined) s[k] = fresh[k];
       s.settings = Object.assign({ mute: false, voice: false }, s.settings || {});
-      s.islandExpansions = Math.max(0, Math.min(2, Number(s.islandExpansions) || 0));
+      s.islandExpansions = Math.max(0, Math.min(3, Number(s.islandExpansions) || 0));
       s.farmUpgrades = Object.assign({ irrigation: 0, compost: 0 }, s.farmUpgrades || {});
       s.farmUpgrades.irrigation = Math.max(0, Math.min(3, Number(s.farmUpgrades.irrigation) || 0));
       s.farmUpgrades.compost = Math.max(0, Math.min(3, Number(s.farmUpgrades.compost) || 0));
