@@ -23,13 +23,26 @@
       ctx.fillStyle=pants;G.rr(ctx,-14,-15,28,10,5);ctx.fill();
       ctx.fillStyle='#26364b';G.rr(ctx,-16,-5,12,6,3);ctx.fill();G.rr(ctx,4,-5,12,6,3);ctx.fill();
     }
-    // Waist, shirt and neck are separate shapes, not one round blob.
-    ctx.fillStyle=pants;G.rr(ctx,-9,-27,18,11,4);ctx.fill();
-    ctx.fillStyle=shirt;G.rr(ctx,-12,-50,24,27,7);ctx.fill();
-    ctx.strokeStyle='rgba(45,35,50,.3)';ctx.lineWidth=1;G.rr(ctx,-12,-50,24,27,7);ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.24)';G.rr(ctx,-8,-46,4,15,2);ctx.fill();
-    ctx.fillStyle=skin;G.rr(ctx,-4,-55,8,8,3);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.moveTo(-4,-48);ctx.lineTo(0,-42);ctx.lineTo(4,-48);ctx.lineTo(1,-50);ctx.lineTo(0,-46);ctx.lineTo(-1,-50);ctx.closePath();ctx.fill();
+    // A shaped torso, waist and neck give the silhouette a grown-up chibi proportion.
+    ctx.fillStyle=pants;G.rr(ctx,-9,-27,18,11,3);ctx.fill();
+    ctx.fillStyle='#26364b';ctx.fillRect(-9,-20,18,2);
+    ctx.fillStyle='#d7b77b';G.rr(ctx,-2,-22,4,4,1);ctx.fill();
+    ctx.fillStyle=shirt;ctx.beginPath();
+    ctx.moveTo(-8,-53);ctx.quadraticCurveTo(-13,-51,-14,-44);
+    ctx.lineTo(-11,-29);ctx.quadraticCurveTo(0,-25,11,-29);
+    ctx.lineTo(14,-44);ctx.quadraticCurveTo(13,-51,8,-53);
+    ctx.quadraticCurveTo(0,-57,-8,-53);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(45,35,50,.34)';ctx.lineWidth=1;ctx.stroke();
+    // Shoulder seams, short sleeves and a tailored center placket.
+    ctx.fillStyle=shirt;ctx.beginPath();ctx.moveTo(-9,-51);ctx.lineTo(-16,-47);ctx.lineTo(-14,-38);ctx.lineTo(-9,-40);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(9,-51);ctx.lineTo(16,-47);ctx.lineTo(14,-38);ctx.lineTo(9,-40);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(35,35,55,.26)';ctx.lineWidth=1;
+    line(-9,-49,-13,-40);line(9,-49,13,-40);
+    ctx.strokeStyle='rgba(255,255,255,.48)';ctx.lineWidth=1.1;line(0,-39,0,-28);
+    ctx.fillStyle='rgba(255,255,255,.28)';G.rr(ctx,-9,-47,3,12,1.5);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();
+    ctx.moveTo(-5,-51);ctx.lineTo(0,-44);ctx.lineTo(5,-51);ctx.lineTo(2,-53);ctx.lineTo(0,-49);ctx.lineTo(-2,-53);ctx.closePath();ctx.fill();
+    ctx.fillStyle=skin;G.rr(ctx,-4,-58,8,8,2.5);ctx.fill();
     if(o.apron){ctx.fillStyle='#fff7e8';G.rr(ctx,-8,-44,16,18,3);ctx.fill();ctx.strokeStyle='#d7ad79';ctx.lineWidth=1;G.rr(ctx,-8,-44,16,18,3);ctx.stroke();ctx.fillStyle='#e8b86f';G.rr(ctx,-3,-32,6,4,1);ctx.fill();}
     if(o.tie){ctx.fillStyle='#dc4b4b';ctx.beginPath();ctx.moveTo(0,-48);ctx.lineTo(3,-43);ctx.lineTo(0,-32);ctx.lineTo(-3,-43);ctx.closePath();ctx.fill();}
     const swing=moving?step*.68:Math.sin(phase*2.1)*.2;
@@ -40,8 +53,9 @@
     arm(-10,-1,o.armL!=null?o.armL:.2+swing+(o.wave?Math.sin(phase*4)*.9:0));
     arm(10,1,o.armR!=null?o.armR:.2-swing);
 
-    // Smaller oval head with a defined jaw and neck-to-shoulder transition.
+    // Compact the head slightly: still unmistakably chibi, but with more mature proportions.
     ctx.save();
+    ctx.translate(0,-79);ctx.scale(.9,.9);ctx.translate(0,79);
     ctx.fillStyle=skin;ctx.beginPath();
     ctx.moveTo(-18,-76);ctx.bezierCurveTo(-22,-89,-16,-101,0,-102);
     ctx.bezierCurveTo(16,-102,22,-90,18,-76);
@@ -72,13 +86,13 @@
     }else if(o.mood==='joy'){
       ctx.strokeStyle='#553b3b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-7,-79,3.5,Math.PI,0);ctx.stroke();ctx.beginPath();ctx.arc(7,-79,3.5,Math.PI,0);ctx.stroke();
     }else{
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-7,-79,4.2,5.5,0,0,Math.PI*2);ctx.ellipse(7,-79,4.2,5.5,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#382536';ctx.beginPath();ctx.ellipse(-6.5,-78,2.4,3.6,0,0,Math.PI*2);ctx.ellipse(7.5,-78,2.4,3.6,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-7,-79,3.6,4.8,0,0,Math.PI*2);ctx.ellipse(7,-79,3.6,4.8,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#382536';ctx.beginPath();ctx.ellipse(-6.5,-78,2.1,3.1,0,0,Math.PI*2);ctx.ellipse(7.5,-78,2.1,3.1,0,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-7.5,-81,1.2,0,Math.PI*2);ctx.arc(6.5,-81,1.2,0,Math.PI*2);ctx.fill();
     }
     ctx.strokeStyle='#553b3b';ctx.lineWidth=1.5;
     if(o.mood==='angry'){line(-11,-88,-5,-86);line(11,-88,5,-86);}else{line(-10,-88,-5,-89);line(10,-88,5,-89);}
-    ctx.fillStyle='rgba(244,114,182,.42)';ctx.beginPath();ctx.ellipse(-13,-70,4.2,2.4,0,0,Math.PI*2);ctx.ellipse(13,-70,4.2,2.4,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(244,114,182,.42)';ctx.beginPath();ctx.ellipse(-13,-70,3.4,1.9,0,0,Math.PI*2);ctx.ellipse(13,-70,3.4,1.9,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#9b4b55';ctx.strokeStyle='#9b4b55';ctx.lineWidth=1.4;
     if(o.mood==='shock'){ctx.beginPath();ctx.ellipse(0,-64,2.5,3.5,0,0,Math.PI*2);ctx.fill();}
     else if(o.mood==='sad'){ctx.beginPath();ctx.arc(0,-61,3,1.15*Math.PI,1.85*Math.PI);ctx.stroke();}
