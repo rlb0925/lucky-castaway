@@ -270,7 +270,7 @@
     const seated = k.state === 'wait' || k.state === 'eat';
     const look = Object.assign({}, k.look, {
       walk: seated ? 0 : k.walk, look: seated ? (k.side ? -1 : 1) : k.dir || -1, t, sit: seated,
-      mood: k.angry ? 'angry' : k.happy || k.state === 'eat' ? 'joy' : k.state === 'wait' && k.patience < 20 ? 'sad' : 'happy',
+      mood: k.angry ? 'angry' : k.happy || k.state === 'eat' ? 'joy' : k.state === 'wait' && k.patience < 20 ? 'sad' : 'happy',\n      wave: k.state === 'wait' && Math.sin(t * 1.15 + k.ti + k.side) > 0.35,\n      seed: k.ti * 1.7 + k.side * 2.4,
       armL: k.state === 'eat' ? 1.6 + Math.sin(t * 9) * 0.3 : null,
       armR: k.state === 'wait' ? 0.18 + Math.sin(t * 2.8 + k.ti) * 0.12 : k.state === 'in' ? 0.2 + Math.sin(k.walk * Math.PI * 2) * 0.45 : null,
     });
