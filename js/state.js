@@ -8,7 +8,7 @@
     const s = {
       v: 1,
       created: Date.now(),
-      player: Object.assign({hairStyle:'swept',faceShape:'round',eyeStyle:'soft',eyeColor:'#493047',mouthStyle:'smile',outfit:'casual',outfitColor:player && player.gender==='female'?'#ec4899':'#3b82f6',unlockedCosmetics:['hair_swept','face_round','eyes_soft','iris_brown','mouth_smile','outfit_casual']},player), // persistent player appearance
+      player: Object.assign({hairStyle:'swept',faceShape:'round',eyeStyle:'soft',eyeColor:'#493047',mouthStyle:'smile',outfit:'casual',outfitColor:player && player.gender==='female'?'#ec4899':'#3b82f6',unlockedCosmetics:['hair_swept','hair_dark','face_round','eyes_soft','iris_brown','mouth_smile','outfit_casual','color_blue','color_pink']},player), // persistent player appearance
       introDone: false,
       endingSeen: false,
       coins: 150,
