@@ -219,12 +219,7 @@
         const flipping = s.flags.flipT != null;
         const mood = s.li >= 6 ? 'angry' : s.li >= 5 ? 'angry' : s.li >= 2 ? 'shock' : 'happy';
         const typing = s.li < 1 ? Math.sin(s.t * 20) * 0.3 : 0;
-        P(ctx, 220, 432, 1.2, G.playerLook({ mood, t: s.t, armL: flipping ? 2.7 : 1.2 + typing, armR: flipping ? 2.7 : 1.2 - typing }));
-
-        // boss walks in
-        const bx = Math.max(600, 900 - s.t * 220);
-        P(ctx, bx, 435, 1.25, { gender: 'male', bald: true, tie: true, shirt: '#475569', pants: '#334155', hair: '#9ca3af', skin: G.SKINS[0], look: -1, walk: bx > 600 ? s.t * 2 : 0, mood: s.li === 7 ? 'shock' : s.li >= 2 ? 'angry' : 'happy', t: s.t, armR: s.li === 2 ? 2.2 : null, glasses: true });
-
+        // Furniture is drawn first so the monitor never hides the player's face/body.
         if (!flipping) {
           desk(ctx);
           ctx.fillStyle = '#1e293b'; G.rr(ctx, 360, 290, 80, 55, 5); ctx.fill();
@@ -232,19 +227,14 @@
           ctx.fillStyle = '#1e293b'; ctx.fillRect(394, 345, 12, 6);
           G.drawEmoji(ctx, '☕', 470, 336, 26); G.drawEmoji(ctx, '📎', 320, 342, 18);
         } else {
-          const k = G.clamp((s.t - s.flags.flipT) / 0.55, 0, 1);
-          ctx.save();
-          ctx.translate(520 + k * 40, 430 - Math.sin(k * Math.PI) * 120);
-          ctx.rotate(G.easeOutBack(k) * 2.9);
-          ctx.translate(-520, -430);
-          desk(ctx);
-          ctx.restore();
-          const ft = s.t - s.flags.flipT;
-          [['📄', -1], ['📄', 1], ['💻', 0.4], ['☕', -0.6], ['📎', 1.4], ['📄', 0.1]].forEach(([e, d], i) => {
-            const x = 400 + d * 140 * ft + i * 10, y = 330 - 320 * ft + 500 * ft * ft;
-            if (y < 440) G.drawEmoji(ctx, e, x, y, 28, { rot: ft * (3 + i) });
-          });
+          const k=G.clamp((s.t-s.flags.flipT)/.55,0,1);
+          ctx.save();ctx.translate(520+k*40,430-Math.sin(k*Math.PI)*120);
+          ctx.rotate(G.easeOutBack(k)*2.9);ctx.translate(-520,-430);desk(ctx);ctx.restore();
         }
+        P(ctx,205,432,1.2,G.playerLook({mood,t:s.t,armL:flipping?2.7:1.2+typing,armR:flipping?2.7:1.2-typing}));
+        const bx=Math.max(600,900-s.t*220);
+        P(ctx,bx,435,1.25,{gender:'male',bald:true,tie:true,shirt:'#475569',pants:'#334155',hair:'#9ca3af',skin:G.SKINS[0],look:-1,walk:bx>600?s.t*2:0,mood:s.li===7?'shock':s.li>=2?'angry':'happy',t:s.t,armR:s.li===2?2.2:null,glasses:true});
+        if(flipping){const ft=s.t-s.flags.flipT;[['📄',-1],['📄',1],['💻',.4],['☕',-.6],['📎',1.4],['📄',.1]].forEach(([e,d],i)=>{const x=400+d*140*ft+i*10,y=330-320*ft+500*ft*ft;if(y<440)G.drawEmoji(ctx,e,x,y,28,{rot:ft*(3+i)});});}
         if (s.li === 2) G.outlinedText(ctx, 'FIRED!', 640, 250 + Math.sin(s.t * 30) * 2, 56, '#ef4444', '#fff');
         if (flipping && s.t - s.flags.flipT < 1.5) G.outlinedText(ctx, '(╯°□°)╯︵ ┻━┻', 400, 230, 34, '#fff', '#111');
       },
@@ -346,15 +336,16 @@
         ctx.fillStyle = '#fff7ad'; ctx.beginPath(); ctx.arc(620, 300 + dark * 80, 60, 0, 7); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,.7)';
         [[120, 120], [330, 80], [700, 140]].forEach(([x, y], i) => { const cx = x + Math.sin(s.t * 0.3 + i) * 20; ctx.beginPath(); ctx.ellipse(cx, y, 60, 18, 0, 0, 7); ctx.ellipse(cx + 30, y - 10, 40, 18, 0, 0, 7); ctx.fill(); });
-        waves(ctx, s.t, 360, '#0ea5e9', 6, 1);
-        const by = 380 + Math.sin(s.t * 1.6) * 6, br = Math.sin(s.t * 1.2) * 0.03;
-        yacht(ctx, 400, by, br);
-        ctx.save(); ctx.translate(400, by - 42); ctx.rotate(br);
-        P(ctx, -10, -50, 1, G.playerLook({ mood: 'cool', glasses: true, t: s.t, armL: 2.9, armR: 2.9 }));
-        G.drawEmoji(ctx, '🍹', 30, -70, 26);
+        // Water is drawn behind the yacht and passenger, never across their body.
+        waves(ctx,s.t,360,'#0ea5e9',5,.8);waves(ctx,s.t+1,430,'#0284c7',6,1.05);
+        const by=380+Math.sin(s.t*1.6)*5,br=Math.sin(s.t*1.2)*.025;
+        yacht(ctx,400,by,br);
+        ctx.save();ctx.translate(400,by-42);ctx.rotate(br);
+        P(ctx,-10,-50,1.08,G.playerLook({mood:'cool',glasses:true,t:s.t,armL:2.9,armR:2.9,seed:3.4}));
+        G.drawEmoji(ctx,'🍹',30,-70,26);ctx.restore();
+        ctx.save();ctx.globalAlpha=.2;ctx.strokeStyle='#e0fbff';ctx.lineWidth=2;
+        for(let q=0;q<3;q++){const x=335+q*58+Math.sin(s.t+q)*5;ctx.beginPath();ctx.ellipse(x,458+q*3,24+q*7,3,0,0,Math.PI*2);ctx.stroke();}
         ctx.restore();
-        waves(ctx, s.t + 1, 410, '#0284c7', 8, 1.3);
-        waves(ctx, s.t + 2, 450, '#0369a1', 10, 1.6);
         if (dark > 0) { ctx.fillStyle = `rgba(15,23,42,${dark * 0.7})`; ctx.fillRect(-2000, -2000, 4800, 4600); }
       },
     },
