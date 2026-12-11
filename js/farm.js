@@ -161,9 +161,9 @@
     const s = G.state, z = Farm.cam.zoom, t = Farm.t, now = G.now();
     // ocean
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#0891b2'); g.addColorStop(1, '#0e7490');
+    g.addColorStop(0, '#20b8c4'); g.addColorStop(.42, '#0796ad'); g.addColorStop(1, '#075b78');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(220,255,250,.16)'; ctx.lineWidth = 1.6;
     for (let k = 0; k < 34; k++) {
       const yy = ((k * 47 + t * (7 + k % 4)) % (h + 40)) - 20;
       const xx = ((k * 211 + t * (5 + k % 3)) % (w + 50)) - 25;
@@ -291,6 +291,32 @@
       ctx.fillStyle = k === 'sand' ? ((i + j) % 2 ? '#f3d98b' : '#eed183') : ((i + j) % 2 ? '#6cc24a' : '#64b843');
       diamond(ctx, p.x, p.y, hw + 0.6, hh + 0.6); ctx.fill();
     }
+    // Soft top-left lighting gives each tile a little volume without returning to a blocky look.
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      if (kind[i][j] === 'water' || !insideIsland(i,j,G.state.level)) continue;
+      const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+      const seed = (i * 29 + j * 17) % 13;
+      if (kind[i][j] === 'grass') {
+        ctx.save(); ctx.globalAlpha = 0.10;
+        ctx.fillStyle = '#f4ffd2'; diamond(ctx, p.x - 2*z, p.y - 2*z, hw * .72, hh * .68); ctx.fill();
+        ctx.restore();
+        if (!occ[key(i,j)] && seed < 4) {
+          const sway = Math.sin(t * 1.8 + seed + i) * 1.2 * z;
+          ctx.save(); ctx.strokeStyle = seed === 0 ? '#b5dc75' : '#8fc45d';
+          ctx.globalAlpha = .62; ctx.lineWidth = Math.max(.8, 1.1*z); ctx.lineCap = 'round';
+          for (let blade = 0; blade < 3; blade++) {
+            const bx = p.x + (blade - 1) * 2.6*z + sway;
+            ctx.beginPath(); ctx.moveTo(bx, p.y + 3*z); ctx.quadraticCurveTo(bx - 2*z, p.y - 2*z, bx + (blade-1)*2*z, p.y - (5 + (seed%2)*2)*z); ctx.stroke();
+          }
+          ctx.restore();
+        }
+      } else if (seed < 7) {
+        ctx.save(); ctx.globalAlpha = .13; ctx.strokeStyle = '#fff9df'; ctx.lineWidth = Math.max(.7,z*.8);
+        ctx.beginPath(); ctx.ellipse(p.x + ((seed%3)-1)*7*z, p.y + ((seed%2)?2:-2)*z, 5*z, 1.5*z, -.18, .1, Math.PI*.9); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     // plots (flat soil)
     plotTiles.forEach(([i, j], idx) => {
       const plot = s.plots[idx];
