@@ -893,6 +893,18 @@
       ctx.strokeStyle=k%2?'rgba(105,65,35,.55)':'rgba(255,239,197,.65)';
       ctx.lineWidth=1.6*z;ctx.beginPath();ctx.moveTo(pt.x-8*z,pt.y-6*z);ctx.lineTo(pt.x+8*z,pt.y+6*z);ctx.stroke();
     }
+    // Fine weathering, board seams and rope texture make the jetty feel salt-worn.
+    ctx.save();
+    for(let grain=0;grain<9;grain++){
+      const q=.12+grain*.095,pt=point(q);
+      ctx.strokeStyle=grain%2?'rgba(89,54,31,.28)':'rgba(255,235,193,.34)';
+      ctx.lineWidth=.8*z;
+      ctx.beginPath();ctx.moveTo(pt.x-6*z,pt.y-7*z);ctx.quadraticCurveTo(pt.x,pt.y-9*z,pt.x+7*z,pt.y-6*z);ctx.stroke();
+    }
+    const rope=point(.14,-.8);
+    ctx.strokeStyle='#b99a69';ctx.lineWidth=2.2*z;
+    for(let coil=0;coil<3;coil++){ctx.beginPath();ctx.ellipse(rope.x,rope.y+coil*2*z,5*z-coil*.7*z,2.2*z-coil*.25*z,-.25,0,Math.PI*2);ctx.stroke();}
+    ctx.restore();
     // Piles and low handrails on both sides, with upright posts.
     for(const side of [-1,1]){
       const a=point(0,side),b=point(1,side);
@@ -905,6 +917,15 @@
         ctx.strokeStyle='#8b572e';ctx.lineWidth=3*z;
         ctx.beginPath();ctx.moveTo(pt.x,pt.y-12*z);ctx.lineTo(pt.x,pt.y+2*z);ctx.stroke();
         ctx.fillStyle='#e4b477';ctx.beginPath();ctx.arc(pt.x,pt.y-13*z,2.3*z,0,Math.PI*2);ctx.fill();
+      }
+    }
+    // Short sea-grass strands cling to the shaded timber piles at the waterline.
+    for(const side of [-1,1]){
+      const pt=point(.42,side*.82);
+      ctx.strokeStyle='rgba(58,126,91,.72)';ctx.lineWidth=1.5*z;
+      for(let blade=0;blade<3;blade++){
+        ctx.beginPath();ctx.moveTo(pt.x+blade*2*z,pt.y+15*z);
+        ctx.quadraticCurveTo(pt.x+(blade-1)*4*z,pt.y+7*z,pt.x+(blade-1)*5*z+Math.sin(t*1.4+blade)*2*z,pt.y+2*z);ctx.stroke();
       }
     }
     // Wider end platform with framed edges.
@@ -1230,7 +1251,7 @@
         ${owned ? '<div class="lock">✓ Unlocked</div>' : locked ? '' : !available ? '<div class="lock">Unlock the previous field first</div>' : '<button class="btn land-buy" data-land="' + idx + '">Open land · ' + G.fmt(land.cost) + ' 🪙</button>'}
       </div>`;
     }).join('');
-    G.ui.modal({ title: '🌴 Develop the Island', body: `<p class="muted">Grow your island carefully. Each new terrace adds ten permanent crop beds and widens the natural shoreline.</p><div class="cards">${cards}</div>`,
+    G.ui.modal({ title: '🌴 Develop the Island', body: `<p class="muted">Grow your island carefully. Each new terrace opens ten permanent crop beds and more room to cultivate.</p><div class="cards">${cards}</div>`,
       onMount: (el) => el.querySelectorAll('.land-buy').forEach((b) => b.onclick = () => {
         const idx = Number(b.dataset.land), land = D.landExpansions[idx];
         if (s.islandExpansions !== idx || s.level < land.level) return G.ui.toast('Reach the required level and unlock the previous field first.');
