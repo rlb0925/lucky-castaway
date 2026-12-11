@@ -168,42 +168,46 @@
   let titleScenes = null;
 
   // ---------- input ----------
+  // Track gestures from the canvas, but listen for release on window. This avoids
+  // losing taps when the browser cancels pointer capture or the finger leaves canvas.
   const pointers = new Map();
   let pinch = null;
   canvas.addEventListener('pointerdown', (e) => {
     G.unlockAudio();
-    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false });
-    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; }
+    const p = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, maxTravel: 0, moved: false, multi: pointers.size > 0 };
+    if (p.multi) for (const q of pointers.values()) q.multi = true;
+    pointers.set(e.pointerId, p);
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinch = { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
+    }
   });
-  canvas.addEventListener('pointermove', (e) => {
+  window.addEventListener('pointermove', (e) => {
     const p = pointers.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
-    if (Math.hypot(p.x - p.sx, p.y - p.sy) > 18) p.moved = true;
+    p.maxTravel = Math.max(p.maxTravel, Math.hypot(p.x - p.sx, p.y - p.sy));
+    if (p.maxTravel > 18) p.moved = true;
     const onFarm = main.mode === 'game' && main.tab === 'farm';
     if (!onFarm) return;
     if (pointers.size === 2 && pinch) {
       const [a, b] = [...pointers.values()];
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      const d = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
       G.Farm.zoomAt(d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
       pinch.d = d;
     } else if (pointers.size === 1 && p.moved) G.Farm.pan(dx, dy);
   });
-  const up = (e) => {
+  const finishPointer = (e, cancelled) => {
     const p = pointers.get(e.pointerId); if (!p) return;
+    p.maxTravel = Math.max(p.maxTravel, Math.hypot(e.clientX - p.sx, e.clientY - p.sy));
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
-    const travel = Math.hypot(e.clientX - p.sx, e.clientY - p.sy);
-    if (!p.moved && travel <= 18 && pointers.size === 0) tap(e.clientX, e.clientY);
-    if (pinch === null) [...pointers.values()].forEach((q) => (q.moved = true));
+    if (!cancelled && !p.multi && p.maxTravel <= 18 && pointers.size === 0) tap(e.clientX, e.clientY);
+    if (pinch === null) for (const q of pointers.values()) q.moved = true;
   };
-  canvas.addEventListener('pointerup', up);
-  canvas.addEventListener('pointercancel', (e) => {
-    pointers.delete(e.pointerId);
-    pinch = null;
-    [...pointers.values()].forEach((q) => (q.moved = true));
-  });
+  window.addEventListener('pointerup', (e) => finishPointer(e, false));
+  window.addEventListener('pointercancel', (e) => finishPointer(e, true));
+  window.addEventListener('blur', () => { pointers.clear(); pinch = null; });
   canvas.addEventListener('wheel', (e) => {
     if (main.mode === 'game' && main.tab === 'farm') { e.preventDefault(); G.Farm.zoomAt(e.deltaY < 0 ? 1.1 : 0.9, e.clientX, e.clientY); }
   }, { passive: false });
