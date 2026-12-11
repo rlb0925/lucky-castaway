@@ -33,6 +33,18 @@
     if (!s || !s.aqua.built) return;
     Aqua.t += dt;
     const B = bounds(), now = G.now();
+    // Extra tiny rising bubbles and glints make the lagoon feel alive.
+    ctx.save();
+    for(let i=0;i<16;i++){
+      const bx=(i*83+Math.sin(t*1.2+i)*15)%w;
+      const by=((i*67-t*(13+i%4*5))%(Math.max(1,B.sand-B.y)))+B.y;
+      const r=1.2+(i%3)*.8;
+      ctx.globalAlpha=.18+.28*(.5+.5*Math.sin(t*3+i));
+      ctx.strokeStyle='#e0fbff';ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.arc(bx,by,r,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.arc(bx-r*.3,by-r*.35,Math.max(.5,r*.28),0,Math.PI*2);ctx.stroke();
+    }
+    ctx.restore();
     // food sinks
     Aqua.food.forEach((p) => { p.y = Math.min(B.sand + 10, p.y + 40 * dt); p.x += Math.sin(Aqua.t * 3 + p.s) * 10 * dt; p.life -= dt; });
     Aqua.food = Aqua.food.filter((p) => p.life > 0 && !p.eaten);
