@@ -4,7 +4,7 @@
   const D = G.DATA;
   const TW = 64, TH = 32, N = 20, SHIFT = 4, ISLAND_CX = 9.5, ISLAND_CY = 9.5;
   const iso = (i, j) => ({ x: ((i - SHIFT - (j - SHIFT)) * TW) / 2, y: ((i - SHIFT + j - SHIFT) * TH) / 2 });
-  const islandRadius = (level) => Math.min(14.2, 11 + Math.min(1.6, Math.floor(Math.max(0, level - 1) / 3) * 0.5) + ((G.state && G.state.islandExpansions) || 0) * 0.65);
+  const islandRadius = (level) => Math.min(14.2, 13.2 + Math.min(0.4, Math.floor(Math.max(0, level - 1) / 3) * 0.1) + ((G.state && G.state.islandExpansions) || 0) * 0.2);
   const insideIsland = (i, j, level) => Math.hypot(i - ISLAND_CX, j - ISLAND_CY) <= islandRadius(level);
 
   const Farm = (G.Farm = {
@@ -420,6 +420,7 @@
 
     // plots (flat soil)
     plotTiles.forEach(([i, j], idx) => {
+      if (!insideIsland(i,j,s.level)) return;
       const plot = s.plots[idx];
       const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
       if (!plot.owned) { ctx.fillStyle = '#4f8f35'; diamond(ctx, p.x, p.y, hw * 0.9, hh * 0.9); ctx.fill(); return; }
