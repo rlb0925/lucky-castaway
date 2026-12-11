@@ -1157,6 +1157,16 @@
   // ---------- input ----------
   Farm.onTap = (sx, sy) => {
     const z = Farm.cam.zoom, s = G.state;
+    // Resolve a plot tap before tall NPC/building hitboxes can intercept it.
+    const wpt = Farm.toWorld(sx, sy);
+    const fi = (wpt.y / (TH / 2) + wpt.x / (TW / 2)) / 2 + SHIFT;
+    const fj = (wpt.y / (TH / 2) - wpt.x / (TW / 2)) / 2 + SHIFT;
+    const plotI = Math.round(fi), plotJ = Math.round(fj);
+    const plotHit = occ[key(plotI, plotJ)];
+    if (plotHit && plotHit.type === 'plot' && Math.abs(fi - plotI) + Math.abs(fj - plotJ) <= 0.88) {
+      walkTo(plotI, plotJ);
+      return tapPlot(plotHit.idx, sx, sy);
+    }
     // villagers first (they are on top)
     for (const v of walkers) {
       const p = Farm.toScreen(v.x, v.y);
@@ -1179,8 +1189,6 @@
       if (Math.abs(sx - p.x) < hitWidth * z && sy < p.y + 24 * z && sy > p.y - hitTop * z) { return o.f(); }
     }
     // tiles
-    const wpt = Farm.toWorld(sx, sy);
-    const fi = (wpt.y / (TH / 2) + wpt.x / (TW / 2)) / 2 + SHIFT, fj = (wpt.y / (TH / 2) - wpt.x / (TW / 2)) / 2 + SHIFT;
     const i = Math.round(fi), j = Math.round(fj);
     const o = occ[key(i, j)];
     if (o && o.type === 'plot') { walkTo(i, j); return tapPlot(o.idx, sx, sy); }
