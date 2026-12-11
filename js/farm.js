@@ -338,11 +338,6 @@
     const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
     const unlocked = G.state.level >= def.level;
     if (def.id === 'dock') {
-      // wooden pier into the water
-      ctx.save(); ctx.globalAlpha = st.owned ? 1 : 0.5;
-      ctx.fillStyle = '#8b5a2b';
-      ctx.beginPath(); ctx.moveTo(p.x - 8 * z, p.y); ctx.lineTo(p.x - 44 * z, p.y + 18 * z); ctx.lineTo(p.x - 36 * z, p.y + 22 * z); ctx.lineTo(p.x, p.y + 4 * z); ctx.fill();
-      ctx.restore();
       G.drawEmoji(ctx, '⛵', p.x - 50 * z, p.y + 10 * z + Math.sin(t * 2) * 2 * z, 26 * z, { alpha: st.owned ? 1 : 0.4 });
     }
     const alpha = st.owned ? 1 : unlocked ? 0.58 : 0.34;
@@ -390,21 +385,21 @@
       const built = s.aqua.built, unlocked = s.level >= D.areas.aqua.level;
       // A broad, rounded natural lagoon with a sandy rim, shallow shelf and moving ripples.
       ctx.save();
-      ctx.fillStyle='#b9a06a';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,76*z,43*z,-.08,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle=built?'#27c6d7':'#7b8b82';ctx.beginPath();ctx.ellipse(p.x,p.y-2*z,67*z,36*z,-.08,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#b9a06a';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,94*z,54*z,-.08,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=built?'#27c6d7':'#7b8b82';ctx.beginPath();ctx.ellipse(p.x,p.y-2*z,84*z,47*z,-.08,0,Math.PI*2);ctx.fill();
       if(built){
-        const water=ctx.createLinearGradient(p.x-30*z,p.y-30*z,p.x+35*z,p.y+35*z);
+        const water=ctx.createLinearGradient(p.x-40*z,p.y-40*z,p.x+45*z,p.y+45*z);
         water.addColorStop(0,'#67e8f9');water.addColorStop(.55,'#0891b2');water.addColorStop(1,'#0e7490');
-        ctx.fillStyle=water;ctx.beginPath();ctx.ellipse(p.x,p.y-3*z,61*z,31*z,-.08,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=water;ctx.beginPath();ctx.ellipse(p.x,p.y-3*z,77*z,41*z,-.08,0,Math.PI*2);ctx.fill();
         ctx.save();ctx.strokeStyle='rgba(219,250,255,.65)';ctx.lineWidth=1.8*z;
-        for(let r=0;r<3;r++){ctx.beginPath();ctx.ellipse(p.x+Math.sin(t*.7+r)*9*z,p.y-5*z+r*9*z,24*z-r*4*z,5*z,0,0,Math.PI*2);ctx.stroke();}
+        for(let r=0;r<3;r++){ctx.beginPath();ctx.ellipse(p.x+Math.sin(t*.7+r)*12*z,p.y-5*z+r*12*z,32*z-r*5*z,6*z,0,0,Math.PI*2);ctx.stroke();}
         ctx.restore();
-        G.drawEmoji(ctx,'🐠',p.x+Math.sin(t*.7)*28*z,p.y-8*z+Math.cos(t)*7*z,20*z,{flip:Math.cos(t)>.0});
-        G.drawEmoji(ctx,'🐟',p.x-Math.sin(t*.55)*25*z,p.y+7*z+Math.cos(t*1.3)*5*z,17*z,{flip:Math.cos(t*.55)<0});
-        G.drawEmoji(ctx,'🐚',p.x-53*z,p.y+1*z,13*z);
+        G.drawEmoji(ctx,'🐠',p.x+Math.sin(t*.7)*38*z,p.y-8*z+Math.cos(t)*9*z,20*z,{flip:Math.cos(t)>.0});
+        G.drawEmoji(ctx,'🐟',p.x-Math.sin(t*.55)*35*z,p.y+7*z+Math.cos(t*1.3)*7*z,17*z,{flip:Math.cos(t*.55)<0});
+        G.drawEmoji(ctx,'🐚',p.x-76*z,p.y+1*z,15*z);
       }else G.drawEmoji(ctx,'🚧',p.x,p.y-7*z,22*z);
       ctx.restore();
-      label(ctx, built ? 'Lagoon' : unlocked ? 'Restore Lagoon' : `🔒 Lagoon Lv ${D.areas.aqua.level}`, p.x, p.y + 49 * z, z);
+      label(ctx, built ? 'Lagoon' : unlocked ? 'Restore Lagoon' : `🔒 Lagoon Lv ${D.areas.aqua.level}`, p.x, p.y + 66 * z, z);
     }
   }
 
