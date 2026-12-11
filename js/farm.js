@@ -36,7 +36,7 @@
   for (let i = 6; i <= 9; i++) plotTiles.push([i, 11]);
   plotTiles.push([10, 9]);
   // Ten Mangrove Reach beds are appended, preserving every existing plot index.
-  [[0,2],[0,17],[1,1],[1,18],[2,0],[2,19],[17,0],[17,19],[18,1],[18,18]].forEach(([i,j])=>plotTiles.push([i,j]));
+  [[0,2],[0,17],[1,1],[1,18],[2,0],[2,19],[17,0],[19,2],[18,1],[18,18]].forEach(([i,j])=>plotTiles.push([i,j]));
   plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
   const structureZones = [
@@ -667,6 +667,17 @@
         ctx.strokeStyle='rgba(223,247,190,.35)';ctx.lineWidth=Math.max(.65,z*.65);
         ctx.beginPath();ctx.moveTo(x+sway,y-1*z*leafScale);ctx.lineTo(x+sway,y-10*z*leafScale);ctx.stroke();
       });
+      // Distinct leaf silhouettes keep the newest crops from reading as identical sprouts.
+      if(plot.crop==='watermelon'){
+        ctx.strokeStyle='#4d8b43';ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(p.x-15*z,p.y+3*z);ctx.bezierCurveTo(p.x-8*z,p.y-8*z,p.x+8*z,p.y+4*z,p.x+16*z,p.y-8*z);ctx.stroke();
+        for(let leaf=0;leaf<4;leaf++){const lx=p.x+(-11+leaf*7)*z,ly=p.y-7*z+Math.sin(t*1.7+leaf)*z;ctx.fillStyle=leaf%2?'#3d9148':'#2e7e43';ctx.beginPath();ctx.ellipse(lx,ly,5*z,3*z,(leaf-1.5)*.32,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(224,248,185,.4)';ctx.lineWidth=.7*z;ctx.beginPath();ctx.moveTo(lx-3*z,ly);ctx.lineTo(lx+3*z,ly);ctx.stroke();}
+        if(prog>.7){ctx.fillStyle='#4d9a4b';ctx.beginPath();ctx.ellipse(p.x+7*z,p.y+2*z,5*z,3.5*z,-.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b6d878';ctx.lineWidth=.8*z;ctx.beginPath();ctx.moveTo(p.x+4*z,p.y+1*z);ctx.lineTo(p.x+10*z,p.y+3*z);ctx.stroke();}
+      }else if(plot.crop==='taro'){
+        for(let leaf=0;leaf<3;leaf++){const lx=p.x+(-8+leaf*8)*z,ly=p.y-13*z+Math.sin(t*1.2+leaf)*1.5*z;ctx.fillStyle=['#3f844b','#589a56','#347a47'][leaf];ctx.beginPath();ctx.moveTo(lx,ly+8*z);ctx.quadraticCurveTo(lx-13*z,ly-4*z,lx-2*z,ly-12*z);ctx.quadraticCurveTo(lx+3*z,ly-17*z,lx+8*z,ly-10*z);ctx.quadraticCurveTo(lx+14*z,ly+1*z,lx,ly+8*z);ctx.fill();ctx.strokeStyle='rgba(220,242,185,.45)';ctx.lineWidth=.8*z;ctx.beginPath();ctx.moveTo(lx,ly+7*z);ctx.lineTo(lx+2*z,ly-11*z);ctx.stroke();}
+      }else if(plot.crop==='vanilla'){
+        const sway=Math.sin(t*1.3+idx)*1.5*z;ctx.strokeStyle='#6a9650';ctx.lineWidth=1.8*z;ctx.beginPath();ctx.moveTo(p.x-5*z,p.y+5*z);ctx.bezierCurveTo(p.x+7*z,p.y-4*z,p.x-8*z,p.y-14*z,p.x+5*z+sway,p.y-22*z);ctx.stroke();
+        for(let bloom=0; bloom<3; bloom++){const bx=p.x+(-5+bloom*6)*z+sway,by=p.y+(-9-bloom*5)*z;ctx.fillStyle='#fff3d5';for(let pet=0;pet<5;pet++){const ang=pet*Math.PI*2/5;ctx.beginPath();ctx.ellipse(bx+Math.cos(ang)*2*z,by+Math.sin(ang)*2*z,2*z,1.3*z,ang,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#e6bf62';ctx.beginPath();ctx.arc(bx,by,1*z,0,Math.PI*2);ctx.fill();}
+      }
       if(prog>.48 && ['tomato','strawberry','pumpkin','papaya','dragonfruit'].includes(plot.crop)){
         const fruitColor={tomato:'#e75a45',strawberry:'#e94b67',pumpkin:'#e88b35',papaya:'#f5a04a',dragonfruit:'#ed719b'}[plot.crop];
         ctx.fillStyle=fruitColor;ctx.beginPath();ctx.arc(p.x+3*z,p.y-15*z,3.2*z*size,0,Math.PI*2);ctx.fill();
