@@ -29,7 +29,8 @@
     ctx.fillStyle=pants;G.rr(ctx,-9,-27,18,11,3);ctx.fill();
     ctx.fillStyle='#26364b';ctx.fillRect(-9,-20,18,2);
     ctx.fillStyle='#d7b77b';G.rr(ctx,-2,-22,4,4,1);ctx.fill();
-    ctx.fillStyle=shirt;ctx.beginPath();
+    const shirtShade=ctx.createLinearGradient(-14,-54,14,-27);shirtShade.addColorStop(0,shirt);shirtShade.addColorStop(.55,shirt);shirtShade.addColorStop(1,'rgba(28,35,55,.28)');
+    ctx.fillStyle=shirtShade;ctx.beginPath();
     ctx.moveTo(-8,-53);ctx.quadraticCurveTo(-13,-51,-14,-44);
     ctx.lineTo(-11,-29);ctx.quadraticCurveTo(0,-25,11,-29);
     ctx.lineTo(14,-44);ctx.quadraticCurveTo(13,-51,8,-53);
@@ -66,7 +67,8 @@
     // Compact the head slightly: still unmistakably chibi, but with more mature proportions.
     ctx.save();
     ctx.translate(0,-79);ctx.scale(.96,.96);ctx.translate(0,79);
-    ctx.fillStyle=skin;ctx.beginPath();
+    const faceShade=ctx.createLinearGradient(-12,-101,12,-58);faceShade.addColorStop(0,'rgba(255,255,255,.22)');faceShade.addColorStop(.48,skin);faceShade.addColorStop(1,'rgba(115,65,48,.12)');
+    ctx.fillStyle=faceShade;ctx.beginPath();
     ctx.moveTo(-18,-76);ctx.bezierCurveTo(-22,-89,-16,-101,0,-102);
     ctx.bezierCurveTo(16,-102,22,-90,18,-76);
     ctx.bezierCurveTo(16,-64,9,-57,0,-57);
