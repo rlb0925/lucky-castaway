@@ -26,6 +26,17 @@
   const occ = {}; // "i,j" -> object
   const key = (i, j) => i + ',' + j;
 
+  // A compact, contiguous six-by-ten field keeps all 60 beds in one clear farming district.
+  // The first 20 remain the original starter field; later expansion rings add beds around it.
+  const plotTiles = [];
+  for (let i = 8; i <= 11; i++) for (let j = 7; j <= 11; j++) plotTiles.push([i, j]);
+  const plotSet = new Set(plotTiles.map(([i,j]) => key(i,j)));
+  const outerBeds = [];
+  for (let i = 7; i <= 12; i++) for (let j = 5; j <= 14; j++) {
+    if (!plotSet.has(key(i,j))) outerBeds.push([i,j]);
+  }
+  outerBeds.sort((a,b) => Math.hypot(a[0]-9.5,a[1]-9) - Math.hypot(b[0]-9.5,b[1]-9));
+  outerBeds.forEach(([i,j]) => plotTiles.push([i,j]));
   plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
   const structureZones = [
