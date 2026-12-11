@@ -42,7 +42,7 @@
   D.producers = [
     { id: 'coop', name: 'Chicken Coop', icon: '🐔', product: 'egg', level: 2, cost: 100, feed: { wheat: 2 }, time: 60, yield: 2, xp: 3, wall: '#f5d0a9', roof: '#dc2626', tile: [15, 10] },
     { id: 'mangoTree', name: 'Mango Tree', icon: '🥭', product: 'mango', level: 2, cost: 180, feed: {}, time: 120, yield: 3, xp: 4, type: 'fruitTree', tile: [12, 12] },
-    { id: 'dock', name: 'Fishing Dock', icon: '🎣', product: 'fish', level: 3, cost: 200, feed: {}, time: 90, yield: 2, xp: 4, wall: '#a16207', roof: '#0ea5e9', tile: [0, 9] },
+    { id: 'dock', name: 'Fishing Dock', icon: '🎣', product: 'fish', level: 3, cost: 200, feed: {}, time: 90, yield: 2, xp: 4, wall: '#a16207', roof: '#0ea5e9', tile: [0, 19] },
     { id: 'barn', name: 'Cow Barn', icon: '🐄', product: 'milk', level: 4, cost: 300, feed: { corn: 1 }, time: 120, yield: 2, xp: 5, wall: '#fef3c7', roof: '#b91c1c', tile: [15, 15] },
     { id: 'guavaTree', name: 'Guava Tree', icon: '🍈', product: 'guava', level: 5, cost: 420, feed: {}, time: 180, yield: 3, xp: 6, type: 'fruitTree', tile: [10, 13] },
     { id: 'hive', name: 'Bee Hive', icon: '🐝', product: 'honey', level: 6, cost: 500, feed: { strawberry: 1 }, time: 180, yield: 2, xp: 6, wall: '#fbbf24', roof: '#92400e', tile: [9, 16] },
@@ -50,7 +50,7 @@
     { id: 'papayaTree', name: 'Papaya Tree', icon: '🍈', product: 'papaya', level: 11, cost: 1200, feed: {}, time: 300, yield: 3, xp: 10, type: 'fruitTree', tile: [2, 11] },
     { id: 'dragonTree', name: 'Dragon Fruit Trellis', icon: '🍉', product: 'dragonfruit', level: 12, cost: 1650, feed: {}, time: 360, yield: 3, xp: 12, type: 'fruitTree', tile: [4, 16] },
     { id: 'mangroveNursery', name: 'Mangrove Sanctuary', icon: '🦀', product: 'shell', level: 13, cost: 2400, feed: {}, time: 300, yield: 3, xp: 14, type: 'habitat', tile: [17, 12] },
-    { id: 'orchidGarden', name: 'Orchid Garden', icon: '🌺', product: 'orchid', level: 15, cost: 3200, feed: {}, time: 360, yield: 3, xp: 16, type: 'habitat', tile: [17, 6] },
+    { id: 'orchidGarden', name: 'Orchid Garden', icon: '🌺', product: 'orchid', level: 15, cost: 3200, feed: {}, time: 360, yield: 3, xp: 16, type: 'habitat', tile: [11, 2] },
   ];
 
   // Non-crop items (from producers)
@@ -66,7 +66,7 @@
   ];
 
   // Farm plot expansion
-  D.maxPlots = 50;
+  D.maxPlots = 60;
   D.startPlots = 6;
   D.plotCost = (owned) => { const base = Math.round(40 * Math.pow(1.35, Math.min(owned, 20) - D.startPlots) / 5) * 5; return owned <= 20 ? base : Math.round(base * Math.pow(1.14, owned - 20) / 5) * 5; };
   // Permanent land-development milestones add real usable farm space.
@@ -74,6 +74,7 @@
     { id: 'southField', name: 'South Garden', level: 5, cost: 900, plots: 10, description: 'Clear the warm, sunny lower meadow for ten more crop beds.' },
     { id: 'eastTerrace', name: 'East Terrace', level: 9, cost: 2600, plots: 10, description: 'Open a second fertile terrace with room for ten more crop beds.' },
     { id: 'mangroveReach', name: 'Mangrove Reach', level: 13, cost: 5200, plots: 10, description: 'Restore the wild outer shoreline, uncover ten coastal plots and open a new habitat district.' },
+    { id: 'sunsetCoast', name: 'Sunset Coast', level: 17, cost: 8800, plots: 10, description: 'Open the broad southern coast for ten more crop beds, beachside paths and a sweeping new stretch of island.' },
   ];
   D.farmUpgrades = [
     { id: 'irrigation', name: 'Rainwater Irrigation', icon: '💧', max: 3, costs: [450, 1100, 2400], description: 'Shortens new crop growing time by 10% per level.' },
