@@ -4,7 +4,7 @@
   const D = G.DATA;
   const TW = 64, TH = 32, N = 20, SHIFT = 4, ISLAND_CX = 9.5, ISLAND_CY = 9.5;
   const iso = (i, j) => ({ x: ((i - SHIFT - (j - SHIFT)) * TW) / 2, y: ((i - SHIFT + j - SHIFT) * TH) / 2 });
-  const islandRadius = (level) => Math.min(11, 9.7 + Math.min(1.3, Math.floor(Math.max(0, level - 1) / 3) * 0.45) + ((G.state && G.state.islandExpansions) || 0) * 0.55);
+  const islandRadius = (level) => Math.min(14.2, 13.2 + Math.min(0.4, Math.floor(Math.max(0, level - 1) / 3) * 0.1) + ((G.state && G.state.islandExpansions) || 0) * 0.2);
   const insideIsland = (i, j, level) => Math.hypot(i - ISLAND_CX, j - ISLAND_CY) <= islandRadius(level);
 
   const Farm = (G.Farm = {
@@ -20,7 +20,7 @@
     kind[i] = [];
     for (let j = 0; j < N; j++) {
       const d = Math.hypot(i - ISLAND_CX, j - ISLAND_CY) + Math.sin(i * 1.7 + j * 0.9) * 0.34 + Math.sin(i * .63 - j * .82) * .22;
-      kind[i][j] = d > 13.85 ? 'water' : d > 10.35 ? 'sand' : 'grass';
+      kind[i][j] = d > 16.1 ? 'water' : d > 12.35 ? 'sand' : 'grass';
     }
   }
   const occ = {}; // "i,j" -> object
@@ -36,7 +36,9 @@
   for (let i = 6; i <= 9; i++) plotTiles.push([i, 11]);
   plotTiles.push([10, 9]);
   // Ten Mangrove Reach beds are appended, preserving every existing plot index.
-  [[0,2],[0,17],[1,1],[1,18],[2,0],[2,19],[17,0],[19,2],[18,1],[18,18]].forEach(([i,j])=>plotTiles.push([i,j]));
+  [[0,2],[19,15],[1,1],[16,19],[2,0],[18,0],[17,0],[19,2],[0,4],[18,18]].forEach(([i,j])=>plotTiles.push([i,j]));
+  // Fourth expansion beds are appended; older plot indexes remain intact.
+  [[14,19],[12,0],[14,0],[17,3],[3,2],[9,19],[3,0],[15,2],[5,1],[6,19]].forEach(([i,j])=>plotTiles.push([i,j]));
   plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
   const structureZones = [
@@ -82,7 +84,7 @@
 
   // ---------- camera ----------
   Farm.fit = (w, h) => {
-    const z = Math.min(w / (N * TW * 0.70), (h - 160) / (N * TH * 0.92));
+    const z = Math.min(w / (N * TW * 0.84), (h - 160) / (N * TH * 1.06));
     Farm.cam.zoom = G.clamp(z, 0.35, 2.2);
     Farm.cam.x = 0; Farm.cam.y = 176 - 10;
   };
@@ -418,6 +420,7 @@
 
     // plots (flat soil)
     plotTiles.forEach(([i, j], idx) => {
+      if (!insideIsland(i,j,s.level)) return;
       const plot = s.plots[idx];
       const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
       if (!plot.owned) { ctx.fillStyle = '#4f8f35'; diamond(ctx, p.x, p.y, hw * 0.9, hh * 0.9); ctx.fill(); return; }
@@ -631,10 +634,11 @@
   function drawPlot(ctx, idx, i, j, z, t, now) {
     const plot = G.state.plots[idx];
     const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+    if (!insideIsland(i,j,G.state.level)) return;
     if (!plot.owned) {
-      const expansionNeeded = idx < 20 ? 0 : idx < 30 ? 1 : idx < 40 ? 2 : 3;
+      const expansionNeeded = idx < 20 ? 0 : Math.floor((idx - 20) / 10) + 1;
       const expansionLocked = idx >= 20 && G.state.islandExpansions < expansionNeeded;
-      G.drawEmoji(ctx, idx >= 40 ? (expansionLocked ? '🌴' : '🌿') : idx >= 20 ? (expansionLocked ? '🌱' : '🌿') : ((i * 3 + j) % 3 ? '🌿' : '🌳'), p.x, p.y - 10 * z, 28 * z);
+      G.drawEmoji(ctx, idx >= 50 ? (expansionLocked ? '🏝️' : '🌿') : idx >= 40 ? (expansionLocked ? '🌴' : '🌿') : idx >= 20 ? (expansionLocked ? '🌱' : '🌿') : ((i * 3 + j) % 3 ? '🌿' : '🌳'), p.x, p.y - 10 * z, 28 * z);
       const next = G.state.plots.filter((x) => x.owned).length;
       if (idx === next) label(ctx, expansionLocked ? '🔒 New Land' : `🪓 ${D.plotCost(next)}`, p.x, p.y - 30 * z, z);
       return;
@@ -822,7 +826,7 @@
         ctx.bezierCurveTo(p.x-130*z,p.y+7*z,p.x-133*z,p.y-1*z,p.x-122*z,p.y-5*z);
         ctx.closePath();
       };
-      ctx.save();
+      ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.35,1.25);ctx.translate(-p.x,-p.y);
       ctx.fillStyle='rgba(28,57,35,.22)';ctx.beginPath();ctx.ellipse(p.x,p.y+14*z,145*z,72*z,-.08,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#c9ad76';lagoonPath();ctx.fill();
       ctx.strokeStyle='rgba(255,242,201,.8)';ctx.lineWidth=3*z;lagoonPath();ctx.stroke();
@@ -870,25 +874,62 @@
 
 
   function drawBeachFront(ctx,p,z,t,alpha=1){
-    ctx.save();ctx.globalAlpha*=alpha;
-    // A curved strip of pale sand joins the restaurant garden to a small sheltered beach.
-    ctx.fillStyle='rgba(36,65,42,.18)';ctx.beginPath();ctx.ellipse(p.x+111*z,p.y+59*z,91*z,37*z,-.18,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#e8d29b';ctx.beginPath();ctx.moveTo(p.x+43*z,p.y+30*z);ctx.bezierCurveTo(p.x+78*z,p.y+8*z,p.x+142*z,p.y+13*z,p.x+178*z,p.y+48*z);ctx.bezierCurveTo(p.x+194*z,p.y+66*z,p.x+168*z,p.y+91*z,p.x+126*z,p.y+91*z);ctx.bezierCurveTo(p.x+88*z,p.y+91*z,p.x+52*z,p.y+68*z,p.x+43*z,p.y+30*z);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='rgba(255,250,220,.9)';ctx.lineWidth=2.2*z;ctx.beginPath();ctx.moveTo(p.x+48*z,p.y+31*z);ctx.bezierCurveTo(p.x+83*z,p.y+12*z,p.x+145*z,p.y+17*z,p.x+177*z,p.y+49*z);ctx.stroke();
-    // Beach grass, scattered shells and a driftwood branch.
-    for(let q=0;q<8;q++){const x=p.x+(65+q*14)*z,y=p.y+(43+Math.sin(q*1.7)*22)*z;ctx.fillStyle=q%2?'rgba(255,247,215,.72)':'rgba(174,137,83,.48)';ctx.beginPath();ctx.ellipse(x,y,2.2*z,1.2*z,q*.2,0,Math.PI*2);ctx.fill();}
-    ctx.strokeStyle='#8c6841';ctx.lineWidth=3*z;ctx.beginPath();ctx.moveTo(p.x+132*z,p.y+70*z);ctx.quadraticCurveTo(p.x+145*z,p.y+63*z,p.x+155*z,p.y+67*z);ctx.stroke();
-    // A striped parasol and two low beach loungers.
-    const ux=p.x+112*z,uy=p.y+47*z+Math.sin(t*1.1)*.8*z;
-    ctx.strokeStyle='#76502f';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(ux,uy);ctx.lineTo(ux+2*z,uy+28*z);ctx.stroke();
-    ctx.fillStyle='#fff0cf';ctx.beginPath();ctx.moveTo(ux-18*z,uy);ctx.quadraticCurveTo(ux,uy-18*z,ux+19*z,uy);ctx.quadraticCurveTo(ux,uy+5*z,ux-18*z,uy);ctx.fill();
-    ctx.fillStyle='#e97862';ctx.beginPath();ctx.moveTo(ux-18*z,uy);ctx.quadraticCurveTo(ux-9*z,uy-12*z,ux,uy-9*z);ctx.lineTo(ux,uy+2*z);ctx.closePath();ctx.fill();
-    for(let q=0;q<2;q++){const x=p.x+(77+q*42)*z,y=p.y+(73-q*5)*z;ctx.save();ctx.translate(x,y);ctx.rotate(-.18);ctx.fillStyle='#8b5a35';ctx.fillRect(-10*z,-2*z,21*z,4*z);ctx.fillStyle=q?'#8fc7bd':'#f1a27d';ctx.fillRect(-8*z,-5*z,17*z,3*z);ctx.strokeStyle='#704a2d';ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(-7*z,1*z);ctx.lineTo(-9*z,7*z);ctx.moveTo(8*z,1*z);ctx.lineTo(10*z,7*z);ctx.stroke();ctx.restore();}
+    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(0,40*z);ctx.translate(p.x,p.y);ctx.scale(.7,1);ctx.translate(-p.x,-p.y);
+    // Broad southern cove: a sweeping stretch of sand with a broken, tide-shaped waterline.
+    ctx.fillStyle='rgba(24,53,37,.22)';ctx.beginPath();
+    ctx.moveTo(p.x-260*z,p.y+66*z);ctx.bezierCurveTo(p.x-202*z,p.y+12*z,p.x-78*z,p.y+5*z,p.x+18*z,p.y+30*z);
+    ctx.bezierCurveTo(p.x+142*z,p.y+42*z,p.x+245*z,p.y+63*z,p.x+257*z,p.y+104*z);
+    ctx.bezierCurveTo(p.x+270*z,p.y+145*z,p.x+177*z,p.y+169*z,p.x+62*z,p.y+158*z);
+    ctx.bezierCurveTo(p.x-74*z,p.y+153*z,p.x-213*z,p.y+128*z,p.x-260*z,p.y+66*z);ctx.fill();
+    ctx.fillStyle='#e8d29b';ctx.beginPath();
+    ctx.moveTo(p.x-270*z,p.y+55*z);ctx.bezierCurveTo(p.x-207*z,p.y+5*z,p.x-84*z,p.y+1*z,p.x+15*z,p.y+22*z);
+    ctx.bezierCurveTo(p.x+138*z,p.y+34*z,p.x+246*z,p.y+54*z,p.x+265*z,p.y+98*z);
+    ctx.bezierCurveTo(p.x+282*z,p.y+139*z,p.x+184*z,p.y+161*z,p.x+65*z,p.y+149*z);
+    ctx.bezierCurveTo(p.x-80*z,p.y+145*z,p.x-224*z,p.y+119*z,p.x-270*z,p.y+55*z);ctx.closePath();ctx.fill();
+    // Wet sand and broken foam traces follow the curve of the bay.
+    ctx.strokeStyle='rgba(247,239,201,.9)';ctx.lineWidth=3*z;ctx.beginPath();
+    ctx.moveTo(p.x-254*z,p.y+54*z);ctx.bezierCurveTo(p.x-177*z,p.y+14*z,p.x-77*z,p.y+17*z,p.x+15*z,p.y+37*z);
+    ctx.bezierCurveTo(p.x+137*z,p.y+48*z,p.x+227*z,p.y+65*z,p.x+248*z,p.y+101*z);ctx.stroke();
+    ctx.strokeStyle='rgba(109,207,203,.55)';ctx.lineWidth=7*z;ctx.beginPath();
+    ctx.moveTo(p.x-249*z,p.y+47*z);ctx.bezierCurveTo(p.x-171*z,p.y+7*z,p.x-76*z,p.y+10*z,p.x+12*z,p.y+30*z);
+    ctx.bezierCurveTo(p.x+132*z,p.y+42*z,p.x+220*z,p.y+59*z,p.x+242*z,p.y+95*z);ctx.stroke();
+    // Wind-shaped dune grass, scattered shells, smooth stones and footprints.
+    for(let q=0;q<13;q++){
+      const x=p.x+(-225+q*37)*z,y=p.y+(92+Math.sin(q*.8)*36)*z;
+      ctx.strokeStyle=q%2?'#6d934f':'#8ca65b';ctx.lineWidth=1.7*z;ctx.lineCap='round';
+      for(let blade=0;blade<4;blade++){ctx.beginPath();ctx.moveTo(x+(blade-1.5)*2*z,y+4*z);ctx.quadraticCurveTo(x+(blade-1.5)*5*z,y-5*z,x+(blade-1.5)*7*z+Math.sin(t*1.3+q)*2*z,y-(11+(blade%2)*5)*z);ctx.stroke();}
+      if(q%3===0){ctx.fillStyle='#477b49';ctx.beginPath();ctx.ellipse(x+5*z,y+3*z,9*z,4*z,-.2,0,Math.PI*2);ctx.fill();}
+    }
+    for(let q=0;q<24;q++){
+      const x=p.x+(-220+(q*41%450))*z,y=p.y+(66+Math.sin(q*1.9)*58)*z;
+      if(q%3===0){ctx.fillStyle='rgba(255,247,220,.9)';ctx.beginPath();ctx.ellipse(x,y,3*z,1.8*z,.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(183,139,96,.55)';ctx.lineWidth=.8*z;ctx.beginPath();ctx.arc(x,y,2*z,Math.PI,Math.PI*2);ctx.stroke();}
+      else{ctx.fillStyle=q%2?'rgba(171,151,119,.6)':'rgba(255,255,236,.65)';ctx.beginPath();ctx.ellipse(x,y,3.5*z,2*z,q*.2,0,Math.PI*2);ctx.fill();}
+    }
+    for(let track=0;track<3;track++){const x=p.x+(-145+track*32)*z,y=p.y+(116+track*7)*z;for(let step=0;step<5;step++){ctx.fillStyle='rgba(156,126,86,.22)';ctx.beginPath();ctx.ellipse(x+step*8*z,y+Math.sin(step*.7+track)*3*z,1.5*z,2.5*z,.2,0,Math.PI*2);ctx.fill();}}
+    // Weathered driftwood at the high-tide line.
+    ctx.strokeStyle='#92704a';ctx.lineWidth=4*z;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x-183*z,p.y+111*z);ctx.quadraticCurveTo(p.x-151*z,p.y+96*z,p.x-119*z,p.y+105*z);ctx.moveTo(p.x-154*z,p.y+102*z);ctx.lineTo(p.x-166*z,p.y+91*z);ctx.stroke();
+    // Two shaded rest areas and four low timber loungers.
+    for(let q=0;q<2;q++){
+      const ux=p.x+(q?166:-32)*z,uy=p.y+(q?86:82)*z+Math.sin(t*1.05+q)*z;
+      ctx.strokeStyle='#76502f';ctx.lineWidth=3*z;ctx.beginPath();ctx.moveTo(ux,uy);ctx.lineTo(ux+2*z,uy+38*z);ctx.stroke();
+      ctx.fillStyle=q?'#f7e7c6':'#fff0cf';ctx.beginPath();ctx.moveTo(ux-31*z,uy);ctx.quadraticCurveTo(ux,uy-28*z,ux+32*z,uy);ctx.quadraticCurveTo(ux,uy+8*z,ux-31*z,uy);ctx.fill();
+      ctx.fillStyle=q?'#6ca9a0':'#e97862';ctx.beginPath();ctx.moveTo(ux-31*z,uy);ctx.quadraticCurveTo(ux-15*z,uy-19*z,ux,uy-14*z);ctx.lineTo(ux,uy+3*z);ctx.closePath();ctx.fill();
+    }
+    for(let q=0;q<4;q++){
+      const x=p.x+(-165+(q%2)*300)*z,y=p.y+(126-Math.floor(q/2)*27)*z;
+      ctx.save();ctx.translate(x,y);ctx.rotate(-.15+(q%2)*.08);
+      ctx.fillStyle='#805632';G.rr(ctx,-15*z,-3*z,31*z,5*z,2*z);ctx.fill();
+      ctx.fillStyle=q%2?'#88c5ba':'#efa27d';G.rr(ctx,-12*z,-7*z,25*z,4*z,2*z);ctx.fill();
+      ctx.strokeStyle='#704a2d';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(-11*z,2*z);ctx.lineTo(-14*z,10*z);ctx.moveTo(11*z,2*z);ctx.lineTo(14*z,10*z);ctx.stroke();ctx.restore();
+    }
+    G.drawPalm(ctx,p.x-218*z,p.y+72*z,.43*z,t,-.22);
+    G.drawPalm(ctx,p.x+214*z,p.y+91*z,.39*z,t,.18);
+    G.drawPalm(ctx,p.x-92*z,p.y+142*z,.32*z,t,-.12);
     ctx.restore();
   }
 
   function drawGardenRestaurant(ctx,p,z,t,alpha=1){
-    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(p.x,p.y);ctx.scale(1.28,1.22);ctx.translate(-p.x,-p.y);
+    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(p.x,p.y);ctx.scale(1.85,1.72);ctx.translate(-p.x,-p.y);
     // Layered oval garden footprint with a soft shadow and a clean stone border.
     ctx.fillStyle='rgba(24,54,28,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+14*z,82*z,38*z,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#4f9147';ctx.beginPath();ctx.ellipse(p.x,p.y+5*z,79*z,34*z,0,0,Math.PI*2);ctx.fill();
@@ -909,7 +950,7 @@
     for(let q=-1;q<=1;q++){const vx=p.x+q*29*z,vy=p.y-58*z+Math.sin(t*1.4+q)*1.5*z;ctx.strokeStyle='#397a43';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(vx,vy);ctx.quadraticCurveTo(vx-5*z,vy+11*z,vx+2*z,vy+17*z);ctx.stroke();for(let n=0;n<3;n++){ctx.fillStyle=n%2?'#65a94f':'#83bd62';ctx.beginPath();ctx.ellipse(vx+(n-1)*4*z,vy+(n+1)*4*z,4*z,2*z,(n-1)*.5,0,Math.PI*2);ctx.fill();}}
     for(let q=-2;q<=2;q++){const lx=p.x+q*22*z,ly=p.y-61*z+Math.sin(t*2.2+q)*2*z;ctx.strokeStyle='#80502d';ctx.lineWidth=1.3*z;ctx.beginPath();ctx.moveTo(lx,ly-4*z);ctx.lineTo(lx,ly+2*z);ctx.stroke();ctx.fillStyle='rgba(255,214,125,.22)';ctx.beginPath();ctx.arc(lx,ly+5*z,8*z,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffe49a';ctx.beginPath();ctx.arc(lx,ly+5*z,2.2*z,0,Math.PI*2);ctx.fill();}
     // Separate bistro tables with visible legs, chairs, drinks and warm tabletop highlights.
-    for(const [dx,dy] of [[-29,2],[29,8]]){ctx.fillStyle='rgba(60,40,20,.18)';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z+12*z,17*z,5*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#80502d';ctx.fillRect(p.x+dx*z-2*z,p.y+dy*z-1*z,4*z,14*z);ctx.fillStyle='#6e4025';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z,14*z,7*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d8a66b';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z-2*z,14*z,6*z,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,241,204,.7)';ctx.lineWidth=1*z;ctx.stroke();G.drawEmoji(ctx,'🍹',p.x+dx*z,p.y+dy*z-6*z,10*z);for(const side of [-1,1]){const cx=p.x+(dx+side*18)*z,cy=p.y+(dy+10)*z;ctx.fillStyle='#68412b';G.rr(ctx,cx-6*z,cy-13*z,12*z,13*z,3*z);ctx.fill();ctx.fillStyle='#a86f43';G.rr(ctx,cx-5*z,cy-12*z,10*z,10*z,2*z);ctx.fill();ctx.fillStyle='#e8c99a';G.rr(ctx,cx-4*z,cy-3*z,8*z,6*z,2*z);ctx.fill();ctx.strokeStyle='rgba(91,54,29,.5)';ctx.lineWidth=.8*z;for(let sl=-1;sl<=1;sl++){ctx.beginPath();ctx.moveTo(cx+sl*2.5*z,cy-10*z);ctx.lineTo(cx+sl*2.5*z,cy-5*z);ctx.stroke();}}}
+    for(const [dx,dy] of [[-52,7],[-18,18],[18,7],[52,18]]){ctx.fillStyle='rgba(60,40,20,.18)';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z+12*z,17*z,5*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#80502d';ctx.fillRect(p.x+dx*z-2*z,p.y+dy*z-1*z,4*z,14*z);ctx.fillStyle='#6e4025';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z,14*z,7*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d8a66b';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z-2*z,14*z,6*z,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,241,204,.7)';ctx.lineWidth=1*z;ctx.stroke();G.drawEmoji(ctx,'🍹',p.x+dx*z,p.y+dy*z-6*z,10*z);for(const side of [-1,1]){const cx=p.x+(dx+side*18)*z,cy=p.y+(dy+10)*z;ctx.fillStyle='#68412b';G.rr(ctx,cx-6*z,cy-13*z,12*z,13*z,3*z);ctx.fill();ctx.fillStyle='#a86f43';G.rr(ctx,cx-5*z,cy-12*z,10*z,10*z,2*z);ctx.fill();ctx.fillStyle='#e8c99a';G.rr(ctx,cx-4*z,cy-3*z,8*z,6*z,2*z);ctx.fill();ctx.strokeStyle='rgba(91,54,29,.5)';ctx.lineWidth=.8*z;for(let sl=-1;sl<=1;sl++){ctx.beginPath();ctx.moveTo(cx+sl*2.5*z,cy-10*z);ctx.lineTo(cx+sl*2.5*z,cy-5*z);ctx.stroke();}}}
     // Flower beds frame the courtyard without crowding the center.
     for(const q of [-1,1]){const bx=p.x+q*67*z,by=p.y+5*z;ctx.fillStyle='#397a43';ctx.beginPath();ctx.ellipse(bx,by+5*z,13*z,8*z,0,0,Math.PI*2);ctx.fill();for(let n=0;n<3;n++){const sway=Math.sin(t*1.5+n+q)*1.5*z;G.drawEmoji(ctx,['🌺','🌼','🌸'][n],bx+(n-1)*7*z+sway,by-(n%2)*5*z,11*z);}G.drawEmoji(ctx,'🌿',bx-q*5*z,by-19*z,17*z,{rot:Math.sin(t*1.2+q)*.04});}
 
@@ -944,7 +985,7 @@
     // A proper resort-style timber jetty: broad boardwalk, railings, a roomy
     // landing deck, mooring posts, safety ring and a little bobbing fishing boat.
     const waterX=p.x-30*z, waterY=p.y-12*z;
-    const landX=p.x+116*z, landY=p.y+58*z;
+    const landX=p.x+80*z, landY=p.y+40*z;
     const dx=landX-waterX,dy=landY-waterY;
     const point=(q,side=0)=>({x:waterX+dx*q+side*(-dy/Math.hypot(dx,dy))*z*11,
       y:waterY+dy*q+side*(dx/Math.hypot(dx,dy))*z*11});
@@ -1176,7 +1217,7 @@
     for (const o of tall) {
       const p = Farm.toScreen(iso(o.i, o.j).x, iso(o.i, o.j).y);
       const isFruitTree = D.prod(o.id) && D.prod(o.id).type === 'fruitTree';
-      const hitWidth = isFruitTree ? 48 : 42, hitTop = isFruitTree ? 104 : 76;
+      const hitWidth = isFruitTree ? 48 : o.id === 'dock' ? 118 : 42, hitTop = isFruitTree ? 104 : o.id === 'dock' ? 116 : 76;
       if (Math.abs(sx - p.x) < hitWidth * z && sy < p.y + 24 * z && sy > p.y - hitTop * z) { return o.f(); }
     }
     // tiles
@@ -1193,8 +1234,8 @@
   function tapPlot(idx, sx, sy) {
     const s = G.state, plot = s.plots[idx], now = G.now();
     if (!plot.owned) {
-      if (idx >= 20 && s.islandExpansions < (idx < 30 ? 1 : idx < 40 ? 2 : 3)) {
-        const region = D.landExpansions[idx < 30 ? 0 : idx < 40 ? 1 : 2];
+      if (idx >= 20 && s.islandExpansions < Math.floor((idx - 20) / 10) + 1) {
+        const region = D.landExpansions[Math.floor((idx - 20) / 10)];
         return G.ui.toast(`Unlock ${region.name} from the Land action at level ${region.level}.`);
       }
       const owned = s.plots.filter((x) => x.owned).length;
@@ -1317,7 +1358,7 @@
       const available = s.islandExpansions === idx;
       const locked = s.level < land.level;
       return `<div class="card ${owned ? '' : locked || !available ? 'locked' : ''}">
-        <div class="ic">${owned ? '🌾' : idx === 0 ? '🌿' : idx === 1 ? '🌴' : '🦀'}</div>
+        <div class="ic">${owned ? '🌾' : idx === 0 ? '🌿' : idx === 1 ? '🌴' : idx === 2 ? '🦀' : '🏖️'}</div>
         <div class="nm">${land.name}</div>
         <div class="meta">${land.description}</div>
         <div class="meta">+${land.plots} crop beds · ${owned ? 'Opened' : locked ? '🔒 Level ' + land.level : '🪙 ' + G.fmt(land.cost)}</div>
