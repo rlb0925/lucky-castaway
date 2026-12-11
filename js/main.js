@@ -180,7 +180,7 @@
     const p = pointers.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
-    if (Math.hypot(p.x - p.sx, p.y - p.sy) > 10) p.moved = true;
+    if (Math.hypot(p.x - p.sx, p.y - p.sy) > 18) p.moved = true;
     const onFarm = main.mode === 'game' && main.tab === 'farm';
     if (!onFarm) return;
     if (pointers.size === 2 && pinch) {
@@ -194,11 +194,16 @@
     const p = pointers.get(e.pointerId); if (!p) return;
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
-    if (!p.moved && pointers.size === 0) tap(e.clientX, e.clientY);
+    const travel = Math.hypot(e.clientX - p.sx, e.clientY - p.sy);
+    if (!p.moved && travel <= 18 && pointers.size === 0) tap(e.clientX, e.clientY);
     if (pinch === null) [...pointers.values()].forEach((q) => (q.moved = true));
   };
   canvas.addEventListener('pointerup', up);
-  canvas.addEventListener('pointercancel', (e) => pointers.delete(e.pointerId));
+  canvas.addEventListener('pointercancel', (e) => {
+    pointers.delete(e.pointerId);
+    pinch = null;
+    [...pointers.values()].forEach((q) => (q.moved = true));
+  });
   canvas.addEventListener('wheel', (e) => {
     if (main.mode === 'game' && main.tab === 'farm') { e.preventDefault(); G.Farm.zoomAt(e.deltaY < 0 ? 1.1 : 0.9, e.clientX, e.clientY); }
   }, { passive: false });
@@ -223,7 +228,11 @@
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     main.t += dt;
-    if (main.mode === 'game') { G.Farm.update(dt); G.Cafe.update(dt); G.Aqua.update(dt); }
+    if (main.mode === 'game') {
+      if (main.tab === 'farm') G.Farm.update(dt);
+      else if (main.tab === 'cafe') G.Cafe.update(dt);
+      else if (main.tab === 'aqua') G.Aqua.update(dt);
+    }
     if (main.mode === 'story') G.Story.update(dt);
     G.fx.update(dt);
 
