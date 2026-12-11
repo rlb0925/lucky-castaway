@@ -4,7 +4,7 @@
   const D = G.DATA;
   const TW = 64, TH = 32, N = 20, SHIFT = 4, ISLAND_CX = 9.5, ISLAND_CY = 9.5;
   const iso = (i, j) => ({ x: ((i - SHIFT - (j - SHIFT)) * TW) / 2, y: ((i - SHIFT + j - SHIFT) * TH) / 2 });
-  const islandRadius = (level) => 9.25 + Math.min(1.5, Math.floor(Math.max(0, level - 1) / 3) * 0.5);
+  const islandRadius = (level) => Math.min(10.75, 9.25 + Math.min(1.5, Math.floor(Math.max(0, level - 1) / 3) * 0.5) + ((G.state && G.state.islandExpansions) || 0) * 0.5);
   const insideIsland = (i, j, level) => Math.hypot(i - ISLAND_CX, j - ISLAND_CY) <= islandRadius(level);
 
   const Farm = (G.Farm = {
@@ -26,10 +26,13 @@
   const occ = {}; // "i,j" -> object
   const key = (i, j) => i + ',' + j;
 
-  // plots: a 5x4 field, unlocked from the middle out
+  // Original 5x4 field remains in the same index order for existing saves.
+  // New ten-bed terraces are appended so crop ownership never shifts.
   const plotTiles = [];
   for (let i = 5; i <= 9; i++) for (let j = 4; j <= 7; j++) plotTiles.push([i, j]);
   plotTiles.sort((a, b) => Math.hypot(a[0] - 7, a[1] - 5.5) - Math.hypot(b[0] - 7, b[1] - 5.5));
+  for (let i = 5; i <= 9; i++) for (let j = 8; j <= 9; j++) plotTiles.push([i, j]);
+  for (let i = 6; i <= 10; i++) for (let j = 10; j <= 11; j++) plotTiles.push([i, j]);
   plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
   const structureZones = [
@@ -411,6 +414,12 @@
       ctx.fillStyle = '#65401f'; diamond(ctx, p.x, p.y + 3 * z, hw * 0.9, hh * 0.9); ctx.fill();
       ctx.fillStyle = plot.crop ? '#8b5a2b' : '#a87543'; diamond(ctx, p.x, p.y, hw * 0.86, hh * 0.86); ctx.fill();
       ctx.strokeStyle = 'rgba(245,205,143,.48)'; ctx.lineWidth = Math.max(1,z); for(let r=-1;r<=1;r++){ctx.beginPath();ctx.moveTo(p.x-hw*.48,p.y+r*hh*.22);ctx.lineTo(p.x+hw*.48,p.y+r*hh*.22);ctx.stroke();}
+      // Tiny compost flecks and raised damp edges make each bed feel hand-worked.
+      ctx.fillStyle='rgba(54,32,17,.24)';
+      for(let fleck=0;fleck<5;fleck++){const fx=p.x+Math.sin(idx*8.1+fleck*4.7)*hw*.48,fy=p.y+Math.cos(idx*3.7+fleck*2.9)*hh*.32;ctx.beginPath();ctx.ellipse(fx,fy,1.2*z,.7*z,.2,0,Math.PI*2);ctx.fill();}
+      ctx.strokeStyle='rgba(244,210,155,.42)';ctx.lineWidth=Math.max(.8,z);
+      ctx.beginPath();ctx.moveTo(p.x-hw*.74,p.y+hh*.08);ctx.quadraticCurveTo(p.x,p.y+hh*.72,p.x+hw*.74,p.y+hh*.08);ctx.stroke();
+
       ctx.strokeStyle = 'rgba(60,30,10,.35)'; ctx.lineWidth = Math.max(1, z * 1.5);
       for (let f = -2; f <= 2; f++) { const o = f * 0.17; ctx.beginPath(); ctx.moveTo(p.x - hw * 0.43 + o * hw, p.y - hh * 0.43 - o * hh); ctx.lineTo(p.x + hw * 0.43 + o * hw, p.y + hh * 0.43 - o * hh); ctx.stroke(); }
     });
@@ -613,9 +622,11 @@
     const plot = G.state.plots[idx];
     const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
     if (!plot.owned) {
-      G.drawEmoji(ctx, (i * 3 + j) % 3 ? '🌿' : '🌳', p.x, p.y - 10 * z, 28 * z);
+      const expansionNeeded = idx < 30 ? 1 : 2;
+      const expansionLocked = idx >= 20 && G.state.islandExpansions < expansionNeeded;
+      G.drawEmoji(ctx, idx >= 20 ? (expansionLocked ? '🌱' : '🌿') : ((i * 3 + j) % 3 ? '🌿' : '🌳'), p.x, p.y - 10 * z, 28 * z);
       const next = G.state.plots.filter((x) => x.owned).length;
-      if (idx === next) label(ctx, `🪓 ${D.plotCost(next)}`, p.x, p.y - 30 * z, z);
+      if (idx === next) label(ctx, expansionLocked ? '🔒 New Land' : `🪓 ${D.plotCost(next)}`, p.x, p.y - 30 * z, z);
       return;
     }
     if (!plot.crop) return;
@@ -660,6 +671,17 @@
       for(let n=0;n<3;n++){const a=n*2.1+k*.8;ctx.fillStyle='rgba(190,245,150,.38)';ctx.beginPath();ctx.ellipse(lx+Math.cos(a)*r*.5*z,ly+Math.sin(a)*r*.48*z,2.4*z,1.2*z,a,0,Math.PI*2);ctx.fill();}
     });
     // Small branch forks and individual leaf tips break the perfectly round canopy edge.
+    // Overlapping, offset foliage layers create a less spherical, more grown-in silhouette.
+    [[-29,-68,9],[-17,-95,8],[4,-103,10],[25,-87,9],[30,-63,8],[-2,-55,8]].forEach(([dx,dy,r],k)=>{
+      const lx=p.x+dx*z+sway*(k%2?1:-.6),ly=p.y+dy*z;
+      ctx.fillStyle=['#1d713b','#2b8744','#438f45','#347d3e','#5a9f4b','#236b39'][k];
+      ctx.beginPath();ctx.ellipse(lx,ly,r*z,r*.64*z,(k-2)*.16,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(204,245,164,.22)';ctx.lineWidth=.8*z;ctx.beginPath();ctx.moveTo(lx-r*.55*z,ly);ctx.lineTo(lx+r*.55*z,ly-r*.12*z);ctx.stroke();
+    });
+    if(fruitIcon==='🥭'||fruitIcon==='🍈'){
+      for(let blossom=0;blossom<4;blossom++){const bx=p.x+(-18+blossom*12)*z+sway,by=p.y+(-91+(blossom%2)*12)*z;ctx.fillStyle='rgba(255,235,190,.85)';for(let pet=0;pet<5;pet++){const a=pet*Math.PI*2/5;ctx.beginPath();ctx.arc(bx+Math.cos(a)*2.2*z,by+Math.sin(a)*2.2*z,1.5*z,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#e9b84d';ctx.beginPath();ctx.arc(bx,by,1*z,0,Math.PI*2);ctx.fill();}
+    }
+
     ctx.strokeStyle='#6e9d4e';ctx.lineWidth=1.6*z;ctx.lineCap='round';
     [[-27,-67,-35,-79],[-23,-82,-29,-94],[24,-65,32,-77],[18,-87,26,-97],[0,-98,5,-108]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(p.x+x1*z+sway,p.y+y1*z);ctx.quadraticCurveTo(p.x+(x1+x2)*.5*z+sway,p.y+(y1+y2)*.5*z-2*z,p.x+x2*z+sway,p.y+y2*z);ctx.stroke();});
     [[-34,-79],[-29,-94],[32,-77],[26,-97],[5,-108]].forEach(([lx,ly],i)=>{ctx.fillStyle=['#58ad5a','#77c36a','#3f984b'][i%3];ctx.beginPath();ctx.ellipse(p.x+lx*z+sway,p.y+ly*z,4.2*z,2.1*z,-.6,0,Math.PI*2);ctx.fill();});
@@ -796,7 +818,7 @@
     for(let q=-1;q<=1;q++){const vx=p.x+q*29*z,vy=p.y-58*z+Math.sin(t*1.4+q)*1.5*z;ctx.strokeStyle='#397a43';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(vx,vy);ctx.quadraticCurveTo(vx-5*z,vy+11*z,vx+2*z,vy+17*z);ctx.stroke();for(let n=0;n<3;n++){ctx.fillStyle=n%2?'#65a94f':'#83bd62';ctx.beginPath();ctx.ellipse(vx+(n-1)*4*z,vy+(n+1)*4*z,4*z,2*z,(n-1)*.5,0,Math.PI*2);ctx.fill();}}
     for(let q=-2;q<=2;q++){const lx=p.x+q*22*z,ly=p.y-61*z+Math.sin(t*2.2+q)*2*z;ctx.strokeStyle='#80502d';ctx.lineWidth=1.3*z;ctx.beginPath();ctx.moveTo(lx,ly-4*z);ctx.lineTo(lx,ly+2*z);ctx.stroke();ctx.fillStyle='rgba(255,214,125,.22)';ctx.beginPath();ctx.arc(lx,ly+5*z,8*z,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffe49a';ctx.beginPath();ctx.arc(lx,ly+5*z,2.2*z,0,Math.PI*2);ctx.fill();}
     // Separate bistro tables with visible legs, chairs, drinks and warm tabletop highlights.
-    for(const [dx,dy] of [[-29,2],[29,8]]){ctx.fillStyle='rgba(60,40,20,.18)';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z+12*z,17*z,5*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#80502d';ctx.fillRect(p.x+dx*z-2*z,p.y+dy*z-1*z,4*z,14*z);ctx.fillStyle='#6e4025';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z,14*z,7*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d8a66b';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z-2*z,14*z,6*z,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,241,204,.7)';ctx.lineWidth=1*z;ctx.stroke();G.drawEmoji(ctx,'🍹',p.x+dx*z,p.y+dy*z-6*z,10*z);for(const side of [-1,1]){const cx=p.x+(dx+side*18)*z,cy=p.y+(dy+10)*z;ctx.fillStyle='#8b5738';G.rr(ctx,cx-5*z,cy-4*z,10*z,9*z,3*z);ctx.fill();ctx.strokeStyle='#d5a16a';ctx.lineWidth=1*z;ctx.stroke();}}
+    for(const [dx,dy] of [[-29,2],[29,8]]){ctx.fillStyle='rgba(60,40,20,.18)';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z+12*z,17*z,5*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#80502d';ctx.fillRect(p.x+dx*z-2*z,p.y+dy*z-1*z,4*z,14*z);ctx.fillStyle='#6e4025';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z,14*z,7*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d8a66b';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z-2*z,14*z,6*z,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,241,204,.7)';ctx.lineWidth=1*z;ctx.stroke();G.drawEmoji(ctx,'🍹',p.x+dx*z,p.y+dy*z-6*z,10*z);for(const side of [-1,1]){const cx=p.x+(dx+side*18)*z,cy=p.y+(dy+10)*z;ctx.fillStyle='#68412b';G.rr(ctx,cx-6*z,cy-13*z,12*z,13*z,3*z);ctx.fill();ctx.fillStyle='#a86f43';G.rr(ctx,cx-5*z,cy-12*z,10*z,10*z,2*z);ctx.fill();ctx.fillStyle='#e8c99a';G.rr(ctx,cx-4*z,cy-3*z,8*z,6*z,2*z);ctx.fill();ctx.strokeStyle='rgba(91,54,29,.5)';ctx.lineWidth=.8*z;for(let sl=-1;sl<=1;sl++){ctx.beginPath();ctx.moveTo(cx+sl*2.5*z,cy-10*z);ctx.lineTo(cx+sl*2.5*z,cy-5*z);ctx.stroke();}}}
     // Flower beds frame the courtyard without crowding the center.
     for(const q of [-1,1]){const bx=p.x+q*67*z,by=p.y+5*z;ctx.fillStyle='#397a43';ctx.beginPath();ctx.ellipse(bx,by+5*z,13*z,8*z,0,0,Math.PI*2);ctx.fill();for(let n=0;n<3;n++){const sway=Math.sin(t*1.5+n+q)*1.5*z;G.drawEmoji(ctx,['🌺','🌼','🌸'][n],bx+(n-1)*7*z+sway,by-(n%2)*5*z,11*z);}G.drawEmoji(ctx,'🌿',bx-q*5*z,by-19*z,17*z,{rot:Math.sin(t*1.2+q)*.04});}
 
@@ -1059,6 +1081,10 @@
   function tapPlot(idx, sx, sy) {
     const s = G.state, plot = s.plots[idx], now = G.now();
     if (!plot.owned) {
+      if (idx >= 20 && s.islandExpansions < (idx < 30 ? 1 : 2)) {
+        const region = D.landExpansions[idx < 30 ? 0 : 1];
+        return G.ui.toast(`Unlock ${region.name} from the Land action at level ${region.level}.`);
+      }
       const owned = s.plots.filter((x) => x.owned).length;
       const cost = D.plotCost(owned);
       return G.ui.confirm('Clear Land', `<div class="big-emoji">🪓🌿</div>Clear these bushes to make a new farm plot?`, `Clear for ${G.fmt(cost)} 🪙`, () => {
@@ -1169,8 +1195,35 @@
     if (!n) G.ui.toast('No empty plots (or not enough coins)');
   };
 
+  Farm.expandLand = () => {
+    const s = G.state, next = D.landExpansions[s.islandExpansions];
+    const cards = D.landExpansions.map((land, idx) => {
+      const owned = s.islandExpansions > idx;
+      const available = s.islandExpansions === idx;
+      const locked = s.level < land.level;
+      return `<div class="card ${owned ? '' : locked || !available ? 'locked' : ''}">
+        <div class="ic">${owned ? '🌾' : idx === 0 ? '🌿' : '🌴'}</div>
+        <div class="nm">${land.name}</div>
+        <div class="meta">${land.description}</div>
+        <div class="meta">+${land.plots} crop beds · ${owned ? 'Opened' : locked ? '🔒 Level ' + land.level : '🪙 ' + G.fmt(land.cost)}</div>
+        ${owned ? '<div class="lock">✓ Unlocked</div>' : locked ? '' : !available ? '<div class="lock">Unlock the previous field first</div>' : '<button class="btn land-buy" data-land="' + idx + '">Open land · ' + G.fmt(land.cost) + ' 🪙</button>'}
+      </div>`;
+    }).join('');
+    G.ui.modal({ title: '🌴 Develop the Island', body: `<p class="muted">Grow your island carefully. Each new terrace adds ten permanent crop beds and widens the natural shoreline.</p><div class="cards">${cards}</div>`,
+      onMount: (el) => el.querySelectorAll('.land-buy').forEach((b) => b.onclick = () => {
+        const idx = Number(b.dataset.land), land = D.landExpansions[idx];
+        if (s.islandExpansions !== idx || s.level < land.level) return G.ui.toast('Reach the required level and unlock the previous field first.');
+        if (!G.spendCoins(land.cost)) return;
+        s.islandExpansions++;
+        G.save(); G.sfx('build'); G.ui.close(); G.ui.refresh();
+        G.ui.toast(`${land.name} opened! Ten new crop beds are ready to clear. 🌱`);
+      })
+    });
+  };
+
   Farm.actions = () => [
     { icon: '🌱', label: 'Seeds', f: () => G.ui.seedPicker((id) => Farm.setTool({ type: 'seed', id }), true) },
+    { icon: '🌴', label: 'Develop Land', f: () => Farm.expandLand() },
     { icon: '🧺', label: 'Harvest All', level: 3, f: () => Farm.harvestAll() },
     { icon: '🎯', label: 'Center', f: () => Farm.fit(G.main.w, G.main.h) },
   ];
