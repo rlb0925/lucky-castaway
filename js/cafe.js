@@ -177,9 +177,9 @@
       const bx=((t*(10+b*2)+b*91)%(L.W+30))-15;
       const by=L.wallY*.35+Math.sin(t*2+b*1.7)*14;
       const flap=Math.sin(t*14+b)*3;
-      ctx.fillStyle=['#fb7185','#fef08a','#c4b5fd','#67e8f9'][b];ctx.globalAlpha=.9;
+      ctx.save();ctx.fillStyle=['#fb7185','#fef08a','#c4b5fd','#67e8f9'][b];ctx.globalAlpha=.9;
       ctx.beginPath();ctx.ellipse(bx-3-flap*.3,by,3.5,2.5,-.5,0,Math.PI*2);ctx.ellipse(bx+3+flap*.3,by,3.5,2.5,.5,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#704b40';ctx.fillRect(bx-.6,by-2,.0+1.2,4);
+      ctx.fillStyle='#704b40';ctx.fillRect(bx-.6,by-2,1.2,4);ctx.restore();
     }
     for(let q=0;q<7;q++){
       const px=(q*77+t*(4+q%3))%L.W,py=L.wallY*.2+Math.sin(t*1.5+q)*8;
