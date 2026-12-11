@@ -223,6 +223,22 @@
       ctx.restore();
     }
 
+    // Fine moving caustics and soft reflected light give the open sea a more
+    // layered, glassy surface without turning the water into noisy decoration.
+    ctx.save();
+    for(let q=0;q<15;q++){
+      const phase=t*(.22+(q%4)*.045)+q*1.71;
+      const x=((q*137+t*(4.5+q%3))%(w+100))-50;
+      const y=h*(.11+(q%7)*.105)+Math.sin(phase)*7;
+      const rx=15+(q%4)*8, ry=2.2+(q%3)*.7;
+      ctx.globalAlpha=.055+.045*(.5+.5*Math.sin(phase*1.8));
+      ctx.strokeStyle=q%3===0?'#f5fff0':'#b9f4eb';
+      ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.ellipse(x,y,rx,ry,Math.sin(phase)*.08,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x-rx*.55,y+4);ctx.quadraticCurveTo(x,y+2+Math.sin(phase)*2,x+rx*.62,y+4);ctx.stroke();
+    }
+    ctx.restore();
+
     // A warm tropical sun and layered drifting clouds give the island a stronger sense of depth.
     const sunX = w * .82, sunY = h * .12;
     const sunGlow = ctx.createRadialGradient(sunX,sunY,3,sunX,sunY,Math.max(34,w*.085));
@@ -525,12 +541,23 @@
     // Soft tropical atmosphere: slow drifting pollen, sun motes and a gentle
     // canopy vignette add depth without obscuring crops, villagers or touch targets.
     ctx.save();
-    for(let mote=0;mote<22;mote++){
+    for(let mote=0;mote<24;mote++){
       const mx=(mote*173+t*(2.2+(mote%5)*.65))%(w+24)-12;
-      const my=h*(.18+(mote%8)*.085)+Math.sin(t*.48+mote*1.9)*13;
-      const pulse=.16+.22*(.5+.5*Math.sin(t*1.4+mote*2.2));
+      const my=h*(.16+(mote%9)*.083)+Math.sin(t*.48+mote*1.9)*13;
+      const pulse=.13+.2*(.5+.5*Math.sin(t*1.4+mote*2.2));
       ctx.globalAlpha=pulse;ctx.fillStyle=mote%4===0?'#fff2bd':'#e6f7b8';
-      ctx.beginPath();ctx.arc(mx,my, mote%3===0?2.1:1.25,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.ellipse(mx,my,mote%3===0?2.1:1.2,mote%3===0?1.1:.8,Math.sin(t+mote)*.5,0,Math.PI*2);ctx.fill();
+    }
+    // A few tiny wind-borne leaf flecks drift across the scene at different depths.
+    for(let leaf=0;leaf<7;leaf++){
+      const lx=((leaf*211+t*(5+leaf*.7))%(w+36))-18;
+      const ly=h*(.25+(leaf%5)*.12)+Math.sin(t*.72+leaf*2.1)*18;
+      ctx.save();ctx.translate(lx,ly);ctx.rotate(Math.sin(t*1.1+leaf)*.8);
+      ctx.globalAlpha=.16+.08*Math.sin(t+leaf);
+      ctx.fillStyle=leaf%2?'#8abf63':'#c4d98a';
+      ctx.beginPath();ctx.moveTo(-4,0);ctx.quadraticCurveTo(-1,-4,5,-1);ctx.quadraticCurveTo(2,4,-4,0);ctx.fill();
+      ctx.strokeStyle='rgba(43,91,48,.45)';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(-3,0);ctx.lineTo(4,-1);ctx.stroke();
+      ctx.restore();
     }
     const warm=ctx.createLinearGradient(0,0,0,h);
     warm.addColorStop(0,'rgba(255,236,174,.055)');warm.addColorStop(.48,'rgba(255,255,255,0)');warm.addColorStop(1,'rgba(8,42,38,.13)');
