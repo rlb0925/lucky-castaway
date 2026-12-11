@@ -641,7 +641,35 @@
       if (idx === next) label(ctx, expansionLocked ? '🔒 New Land' : `🪓 ${D.plotCost(next)}`, p.x, p.y - 30 * z, z);
       return;
     }
-    if (!plot.crop) return;
+    // Every owned plot gets a distinct, softly raised soil bed. Empty beds
+    // remain visible instead of disappearing into the grass.
+    const bedW = 22 * z, bedH = 11 * z;
+    ctx.save();
+    ctx.fillStyle = 'rgba(48,35,20,.20)';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 5 * z, bedW * 1.12, bedH * 1.05, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = plot.crop ? '#795238' : '#a9784d';
+    ctx.beginPath(); ctx.moveTo(p.x, p.y - bedH); ctx.lineTo(p.x + bedW, p.y); ctx.lineTo(p.x, p.y + bedH); ctx.lineTo(p.x - bedW, p.y); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = plot.crop ? 'rgba(230,190,133,.8)' : 'rgba(255,231,177,.95)';
+    ctx.lineWidth = Math.max(1, 1.5 * z); ctx.stroke();
+    // Fine furrows make the bed read as cultivated soil at a glance.
+    ctx.strokeStyle = plot.crop ? 'rgba(48,31,20,.35)' : 'rgba(104,66,37,.38)';
+    ctx.lineWidth = Math.max(.7, z);
+    for (let furrow = -1; furrow <= 1; furrow++) {
+      ctx.beginPath(); ctx.moveTo(p.x - 11 * z, p.y + furrow * 3 * z);
+      ctx.quadraticCurveTo(p.x, p.y + (furrow * 3 - 2) * z, p.x + 11 * z, p.y + furrow * 3 * z); ctx.stroke();
+    }
+    ctx.restore();
+    if (!plot.crop) {
+      // A small, high-contrast plus marker identifies a vacant bed without
+      // filling the farm with large text labels.
+      const bx = p.x + 14 * z, by = p.y - 10 * z, r = Math.max(5, 6 * z);
+      ctx.save(); ctx.fillStyle = '#fff3c4'; ctx.strokeStyle = '#9a642e';
+      ctx.lineWidth = Math.max(1, z); ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#397b4b'; ctx.lineWidth = Math.max(1.5, 2 * z); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(bx - r * .48, by); ctx.lineTo(bx + r * .48, by);
+      ctx.moveTo(bx, by - r * .48); ctx.lineTo(bx, by + r * .48); ctx.stroke(); ctx.restore();
+      return;
+    }
     const c = D.crop(plot.crop);
     const total = c.time * 1000, left = plot.t - now;
     const prog = G.clamp(1 - left / total, 0, 1);
