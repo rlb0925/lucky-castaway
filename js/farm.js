@@ -223,9 +223,10 @@
         ctx.restore();
       }
     }
-    // tiny shore crabs scuttle between shells on the actual beach tiles
-    for (let c = 0; c < Math.min(3, beachTiles.length); c++) {
-      const [ci, cj] = beachTiles[(c * 3 + 1) % beachTiles.length];
+    // tiny shore crabs scuttle between shells on the currently unlocked beach.
+    const activeBeachTiles = beachTiles.filter(([i,j]) => insideIsland(i,j,G.state.level));
+    for (let c = 0; c < Math.min(3, activeBeachTiles.length); c++) {
+      const [ci, cj] = activeBeachTiles[(c * 3 + 1) % activeBeachTiles.length];
       const p = Farm.toScreen(iso(ci + 0.18, cj + 0.18).x, iso(ci + 0.18, cj + 0.18).y);
       const cx = p.x + Math.sin(t * 0.9 + c * 2) * 4 * z;
       const cy = p.y - 3 * z + Math.cos(t * 1.2 + c) * 1.5 * z;
@@ -487,7 +488,7 @@
     }
     // tiles
     const wpt = Farm.toWorld(sx, sy);
-    const fi = (wpt.y / (TH / 2) + wpt.x / (TW / 2)) / 2, fj = (wpt.y / (TH / 2) - wpt.x / (TW / 2)) / 2;
+    const fi = (wpt.y / (TH / 2) + wpt.x / (TW / 2)) / 2 + SHIFT, fj = (wpt.y / (TH / 2) - wpt.x / (TW / 2)) / 2 + SHIFT;
     const i = Math.round(fi), j = Math.round(fj);
     const o = occ[key(i, j)];
     if (o && o.type === 'plot') { walkTo(i, j); return tapPlot(o.idx, sx, sy); }
