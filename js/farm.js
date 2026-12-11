@@ -4,7 +4,7 @@
   const D = G.DATA;
   const TW = 64, TH = 32, N = 20, SHIFT = 4, ISLAND_CX = 9.5, ISLAND_CY = 9.5;
   const iso = (i, j) => ({ x: ((i - SHIFT - (j - SHIFT)) * TW) / 2, y: ((i - SHIFT + j - SHIFT) * TH) / 2 });
-  const islandRadius = (level) => 8.55 + Math.min(2.15, Math.floor(Math.max(0, level - 1) / 3) * 0.72);
+  const islandRadius = (level) => 9.25 + Math.min(1.5, Math.floor(Math.max(0, level - 1) / 3) * 0.5);
   const insideIsland = (i, j, level) => Math.hypot(i - ISLAND_CX, j - ISLAND_CY) <= islandRadius(level);
 
   const Farm = (G.Farm = {
@@ -46,12 +46,13 @@
   const beachTiles = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (kind[i][j] === 'sand') beachTiles.push([i, j]);
   const walkable = [];
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (insideIsland(i,j,1) && kind[i][j] !== 'water' && !occ[key(i, j)]) walkable.push([i, j]);
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (insideIsland(i,j,99) && kind[i][j] !== 'water' && !occ[key(i, j)]) walkable.push([i, j]);
+  const openWalkable = () => walkable.filter(([i,j]) => insideIsland(i,j,G.state.level));
 
   // people walking around the farm
   const avatar = { ...iso(5, 7.6), tx: null, ty: null, walk: 0, look: 1 };
   const V = D.villagers;
-  const walkers = Object.keys(V).map((id, k) => { const [i, j] = walkable[(k * 7 + 3) % walkable.length]; const p = iso(i, j); return { id, x: p.x, y: p.y, tx: p.x, ty: p.y, walk: 0, look: 1, wait: k }; });
+  const walkers = Object.keys(V).map((id, k) => { const [i, j] = openWalkable()[(k * 7 + 3) % openWalkable().length]; const p = iso(i, j); return { id, x: p.x, y: p.y, tx: p.x, ty: p.y, walk: 0, look: 1, wait: k }; });
   const villagerLines = {
     chief: ['The island is looking better every day!', 'Remember to check your tasks 📜', 'Our ancestors farmed this land for centuries.'],
     lola: ['My café needs fresh ingredients!', 'Customers love a full counter.', 'Cooking is just love you can eat!'],
@@ -98,7 +99,7 @@
       const dx = v.tx - v.x, dy = v.ty - v.y, d = Math.hypot(dx, dy);
       if (d < 2) {
         v.walk = 0; v.wait -= dt;
-        if (v.wait <= 0) { const [i, j] = G.choice(walkable); const p = iso(i, j); v.tx = p.x; v.ty = p.y; v.wait = G.rand(2, 6); }
+        if (v.wait <= 0) { const [i, j] = G.choice(openWalkable()); const p = iso(i, j); v.tx = p.x; v.ty = p.y; v.wait = G.rand(2, 6); }
       } else { const sp = Math.min(d, 40 * dt); v.x += (dx / d) * sp; v.y += (dy / d) * sp; v.walk += dt * 1.5; v.look = dx >= 0 ? 1 : -1; }
     });
     Farm.bubbles = Farm.bubbles.filter((b) => (b.t -= dt) > 0);
@@ -262,7 +263,7 @@
     plotTiles.forEach(([i, j], idx) => items.push({ d: i + j, f: () => drawPlot(ctx, idx, i, j, z, t, now) }));
     D.producers.forEach((p) => items.push({ d: p.tile[0] + p.tile[1] + 0.1, f: () => drawProducer(ctx, p, z, t, now) }));
     buildings.forEach((b) => items.push({ d: b.i + b.j + 0.1, f: () => drawBuilding(ctx, b, z, t) }));
-    palms.forEach((pl) => items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); G.drawPalm(ctx, p.x, p.y, 0.32 * z * pl.s, t, pl.lean); } }));
+    palms.forEach((pl) => { if (insideIsland(pl.i,pl.j,s.level)) items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); G.drawPalm(ctx, p.x, p.y, 0.32 * z * pl.s, t, pl.lean); } }); });
     const depthOf = (o) => o.y / (TH / 2) + SHIFT * 2; // preserve depth sorting after island expansion
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
     items.push({ d: depthOf(avatar) + 0.3, f: () => { const p = Farm.toScreen(avatar.x, avatar.y); G.drawPerson(ctx, p.x, p.y, 0.42 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, hat: true })); } });
@@ -443,7 +444,7 @@
     ctx.restore();
   }
   function drawCow(ctx,x,y,z,t){
-    const bob=Math.sin(t*2)*.8*z;
+    const bob=Math.sin(t*2.1)*1.2*z, tail=Math.sin(t*4.2)*5*z;
     ctx.save();ctx.translate(x,y+bob);ctx.scale(z,z);
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(0,0,17,10,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#374151';ctx.beginPath();ctx.ellipse(-7,-2,5,5,-.4,0,Math.PI*2);ctx.ellipse(8,3,4,5,.5,0,Math.PI*2);ctx.fill();
@@ -451,7 +452,7 @@
     ctx.fillStyle='#f3c4b8';ctx.beginPath();ctx.ellipse(14,-5,5,3,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.moveTo(6,-13);ctx.lineTo(2,-18);ctx.lineTo(10,-15);ctx.moveTo(16,-13);ctx.lineTo(21,-18);ctx.lineTo(19,-11);ctx.fill();
     ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(13,-9,1.2,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,7);ctx.lineTo(-9,13);ctx.moveTo(7,7);ctx.lineTo(7,13);ctx.moveTo(-16,-2);ctx.quadraticCurveTo(-23,-8,-19,-12);ctx.stroke();
+    ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,7);ctx.lineTo(-9,13);ctx.moveTo(7,7);ctx.lineTo(7,13);ctx.moveTo(-16,-2);ctx.quadraticCurveTo(-23+tail*.25,-8,-19+tail,-12+tail*.35);ctx.stroke();
     ctx.restore();
   }
 
@@ -490,7 +491,7 @@
     const i = Math.round(fi), j = Math.round(fj);
     const o = occ[key(i, j)];
     if (o && o.type === 'plot') { walkTo(i, j); return tapPlot(o.idx, sx, sy); }
-    if (i >= 0 && j >= 0 && i < N && j < N && kind[i][j] !== 'water' && !o) walkTo(i, j);
+    if (i >= 0 && j >= 0 && i < N && j < N && kind[i][j] !== 'water' && insideIsland(i,j,s.level) && !o) walkTo(i, j);
   };
 
   function walkTo(i, j) { const p = iso(i + 0.45, j + 0.45); avatar.tx = p.x; avatar.ty = p.y; }
