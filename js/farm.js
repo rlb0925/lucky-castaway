@@ -32,7 +32,9 @@
   for (let i = 5; i <= 9; i++) for (let j = 4; j <= 7; j++) plotTiles.push([i, j]);
   plotTiles.sort((a, b) => Math.hypot(a[0] - 7, a[1] - 5.5) - Math.hypot(b[0] - 7, b[1] - 5.5));
   for (let i = 5; i <= 9; i++) for (let j = 8; j <= 9; j++) plotTiles.push([i, j]);
-  for (let i = 6; i <= 10; i++) for (let j = 10; j <= 11; j++) plotTiles.push([i, j]);
+  for (let i = 5; i <= 9; i++) plotTiles.push([i, 10]);
+  for (let i = 6; i <= 9; i++) plotTiles.push([i, 11]);
+  plotTiles.push([10, 9]);
   plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
   const structureZones = [
@@ -1099,11 +1101,12 @@
     const c = D.crop(plot.crop);
     if (now >= plot.t) {
       plot.crop = null; plot.watered = false;
-      G.addItem(c.id, c.yield);
-      G.track('harvest', c.id, c.yield);
+      const harvestYield = c.yield + (s.farmUpgrades ? s.farmUpgrades.compost : 0);
+      G.addItem(c.id, harvestYield);
+      G.track('harvest', c.id, harvestYield);
       G.sfx('harvest');
       G.fx.burst(sx, sy - 10, c.icon, 4, 18);
-      G.fx.float(sx, sy - 30, `+${c.yield} ${c.icon}`, '#fff');
+      G.fx.float(sx, sy - 30, `+${harvestYield} ${c.icon}`, '#fff');
       G.fx.float(sx + 30, sy - 10, `+${c.xp} XP`, '#a5f3fc', 14);
       G.addXP(c.xp);
       return;
@@ -1122,7 +1125,9 @@
     const c = D.crop(id), plot = G.state.plots[idx];
     if (!c || G.state.level < c.level) return;
     if (!G.spendCoins(c.cost)) { Farm.setTool(null); return; }
-    plot.crop = id; plot.t = G.now() + c.time * 1000;
+    const irrigation = G.state.farmUpgrades ? G.state.farmUpgrades.irrigation : 0;
+    const growSeconds = c.time * (1 - irrigation * 0.10);
+    plot.crop = id; plot.t = G.now() + growSeconds * 1000;
     G.sfx('plant');
     G.fx.float(sx, sy - 20, `-${c.cost} 🪙`, '#fde047', 14);
   }
@@ -1221,9 +1226,35 @@
     });
   };
 
+  Farm.upgradeFarm = () => {
+    const s = G.state;
+    const cards = D.farmUpgrades.map((def) => {
+      const level = s.farmUpgrades[def.id] || 0, maxed = level >= def.max;
+      const cost = def.costs[level];
+      return '<div class="card">' +
+        '<div class="ic">' + def.icon + '</div><div class="nm">' + def.name + '</div>' +
+        '<div class="meta">' + def.description + '</div>' +
+        '<div class="meta">Level ' + level + '/' + def.max + '</div>' +
+        (maxed ? '<div class="lock">✓ Fully upgraded</div>' : '<button class="btn farm-upgrade" data-upgrade="' + def.id + '">Upgrade · ' + G.fmt(cost) + ' 🪙</button>') +
+        '</div>';
+    }).join('');
+    G.ui.modal({ title: '🛠️ Farm Improvements', body: '<p class="muted">Invest in the land. These permanent improvements apply to new crops and future harvests.</p><div class="cards">' + cards + '</div>',
+      onMount: (el) => el.querySelectorAll('.farm-upgrade').forEach((b) => b.onclick = () => {
+        const def = D.farmUpgrades.find((x) => x.id === b.dataset.upgrade);
+        const level = s.farmUpgrades[def.id] || 0;
+        if (level >= def.max) return;
+        if (!G.spendCoins(def.costs[level])) return;
+        s.farmUpgrades[def.id] = level + 1;
+        G.save(); G.sfx('build'); G.ui.close(); G.ui.refresh();
+        G.ui.toast(def.name + ' upgraded to level ' + (level + 1) + '! ✨');
+      })
+    });
+  };
+
   Farm.actions = () => [
     { icon: '🌱', label: 'Seeds', f: () => G.ui.seedPicker((id) => Farm.setTool({ type: 'seed', id }), true) },
     { icon: '🌴', label: 'Develop Land', f: () => Farm.expandLand() },
+    { icon: '🛠️', label: 'Upgrades', f: () => Farm.upgradeFarm() },
     { icon: '🧺', label: 'Harvest All', level: 3, f: () => Farm.harvestAll() },
     { icon: '🎯', label: 'Center', f: () => Farm.fit(G.main.w, G.main.h) },
   ];
