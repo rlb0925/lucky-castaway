@@ -149,8 +149,26 @@
     ctx.beginPath();ctx.moveTo(18,L.wallY+8);ctx.lineTo(18,18);ctx.moveTo(L.W-18,L.wallY+8);ctx.lineTo(L.W-18,18);ctx.moveTo(18,18);ctx.lineTo(L.W-18,18);ctx.stroke();
     ctx.strokeStyle='rgba(255,245,210,.8)';ctx.lineWidth=5;
     for(let x=34;x<L.W-20;x+=42){ctx.beginPath();ctx.moveTo(x,18);ctx.lineTo(x+12,L.wallY-6);ctx.stroke();}
-    G.drawEmoji(ctx,'🌴',L.W*.16,L.wallY*.55,66);
-    G.drawEmoji(ctx,'🌴',L.W*.84,L.wallY*.55,66,{flip:true});
+    // palm fronds sway gently in the sea breeze
+    G.drawEmoji(ctx,'🌴',L.W*.16,L.wallY*.55,66,{rot:Math.sin(t*1.2)*0.035});
+    G.drawEmoji(ctx,'🌴',L.W*.84,L.wallY*.55,66,{flip:true,rot:-Math.sin(t*1.2+1)*0.035});
+
+    // warm festoon lights and little moving pennants make the café feel lived in
+    ctx.save();
+    for(let x=44;x<L.W-36;x+=34){
+      const dip=18+Math.sin((x/L.W)*Math.PI)*12;
+      ctx.strokeStyle='rgba(83,48,28,.75)';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(x,20);ctx.quadraticCurveTo(x+17,20+dip,x+34,20);ctx.stroke();
+      const glow=.55+Math.sin(t*2.4+x*.08)*.18;
+      ctx.fillStyle=`rgba(255,220,120,${glow*.22})`;ctx.beginPath();ctx.arc(x+17,20+dip,12,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=glow>.62?'#fff0a8':'#f6c76a';ctx.beginPath();ctx.arc(x+17,20+dip,3.5,0,Math.PI*2);ctx.fill();
+    }
+    for(let x=70;x<L.W-60;x+=72){
+      const sway=Math.sin(t*2+x*.04)*3;
+      ctx.fillStyle=['#fb7185','#facc15','#38bdf8'][(Math.floor(x/72))%3];
+      ctx.beginPath();ctx.moveTo(x,54);ctx.lineTo(x+22,54);ctx.lineTo(x+11+sway,70);ctx.closePath();ctx.fill();
+    }
+    ctx.restore();
     // café sign on a freestanding timber post
     ctx.fillStyle='#8b4b27';G.rr(ctx,22,18,L.portrait?126:248,42,12);ctx.fill();
     ctx.fillStyle='#fff7df';ctx.font=`900 ${L.portrait?16:24}px system-ui`;ctx.textBaseline='middle';
@@ -253,10 +271,14 @@
       mood: k.angry ? 'angry' : k.happy || k.state === 'eat' ? 'joy' : k.state === 'wait' && k.patience < 20 ? 'sad' : 'happy',
       armL: k.state === 'eat' ? 1.6 + Math.sin(t * 9) * 0.3 : null,
     });
-    G.drawPerson(ctx, k.x, k.y, 0.8, look);
+    const idleBob = seated ? Math.sin(t * 3.2 + k.ti * 2 + k.side) * 1.5 : 0;
+    G.drawPerson(ctx, k.x, k.y + idleBob, 0.8, look);
     const [tx, ty] = Cafe.L.tables[k.ti];
     if (k.state === 'eat') {
-      G.drawEmoji(ctx, D.dish(k.order).icon, tx + (k.side ? 20 : -20), ty - 18, 24);
+      const plateX = tx + (k.side ? 20 : -20);
+      const bite = Math.sin(t * 9 + k.ti) * 2;
+      G.drawEmoji(ctx, '🍽️', plateX, ty - 17, 28);
+      G.drawEmoji(ctx, D.dish(k.order).icon, plateX, ty - 20 + bite, 20);
       G.drawEmoji(ctx, '❤️', k.x, k.y - 100 - (4 - k.eat) * 8, 16, { alpha: k.eat / 4 });
     }
     if (k.state === 'wait') {
