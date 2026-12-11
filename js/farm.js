@@ -462,12 +462,25 @@
     ctx.restore();return 25*z;
   }
   function drawFishingPier(ctx,p,z,t,alpha=1){
-    ctx.save();ctx.globalAlpha*=alpha;ctx.strokeStyle='#80502d';ctx.lineWidth=8*z;ctx.lineCap='round';
-    for(let i=0;i<4;i++){const x=p.x-38*z+i*24*z;ctx.beginPath();ctx.moveTo(x,p.y-4*z);ctx.lineTo(x+18*z,p.y+7*z);ctx.stroke();}
-    ctx.strokeStyle='#d6a66b';ctx.lineWidth=5*z;
-    for(let i=0;i<4;i++){const x=p.x-38*z+i*24*z;ctx.beginPath();ctx.moveTo(x,p.y-4*z);ctx.lineTo(x+18*z,p.y+7*z);ctx.stroke();}
-    G.drawEmoji(ctx,'🪝',p.x+38*z,p.y-14*z+Math.sin(t*2)*2*z,17*z);
-    ctx.restore();return 12*z;
+    ctx.save();ctx.globalAlpha*=alpha;
+    // The dock sits offshore on the north-west coast. Its walkway points diagonally
+    // back toward the beach, so the landward end visibly meets the shoreline.
+    ctx.strokeStyle='#704522';ctx.lineWidth=12*z;ctx.lineCap='round';
+    for(let i=0;i<4;i++){
+      const x=p.x+5*z+i*12*z, y=p.y-12*z+i*12*z;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+9*z,y+9*z);ctx.stroke();
+    }
+    ctx.strokeStyle='#d6a66b';ctx.lineWidth=8*z;
+    for(let i=0;i<4;i++){
+      const x=p.x+5*z+i*12*z, y=p.y-12*z+i*12*z;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+9*z,y+9*z);ctx.stroke();
+    }
+    // End platform and mooring posts at the water-facing end.
+    ctx.fillStyle='#8b5a2b';ctx.beginPath();ctx.ellipse(p.x+54*z,p.y+35*z,17*z,10*z,.7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#d6a66b';ctx.beginPath();ctx.ellipse(p.x+54*z,p.y+33*z,15*z,8*z,.7,0,Math.PI*2);ctx.fill();
+    for(const q of [-1,1]){ctx.fillStyle='#704522';ctx.beginPath();ctx.arc(p.x+(q<0?43:65)*z,p.y+(q<0?26:44)*z,3*z,0,Math.PI*2);ctx.fill();}
+    G.drawEmoji(ctx,'🪝',p.x+65*z,p.y+13*z+Math.sin(t*2)*2*z,17*z);
+    ctx.restore();return 28*z;
   }
 
   // Open-air animal paddocks replace decorative houses. Individual rails and posts
