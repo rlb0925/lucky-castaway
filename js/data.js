@@ -43,9 +43,9 @@
     { id: 'barn', name: 'Cow Barn', icon: '🐄', product: 'milk', level: 4, cost: 300, feed: { corn: 1 }, time: 120, yield: 2, xp: 5, wall: '#fef3c7', roof: '#b91c1c', tile: [15, 15] },
     { id: 'guavaTree', name: 'Guava Tree', icon: '🍈', product: 'guava', level: 5, cost: 420, feed: {}, time: 180, yield: 3, xp: 6, type: 'fruitTree', tile: [10, 13] },
     { id: 'hive', name: 'Bee Hive', icon: '🐝', product: 'honey', level: 6, cost: 500, feed: { strawberry: 1 }, time: 180, yield: 2, xp: 6, wall: '#fbbf24', roof: '#92400e', tile: [9, 16] },
-    { id: 'coconutTree', name: 'Coconut Grove', icon: '🥥', product: 'coconut', level: 7, cost: 700, feed: {}, time: 210, yield: 3, xp: 7, type: 'fruitTree', tile: [3, 7] },
-    { id: 'papayaTree', name: 'Papaya Tree', icon: '🍈', product: 'papaya', level: 11, cost: 1200, feed: {}, time: 300, yield: 3, xp: 10, type: 'fruitTree', tile: [4, 5] },
-    { id: 'dragonTree', name: 'Dragon Fruit Trellis', icon: '🍉', product: 'dragonfruit', level: 12, cost: 1650, feed: {}, time: 360, yield: 3, xp: 12, type: 'fruitTree', tile: [6, 4] },
+    { id: 'coconutTree', name: 'Coconut Grove', icon: '🥥', product: 'coconut', level: 7, cost: 700, feed: {}, time: 210, yield: 3, xp: 7, type: 'fruitTree', tile: [2, 6] },
+    { id: 'papayaTree', name: 'Papaya Tree', icon: '🍈', product: 'papaya', level: 11, cost: 1200, feed: {}, time: 300, yield: 3, xp: 10, type: 'fruitTree', tile: [2, 11] },
+    { id: 'dragonTree', name: 'Dragon Fruit Trellis', icon: '🍉', product: 'dragonfruit', level: 12, cost: 1650, feed: {}, time: 360, yield: 3, xp: 12, type: 'fruitTree', tile: [4, 16] },
   ];
 
   // Non-crop items (from producers)
