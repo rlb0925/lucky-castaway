@@ -293,6 +293,7 @@
   G.ui.init();
   resize();
   showTitle();
+  requestAnimationFrame(frame);
 
   // offline support / installable app
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
