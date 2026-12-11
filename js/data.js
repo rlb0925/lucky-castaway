@@ -52,9 +52,14 @@
   ];
 
   // Farm plot expansion
-  D.maxPlots = 20;
+  D.maxPlots = 40;
   D.startPlots = 6;
   D.plotCost = (owned) => Math.round(40 * Math.pow(1.35, owned - D.startPlots) / 5) * 5;
+  // Two permanent land-development milestones add real usable farm space.
+  D.landExpansions = [
+    { id: 'southField', name: 'South Garden', level: 5, cost: 900, plots: 10, description: 'Clear the warm, sunny lower meadow for ten more crop beds.' },
+    { id: 'eastTerrace', name: 'East Terrace', level: 9, cost: 2600, plots: 10, description: 'Open a second fertile terrace with room for ten more crop beds.' },
+  ];
 
   // ---------- CAFE ----------
   D.dishes = [
