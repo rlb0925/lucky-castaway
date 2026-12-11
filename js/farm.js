@@ -980,105 +980,41 @@
     ctx.restore();return 25*z;
   }
   function drawFishingPier(ctx,p,z,t,alpha=1){
-    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(p.x,p.y);ctx.scale(1.2,1.18);ctx.translate(-p.x,-p.y);
-    // A proper resort-style timber jetty: broad boardwalk, railings, a roomy
-    // landing deck, mooring posts, safety ring and a little bobbing fishing boat.
-    const waterX=p.x-30*z, waterY=p.y-12*z;
-    const landX=p.x+80*z, landY=p.y+40*z;
-    const dx=landX-waterX,dy=landY-waterY;
-    const point=(q,side=0)=>({x:waterX+dx*q+side*(-dy/Math.hypot(dx,dy))*z*11,
-      y:waterY+dy*q+side*(dx/Math.hypot(dx,dy))*z*11});
-    // Water rings around the piles move continuously.
-    for(let k=0;k<3;k++){
-      const q=.08+k*.13, a=.35+.25*Math.sin(t*2.2+k);
-      const pt=point(q);
-      ctx.strokeStyle='rgba(220,250,255,'+a+')';ctx.lineWidth=1.5*z;
-      ctx.beginPath();ctx.ellipse(pt.x,pt.y+12*z,13*z+k*4*z,4*z+k*z,0,0,Math.PI*2);ctx.stroke();
-    }
-    // Heavy shadow and timber underside.
-    ctx.lineCap='round';ctx.strokeStyle='#4b2e1b';ctx.lineWidth=29*z;
-    ctx.beginPath();ctx.moveTo(waterX,waterY);ctx.lineTo(landX,landY);ctx.stroke();
-    // Deck planks with alternating warm tones.
-    ctx.strokeStyle='#b8793f';ctx.lineWidth=23*z;ctx.beginPath();ctx.moveTo(waterX,waterY-2*z);ctx.lineTo(landX,landY-2*z);ctx.stroke();
-    ctx.strokeStyle='#e5b879';ctx.lineWidth=17*z;ctx.beginPath();ctx.moveTo(waterX,waterY-3*z);ctx.lineTo(landX,landY-3*z);ctx.stroke();
-    for(let k=0;k<=12;k++){
-      const q=k/12,pt=point(q);
-      ctx.strokeStyle=k%2?'rgba(105,65,35,.55)':'rgba(255,239,197,.65)';
-      ctx.lineWidth=1.6*z;ctx.beginPath();ctx.moveTo(pt.x-8*z,pt.y-6*z);ctx.lineTo(pt.x+8*z,pt.y+6*z);ctx.stroke();
-    }
-    // Fine weathering, board seams and rope texture make the jetty feel salt-worn.
-    ctx.save();
-    for(let grain=0;grain<9;grain++){
-      const q=.12+grain*.095,pt=point(q);
-      ctx.strokeStyle=grain%2?'rgba(89,54,31,.28)':'rgba(255,235,193,.34)';
-      ctx.lineWidth=.8*z;
-      ctx.beginPath();ctx.moveTo(pt.x-6*z,pt.y-7*z);ctx.quadraticCurveTo(pt.x,pt.y-9*z,pt.x+7*z,pt.y-6*z);ctx.stroke();
-    }
-    const rope=point(.14,-.8);
-    ctx.strokeStyle='#b99a69';ctx.lineWidth=2.2*z;
-    for(let coil=0;coil<3;coil++){ctx.beginPath();ctx.ellipse(rope.x,rope.y+coil*2*z,5*z-coil*.7*z,2.2*z-coil*.25*z,-.25,0,Math.PI*2);ctx.stroke();}
+    ctx.save();ctx.globalAlpha*=alpha;
+    const waterX=p.x-42*z,waterY=p.y-10*z,landX=p.x+72*z,landY=p.y+34*z;
+    const dx=landX-waterX,dy=landY-waterY,len=Math.hypot(dx,dy);
+    const point=(q,side=0)=>({x:landX-dx*q+(-dy/len)*side*11*z,y:landY-dy*q+(dx/len)*side*11*z});
+    // Boat sits in the water beside the jetty, behind the timber structure.
+    const bx=waterX-47*z+Math.sin(t*.8)*2*z,by=waterY+29*z+Math.sin(t*1.7)*2*z;
+    ctx.save();ctx.translate(bx,by);ctx.rotate(Math.sin(t*1.25)*.035);
+    ctx.fillStyle='rgba(16,48,54,.18)';ctx.beginPath();ctx.ellipse(0,12*z,34*z,5*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#573a27';ctx.beginPath();ctx.moveTo(-30*z,-2*z);ctx.quadraticCurveTo(-20*z,13*z,22*z,10*z);ctx.lineTo(34*z,-3*z);ctx.quadraticCurveTo(2*z,3*z,-30*z,-2*z);ctx.fill();
+    ctx.fillStyle='#c58b52';ctx.beginPath();ctx.moveTo(-22*z,-4*z);ctx.lineTo(23*z,-4*z);ctx.lineTo(15*z,5*z);ctx.lineTo(-15*z,5*z);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#68472e';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(-2*z,-3*z);ctx.lineTo(-2*z,-22*z);ctx.stroke();
+    ctx.fillStyle='#fff0cf';ctx.beginPath();ctx.moveTo(0,-21*z);ctx.lineTo(13*z,-5*z);ctx.lineTo(0,-5*z);ctx.closePath();ctx.fill();
     ctx.restore();
-    // Piles and low handrails on both sides, with upright posts.
-    for(const side of [-1,1]){
-      const a=point(0,side),b=point(1,side);
-      ctx.strokeStyle='#704321';ctx.lineWidth=3*z;
-      ctx.beginPath();ctx.moveTo(a.x,a.y+8*z);ctx.lineTo(a.x,a.y+27*z);ctx.moveTo(b.x,b.y+8*z);ctx.lineTo(b.x,b.y+27*z);ctx.stroke();
-      ctx.strokeStyle='#8b572e';ctx.lineWidth=4*z;
-      ctx.beginPath();ctx.moveTo(a.x,a.y-13*z);ctx.lineTo(b.x,b.y-13*z);ctx.stroke();
-      for(let k=0;k<=5;k++){
-        const q=k/5,pt=point(q,side);
-        ctx.strokeStyle='#8b572e';ctx.lineWidth=3*z;
-        ctx.beginPath();ctx.moveTo(pt.x,pt.y-12*z);ctx.lineTo(pt.x,pt.y+2*z);ctx.stroke();
-        ctx.fillStyle='#e4b477';ctx.beginPath();ctx.arc(pt.x,pt.y-13*z,2.3*z,0,Math.PI*2);ctx.fill();
-      }
+    // Soft wake and gentle rings keep the boat connected to the water.
+    for(let q=0;q<3;q++){ctx.strokeStyle='rgba(225,250,246,'+(.32-q*.07)+')';ctx.lineWidth=1.3*z;ctx.beginPath();ctx.ellipse(bx-5*z,by+12*z,25*z+q*9*z,4*z+q*z,0,0,Math.PI*2);ctx.stroke();}
+    // A short, broad weathered boardwalk, with a shadowed underside and warm planks.
+    ctx.lineCap='round';ctx.strokeStyle='rgba(47,38,27,.25)';ctx.lineWidth=31*z;ctx.beginPath();ctx.moveTo(landX,landY+5*z);ctx.lineTo(waterX,waterY+5*z);ctx.stroke();
+    ctx.strokeStyle='#69462d';ctx.lineWidth=27*z;ctx.beginPath();ctx.moveTo(landX,landY);ctx.lineTo(waterX,waterY);ctx.stroke();
+    ctx.strokeStyle='#bd8750';ctx.lineWidth=22*z;ctx.beginPath();ctx.moveTo(landX,landY-2*z);ctx.lineTo(waterX,waterY-2*z);ctx.stroke();
+    ctx.strokeStyle='rgba(255,220,166,.48)';ctx.lineWidth=1.2*z;
+    for(let q=0;q<=9;q++){const pt=point(q/9);ctx.beginPath();ctx.moveTo(pt.x-8*z,pt.y-7*z);ctx.lineTo(pt.x+8*z,pt.y+7*z);ctx.stroke();}
+    // A few sturdy mooring posts instead of a crowded railing.
+    for(const q of [0,.28,.58,.88])for(const side of [-1,1]){
+      const pt=point(q,side);ctx.strokeStyle='#55371f';ctx.lineWidth=4*z;ctx.beginPath();ctx.moveTo(pt.x,pt.y+8*z);ctx.lineTo(pt.x,pt.y-8*z);ctx.stroke();
+      ctx.fillStyle='#d6a56b';ctx.beginPath();ctx.ellipse(pt.x,pt.y-9*z,3*z,2*z,0,0,Math.PI*2);ctx.fill();
     }
-    // Short sea-grass strands cling to the shaded timber piles at the waterline.
-    for(const side of [-1,1]){
-      const pt=point(.42,side*.82);
-      ctx.strokeStyle='rgba(58,126,91,.72)';ctx.lineWidth=1.5*z;
-      for(let blade=0;blade<3;blade++){
-        ctx.beginPath();ctx.moveTo(pt.x+blade*2*z,pt.y+15*z);
-        ctx.quadraticCurveTo(pt.x+(blade-1)*4*z,pt.y+7*z,pt.x+(blade-1)*5*z+Math.sin(t*1.4+blade)*2*z,pt.y+2*z);ctx.stroke();
-      }
-    }
-    // Wider end platform with framed edges.
-    const deck=point(0);
-    ctx.fillStyle='#5b371f';ctx.beginPath();ctx.ellipse(deck.x,deck.y,35*z,25*z,-.45,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#d6a66b';ctx.beginPath();ctx.ellipse(deck.x,deck.y-3*z,31*z,21*z,-.45,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#f1d09b';ctx.lineWidth=2*z;ctx.beginPath();ctx.ellipse(deck.x,deck.y-3*z,25*z,16*z,-.45,0,Math.PI*2);ctx.stroke();
-    // Mooring bollards, ladder and life ring.
-    for(const side of [-1,1]){
-      const pt=point(.12,side*.8);
-      ctx.fillStyle='#68401f';ctx.beginPath();ctx.roundRect(pt.x-4*z,pt.y-8*z,8*z,13*z,2*z);ctx.fill();
-      ctx.fillStyle='#e7bd82';ctx.fillRect(pt.x-5*z,pt.y-8*z,10*z,3*z);
-    }
-    const ladder=point(.2,1.25);
-    ctx.strokeStyle='#65401f';ctx.lineWidth=2*z;
-    for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(ladder.x-5*z,ladder.y+k*5*z);ctx.lineTo(ladder.x+5*z,ladder.y+k*5*z);ctx.stroke();}
-    const ring=point(.72,-.1);
-    ctx.strokeStyle='#f8f1df';ctx.lineWidth=5*z;ctx.beginPath();ctx.arc(ring.x,ring.y-7*z,7*z,0,Math.PI*2);ctx.stroke();
-    ctx.strokeStyle='#ef5350';ctx.lineWidth=3*z;ctx.beginPath();ctx.arc(ring.x,ring.y-7*z,7*z,.4,2.3);ctx.stroke();
-    // Warm dock lanterns sway gently.
-    for(const q of [.28,.82]){
-      const pt=point(q,1.25),sway=Math.sin(t*2.4+q*5)*2*z;
-      ctx.strokeStyle='#704321';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(pt.x,pt.y);ctx.lineTo(pt.x+sway,pt.y-24*z);ctx.stroke();
-      ctx.fillStyle='rgba(255,215,125,.16)';ctx.beginPath();ctx.arc(pt.x+sway,pt.y-26*z,12*z,0,Math.PI*2);ctx.fill();
-      G.drawEmoji(ctx,'🏮',pt.x+sway,pt.y-26*z,15*z);
-    }
-    // Small fishing boat gently rocks beside the end of the jetty.
-    const boatX=waterX-48*z+Math.sin(t*.75)*3*z,boatY=waterY+25*z+Math.sin(t*1.8)*2*z;
-    ctx.save();ctx.translate(boatX,boatY);ctx.rotate(Math.sin(t*1.5)*.045);
-    ctx.fillStyle='#57351f';ctx.beginPath();ctx.moveTo(-27*z,-3*z);ctx.lineTo(28*z,-3*z);ctx.lineTo(17*z,10*z);ctx.lineTo(-18*z,10*z);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#e6a85e';ctx.beginPath();ctx.moveTo(-24*z,-5*z);ctx.lineTo(24*z,-5*z);ctx.lineTo(14*z,6*z);ctx.lineTo(-15*z,6*z);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='#68401f';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(0,-5*z);ctx.lineTo(0,-31*z);ctx.stroke();
-    ctx.fillStyle='#fff5d9';ctx.beginPath();ctx.moveTo(2*z,-29*z);ctx.lineTo(18*z,-10*z);ctx.lineTo(2*z,-10*z);ctx.closePath();ctx.fill();
-    ctx.restore();
-    // Fishing line and a bobber that dips with the swell.
-    const lineX=deck.x+4*z,lineY=deck.y-22*z;
-    ctx.strokeStyle='#65401f';ctx.lineWidth=1.4*z;ctx.beginPath();ctx.moveTo(lineX,lineY);ctx.quadraticCurveTo(lineX+25*z,lineY+15*z,lineX+38*z,lineY+28*z+Math.sin(t*3)*3*z);ctx.stroke();
-    ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(lineX+38*z,lineY+28*z+Math.sin(t*3)*3*z,3*z,0,Math.PI*2);ctx.fill();
-    if(Math.sin(t*3.2)>0.92){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2*z;ctx.beginPath();ctx.arc(lineX+38*z,lineY+28*z,8*z,0,Math.PI*2);ctx.stroke();}
-    ctx.restore();return 55*z;
+    // Rounded landing deck with a clean rope ring and a simple ladder.
+    ctx.fillStyle='#57391f';ctx.beginPath();ctx.ellipse(waterX,waterY-2*z,31*z,22*z,-.36,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#d2a16a';ctx.beginPath();ctx.ellipse(waterX,waterY-5*z,27*z,18*z,-.36,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(255,231,190,.7)';ctx.lineWidth=1.5*z;ctx.beginPath();ctx.ellipse(waterX,waterY-5*z,22*z,14*z,-.36,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='#f7f0dd';ctx.lineWidth=4*z;ctx.beginPath();ctx.arc(waterX+12*z,waterY-10*z,6*z,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='#e45b4f';ctx.lineWidth=2*z;ctx.beginPath();ctx.arc(waterX+12*z,waterY-10*z,6*z,.4,2.5);ctx.stroke();
+    ctx.strokeStyle='#795331';ctx.lineWidth=2*z;
+    for(let q=0;q<4;q++){ctx.beginPath();ctx.moveTo(waterX-22*z,waterY+10*z+q*5*z);ctx.lineTo(waterX-11*z,waterY+10*z+q*5*z);ctx.stroke();}
+    ctx.restore();return 48*z;
   }
 
   // Open-air animal paddocks replace decorative houses. Individual rails and posts
