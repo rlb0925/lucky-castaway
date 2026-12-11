@@ -194,7 +194,7 @@
     // café sign on a freestanding timber post
     ctx.fillStyle='#8b4b27';G.rr(ctx,22,18,L.portrait?126:248,42,12);ctx.fill();
     ctx.fillStyle='#fff7df';ctx.font=`900 ${L.portrait?16:24}px system-ui`;ctx.textBaseline='middle';
-    ctx.fillText(L.portrait?'🌿 GARDEN RESTO BAR':'🌿 Isla Suerte Garden Resto & Bar',34,39);
+    ctx.fillText(L.portrait?'🌿 GARDEN BAR':'🌿 Isla Suerte Garden Resto & Bar',34,39);
     // stoves
     for (let i = 0; i < D.maxStoves; i++) {
       const sp = L.stoves[i];
