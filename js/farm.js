@@ -2,8 +2,10 @@
 (function () {
   const G = window.G;
   const D = G.DATA;
-  const TW = 64, TH = 32, N = 12;
-  const iso = (i, j) => ({ x: ((i - j) * TW) / 2, y: ((i + j) * TH) / 2 });
+  const TW = 64, TH = 32, N = 20, SHIFT = 4, ISLAND_CX = 9.5, ISLAND_CY = 9.5;
+  const iso = (i, j) => ({ x: ((i - SHIFT - (j - SHIFT)) * TW) / 2, y: ((i - SHIFT + j - SHIFT) * TH) / 2 });
+  const islandRadius = (level) => 9.25 + Math.min(1.5, Math.floor(Math.max(0, level - 1) / 3) * 0.5);
+  const insideIsland = (i, j, level) => Math.hypot(i - ISLAND_CX, j - ISLAND_CY) <= islandRadius(level);
 
   const Farm = (G.Farm = {
     cam: { x: 0, y: 176, zoom: 1 },
@@ -17,8 +19,8 @@
   for (let i = 0; i < N; i++) {
     kind[i] = [];
     for (let j = 0; j < N; j++) {
-      const d = Math.hypot(i - 5.5, j - 5.5) + Math.sin(i * 1.7 + j * 0.9) * 0.25;
-      kind[i][j] = d > 5.3 ? 'water' : d > 4.2 ? 'sand' : 'grass';
+      const d = Math.hypot(i - ISLAND_CX, j - ISLAND_CY) + Math.sin(i * 1.7 + j * 0.9) * 0.34 + Math.sin(i * .63 - j * .82) * .22;
+      kind[i][j] = d > 10.75 ? 'water' : d > 9.15 ? 'sand' : 'grass';
     }
   }
   const occ = {}; // "i,j" -> object
@@ -44,12 +46,14 @@
   const beachTiles = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (kind[i][j] === 'sand') beachTiles.push([i, j]);
   const walkable = [];
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (kind[i][j] !== 'water' && !occ[key(i, j)]) walkable.push([i, j]);
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (insideIsland(i,j,99) && kind[i][j] !== 'water' && !occ[key(i, j)]) walkable.push([i, j]);
+  const currentLevel = () => (G.state && G.state.level) || 1;
+  const openWalkable = () => walkable.filter(([i,j]) => insideIsland(i,j,currentLevel()));
 
   // people walking around the farm
   const avatar = { ...iso(5, 7.6), tx: null, ty: null, walk: 0, look: 1 };
   const V = D.villagers;
-  const walkers = Object.keys(V).map((id, k) => { const [i, j] = walkable[(k * 7 + 3) % walkable.length]; const p = iso(i, j); return { id, x: p.x, y: p.y, tx: p.x, ty: p.y, walk: 0, look: 1, wait: k }; });
+  const walkers = Object.keys(V).map((id, k) => { const [i, j] = openWalkable()[(k * 7 + 3) % openWalkable().length]; const p = iso(i, j); return { id, x: p.x, y: p.y, tx: p.x, ty: p.y, walk: 0, look: 1, wait: k }; });
   const villagerLines = {
     chief: ['The island is looking better every day!', 'Remember to check your tasks 📜', 'Our ancestors farmed this land for centuries.'],
     lola: ['My café needs fresh ingredients!', 'Customers love a full counter.', 'Cooking is just love you can eat!'],
@@ -59,7 +63,7 @@
 
   // ---------- camera ----------
   Farm.fit = (w, h) => {
-    const z = Math.min(w / (N * TW * 0.68), (h - 160) / (N * TH * 0.95));
+    const z = Math.min(w / (N * TW * 0.70), (h - 160) / (N * TH * 0.92));
     Farm.cam.zoom = G.clamp(z, 0.35, 2.2);
     Farm.cam.x = 0; Farm.cam.y = 176 - 10;
   };
@@ -96,7 +100,7 @@
       const dx = v.tx - v.x, dy = v.ty - v.y, d = Math.hypot(dx, dy);
       if (d < 2) {
         v.walk = 0; v.wait -= dt;
-        if (v.wait <= 0) { const [i, j] = G.choice(walkable); const p = iso(i, j); v.tx = p.x; v.ty = p.y; v.wait = G.rand(2, 6); }
+        if (v.wait <= 0) { const [i, j] = G.choice(openWalkable()); const p = iso(i, j); v.tx = p.x; v.ty = p.y; v.wait = G.rand(2, 6); }
       } else { const sp = Math.min(d, 40 * dt); v.x += (dx / d) * sp; v.y += (dy / d) * sp; v.walk += dt * 1.5; v.look = dx >= 0 ? 1 : -1; }
     });
     Farm.bubbles = Farm.bubbles.filter((b) => (b.t -= dt) > 0);
@@ -165,10 +169,22 @@
       ctx.stroke();
     }
     ctx.restore();
+    // Clip the tile ground to a softly irregular coastline so the island reads as one
+    // continuous landform rather than a square pile of blocks.
+    const coast = Farm.toScreen(iso(ISLAND_CX,ISLAND_CY).x,iso(ISLAND_CX,ISLAND_CY).y);
+    const coastR = islandRadius(G.state.level), coastRx = coastR * 45 * z, coastRy = coastR * 22.7 * z;
+    ctx.save();ctx.beginPath();
+    for(let q=0;q<64;q++){
+      const a=q/64*Math.PI*2;
+      const wobble=1+Math.sin(a*3+.4)*.035+Math.sin(a*5+1.2)*.018+Math.cos(a*7)*.012;
+      const px=coast.x+Math.cos(a)*coastRx*wobble,py=coast.y+Math.sin(a)*coastRy*wobble;
+      if(q===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.closePath();ctx.clip();
     const hw = (TW / 2) * z, hh = (TH / 2) * z;
     // island slab + foam
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-      if (kind[i][j] === 'water') continue;
+      if (kind[i][j] === 'water' || !insideIsland(i,j,G.state.level)) continue;
       const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
       if (kind[i][j] === 'sand') {
         ctx.fillStyle = `rgba(255,255,255,${0.25 + Math.sin(t * 2 + i + j) * 0.12})`;
@@ -178,7 +194,7 @@
       ctx.beginPath(); ctx.moveTo(p.x - hw, p.y); ctx.lineTo(p.x, p.y + hh); ctx.lineTo(p.x + hw, p.y); ctx.lineTo(p.x + hw, p.y + 10 * z); ctx.lineTo(p.x, p.y + hh + 10 * z); ctx.lineTo(p.x - hw, p.y + 10 * z); ctx.fill();
     }
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-      const k = kind[i][j]; if (k === 'water') continue;
+      const k = kind[i][j]; if (k === 'water' || !insideIsland(i,j,G.state.level)) continue;
       const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
       ctx.fillStyle = k === 'sand' ? ((i + j) % 2 ? '#f3d98b' : '#eed183') : ((i + j) % 2 ? '#6cc24a' : '#64b843');
       diamond(ctx, p.x, p.y, hw + 0.6, hh + 0.6); ctx.fill();
@@ -197,7 +213,7 @@
 
     // lush tropical island details: beach foam, flowering groundcover and winding sand paths
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-      if (kind[i][j] === 'water') continue;
+      if (kind[i][j] === 'water' || !insideIsland(i,j,G.state.level)) continue;
       const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
       const seed = (i * 17 + j * 31) % 11;
       if (kind[i][j] === 'sand') {
@@ -220,9 +236,10 @@
         ctx.restore();
       }
     }
-    // tiny shore crabs scuttle between shells on the actual beach tiles
-    for (let c = 0; c < Math.min(3, beachTiles.length); c++) {
-      const [ci, cj] = beachTiles[(c * 3 + 1) % beachTiles.length];
+    // tiny shore crabs scuttle between shells on the currently unlocked beach.
+    const activeBeachTiles = beachTiles.filter(([i,j]) => insideIsland(i,j,G.state.level));
+    for (let c = 0; c < Math.min(3, activeBeachTiles.length); c++) {
+      const [ci, cj] = activeBeachTiles[(c * 3 + 1) % activeBeachTiles.length];
       const p = Farm.toScreen(iso(ci + 0.18, cj + 0.18).x, iso(ci + 0.18, cj + 0.18).y);
       const cx = p.x + Math.sin(t * 0.9 + c * 2) * 4 * z;
       const cy = p.y - 3 * z + Math.cos(t * 1.2 + c) * 1.5 * z;
@@ -260,11 +277,12 @@
     plotTiles.forEach(([i, j], idx) => items.push({ d: i + j, f: () => drawPlot(ctx, idx, i, j, z, t, now) }));
     D.producers.forEach((p) => items.push({ d: p.tile[0] + p.tile[1] + 0.1, f: () => drawProducer(ctx, p, z, t, now) }));
     buildings.forEach((b) => items.push({ d: b.i + b.j + 0.1, f: () => drawBuilding(ctx, b, z, t) }));
-    palms.forEach((pl) => items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); G.drawPalm(ctx, p.x, p.y, 0.32 * z * pl.s, t, pl.lean); } }));
-    const depthOf = (o) => o.y / (TH / 2); // = i + j
+    palms.forEach((pl) => { if (insideIsland(pl.i,pl.j,s.level)) items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); G.drawPalm(ctx, p.x, p.y, 0.32 * z * pl.s, t, pl.lean); } }); });
+    const depthOf = (o) => o.y / (TH / 2) + SHIFT * 2; // preserve depth sorting after island expansion
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
     items.push({ d: depthOf(avatar) + 0.3, f: () => { const p = Farm.toScreen(avatar.x, avatar.y); G.drawPerson(ctx, p.x, p.y, 0.42 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, hat: true })); } });
     items.sort((a, b) => a.d - b.d).forEach((it) => it.f());
+    ctx.restore();
 
     // speech bubbles
     Farm.bubbles.forEach((b) => {
@@ -320,23 +338,20 @@
     const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
     const unlocked = G.state.level >= def.level;
     if (def.id === 'dock') {
-      // wooden pier into the water
-      ctx.save(); ctx.globalAlpha = st.owned ? 1 : 0.5;
-      ctx.fillStyle = '#8b5a2b';
-      ctx.beginPath(); ctx.moveTo(p.x - 8 * z, p.y); ctx.lineTo(p.x - 44 * z, p.y + 18 * z); ctx.lineTo(p.x - 36 * z, p.y + 22 * z); ctx.lineTo(p.x, p.y + 4 * z); ctx.fill();
-      ctx.restore();
       G.drawEmoji(ctx, '⛵', p.x - 50 * z, p.y + 10 * z + Math.sin(t * 2) * 2 * z, 26 * z, { alpha: st.owned ? 1 : 0.4 });
     }
     const alpha = st.owned ? 1 : unlocked ? 0.58 : 0.34;
     const H = (def.id === 'coop' || def.id === 'barn')
       ? drawAnimalPen(ctx, p, z, t, def.id, alpha)
+      : def.id === 'hive' ? drawApiary(ctx,p,z,t,alpha)
+      : def.id === 'dock' ? drawFishingPier(ctx,p,z,t,alpha)
       : hut(ctx, p.x, p.y, z, def.wall, def.roof, 1, alpha);
     if (st.owned && def.id === 'coop') {
-      drawChicken(ctx,p.x-12*z,p.y-2*z,z,t,0);
-      drawChicken(ctx,p.x+12*z,p.y+2*z,z,t,1);
-      drawChicken(ctx,p.x+2*z,p.y-9*z,z,t,2);
+      drawChicken(ctx,p.x-24*z,p.y-3*z,1.22*z,t,0);
+      drawChicken(ctx,p.x+22*z,p.y+5*z,1.18*z,t,1);
+      drawChicken(ctx,p.x+2*z,p.y-15*z,1.12*z,t,2);
     } else if (st.owned && def.id === 'barn') {
-      drawCow(ctx,p.x+2*z,p.y-2*z,z,t);
+      drawCow(ctx,p.x+2*z,p.y-4*z,1.22*z,t);
     } else if (st.owned && def.id === 'dock') {
       G.drawEmoji(ctx, '🎣', p.x + 14 * z, p.y - 8 * z, 16 * z);
     }
@@ -362,38 +377,83 @@
 
     if (b.id === 'cafe') {
       const built = s.cafe.built, unlocked = s.level >= D.areas.cafe.level;
-      const H = hut(ctx, p.x, p.y, z, built ? '#fde68a' : '#9ca3af', built ? '#e11d48' : '#6b7280', 1.35, built ? 1 : 0.7);
-      G.drawEmoji(ctx, built ? '☕' : '🚧', p.x, p.y - H - 6 * z + (built ? Math.sin(t * 3) * 2 * z : 0), 22 * z);
-      label(ctx, built ? 'Café' : unlocked ? 'Rebuild Café' : `🔒 Café Lv ${D.areas.cafe.level}`, p.x, p.y + 22 * z, z);
+      const H = drawGardenRestaurant(ctx,p,z,t,built?1:.58);
+      G.drawEmoji(ctx,built?'🍹':'🚧',p.x,p.y-H-8*z+(built?Math.sin(t*3)*3*z:0),22*z);
+      label(ctx,built?'Garden Resto & Bar':unlocked?'Build Garden Resto':`🔒 Resto Lv ${D.areas.cafe.level}`,p.x,p.y+27*z,z);
     }
     if (b.id === 'aqua') {
       const built = s.aqua.built, unlocked = s.level >= D.areas.aqua.level;
       // A broad, rounded natural lagoon with a sandy rim, shallow shelf and moving ripples.
       ctx.save();
-      ctx.fillStyle='#b9a06a';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,76*z,43*z,-.08,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle=built?'#27c6d7':'#7b8b82';ctx.beginPath();ctx.ellipse(p.x,p.y-2*z,67*z,36*z,-.08,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#b9a06a';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,94*z,54*z,-.08,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=built?'#27c6d7':'#7b8b82';ctx.beginPath();ctx.ellipse(p.x,p.y-2*z,84*z,47*z,-.08,0,Math.PI*2);ctx.fill();
       if(built){
-        const water=ctx.createLinearGradient(p.x-30*z,p.y-30*z,p.x+35*z,p.y+35*z);
+        const water=ctx.createLinearGradient(p.x-40*z,p.y-40*z,p.x+45*z,p.y+45*z);
         water.addColorStop(0,'#67e8f9');water.addColorStop(.55,'#0891b2');water.addColorStop(1,'#0e7490');
-        ctx.fillStyle=water;ctx.beginPath();ctx.ellipse(p.x,p.y-3*z,61*z,31*z,-.08,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=water;ctx.beginPath();ctx.ellipse(p.x,p.y-3*z,77*z,41*z,-.08,0,Math.PI*2);ctx.fill();
         ctx.save();ctx.strokeStyle='rgba(219,250,255,.65)';ctx.lineWidth=1.8*z;
-        for(let r=0;r<3;r++){ctx.beginPath();ctx.ellipse(p.x+Math.sin(t*.7+r)*9*z,p.y-5*z+r*9*z,24*z-r*4*z,5*z,0,0,Math.PI*2);ctx.stroke();}
+        for(let r=0;r<3;r++){ctx.beginPath();ctx.ellipse(p.x+Math.sin(t*.7+r)*12*z,p.y-5*z+r*12*z,32*z-r*5*z,6*z,0,0,Math.PI*2);ctx.stroke();}
         ctx.restore();
-        G.drawEmoji(ctx,'🐠',p.x+Math.sin(t*.7)*28*z,p.y-8*z+Math.cos(t)*7*z,20*z,{flip:Math.cos(t)>.0});
-        G.drawEmoji(ctx,'🐟',p.x-Math.sin(t*.55)*25*z,p.y+7*z+Math.cos(t*1.3)*5*z,17*z,{flip:Math.cos(t*.55)<0});
-        G.drawEmoji(ctx,'🐚',p.x-53*z,p.y+1*z,13*z);
+        G.drawEmoji(ctx,'🐠',p.x+Math.sin(t*.7)*38*z,p.y-8*z+Math.cos(t)*9*z,20*z,{flip:Math.cos(t)>.0});
+        G.drawEmoji(ctx,'🐟',p.x-Math.sin(t*.55)*35*z,p.y+7*z+Math.cos(t*1.3)*7*z,17*z,{flip:Math.cos(t*.55)<0});
+        G.drawEmoji(ctx,'🐚',p.x-76*z,p.y+1*z,15*z);
       }else G.drawEmoji(ctx,'🚧',p.x,p.y-7*z,22*z);
       ctx.restore();
-      label(ctx, built ? 'Lagoon' : unlocked ? 'Restore Lagoon' : `🔒 Lagoon Lv ${D.areas.aqua.level}`, p.x, p.y + 49 * z, z);
+      label(ctx, built ? 'Lagoon' : unlocked ? 'Restore Lagoon' : `🔒 Lagoon Lv ${D.areas.aqua.level}`, p.x, p.y + 66 * z, z);
     }
   }
 
+
+  function drawGardenRestaurant(ctx,p,z,t,alpha=1){
+    ctx.save();ctx.globalAlpha*=alpha;
+    // Wide landscaped patio, open to the sky, with timber pergola posts instead of a house.
+    ctx.fillStyle='rgba(40,55,28,.22)';ctx.beginPath();ctx.ellipse(p.x,p.y+13*z,72*z,35*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#c99558';ctx.beginPath();ctx.ellipse(p.x,p.y,68*z,31*z,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#7c4a2a';ctx.lineWidth=5*z;
+    for(const q of [-1,1]){ctx.beginPath();ctx.moveTo(p.x+q*52*z,p.y-5*z);ctx.lineTo(p.x+q*52*z,p.y-49*z);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(p.x-54*z,p.y-49*z);ctx.lineTo(p.x+54*z,p.y-49*z);ctx.stroke();
+    ctx.strokeStyle='#d6a66b';ctx.lineWidth=3*z;
+    for(let q=-2;q<=2;q++){ctx.beginPath();ctx.moveTo(p.x+q*20*z,p.y-49*z);ctx.lineTo(p.x+q*24*z,p.y-29*z);ctx.stroke();}
+    // Flower beds and tiny round bistro tables.
+    for(const q of [-1,1]){
+      ctx.fillStyle='#477c3c';ctx.beginPath();ctx.ellipse(p.x+q*58*z,p.y+5*z,12*z,7*z,0,0,Math.PI*2);ctx.fill();
+      G.drawEmoji(ctx,'🌺',p.x+q*58*z,p.y-1*z,13*z);
+    }
+    ctx.fillStyle='#704323';ctx.beginPath();ctx.ellipse(p.x-18*z,p.y-3*z,15*z,7*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#d6a66b';ctx.beginPath();ctx.ellipse(p.x-18*z,p.y-5*z,15*z,6*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#704323';ctx.beginPath();ctx.ellipse(p.x+22*z,p.y+8*z,13*z,6*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#d6a66b';ctx.beginPath();ctx.ellipse(p.x+22*z,p.y+6*z,13*z,5*z,0,0,Math.PI*2);ctx.fill();
+    G.drawEmoji(ctx,'🌿',p.x-36*z,p.y-31*z,18*z);
+    G.drawEmoji(ctx,'🏮',p.x+37*z,p.y-43*z+Math.sin(t*2)*2*z,13*z);
+    ctx.restore();return 55*z;
+  }
+
+  function drawApiary(ctx,p,z,t,alpha=1){
+    ctx.save();ctx.globalAlpha*=alpha;
+    ctx.fillStyle='#6f9d4f';ctx.beginPath();ctx.ellipse(p.x,p.y+5*z,43*z,22*z,0,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<3;i++){
+      const x=p.x+(i-1)*22*z,y=p.y+(i%2)*-7*z;
+      ctx.fillStyle='#80502d';G.rr(ctx,x-8*z,y-3*z,16*z,18*z,4*z);ctx.fill();
+      ctx.fillStyle=i===1?'#facc15':'#f5c15c';G.rr(ctx,x-9*z,y-12*z,18*z,11*z,4*z);ctx.fill();
+      ctx.fillStyle='#4b2d1c';ctx.beginPath();ctx.arc(x,y+5*z,2*z,0,Math.PI*2);ctx.fill();
+      G.drawEmoji(ctx,'🐝',x+Math.sin(t*2+i)*5*z,y-18*z+Math.cos(t*3+i)*3*z,12*z);
+    }
+    ctx.restore();return 25*z;
+  }
+  function drawFishingPier(ctx,p,z,t,alpha=1){
+    ctx.save();ctx.globalAlpha*=alpha;ctx.strokeStyle='#80502d';ctx.lineWidth=8*z;ctx.lineCap='round';
+    for(let i=0;i<4;i++){const x=p.x-38*z+i*24*z;ctx.beginPath();ctx.moveTo(x,p.y-4*z);ctx.lineTo(x+18*z,p.y+7*z);ctx.stroke();}
+    ctx.strokeStyle='#d6a66b';ctx.lineWidth=5*z;
+    for(let i=0;i<4;i++){const x=p.x-38*z+i*24*z;ctx.beginPath();ctx.moveTo(x,p.y-4*z);ctx.lineTo(x+18*z,p.y+7*z);ctx.stroke();}
+    G.drawEmoji(ctx,'🪝',p.x+38*z,p.y-14*z+Math.sin(t*2)*2*z,17*z);
+    ctx.restore();return 12*z;
+  }
 
   // Open-air animal paddocks replace decorative houses. Individual rails and posts
   // make the enclosure read as a real fenced pen at the game's isometric angle.
   function drawAnimalPen(ctx,p,z,t,type,alpha=1){
     ctx.save();ctx.globalAlpha*=alpha;
-    const rx=39*z,ry=20*z;
+    const rx=54*z,ry=29*z;
     ctx.fillStyle='#7caa55';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,rx,ry,0,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#8b5a2b';ctx.lineWidth=4*z;ctx.beginPath();ctx.ellipse(p.x,p.y,rx,ry,0,Math.PI,Math.PI*2);ctx.stroke();
     ctx.strokeStyle='#c58a4c';ctx.lineWidth=3*z;
@@ -417,7 +477,7 @@
     ctx.restore();
   }
   function drawCow(ctx,x,y,z,t){
-    const bob=Math.sin(t*2)*.8*z;
+    const bob=Math.sin(t*2.1)*1.2*z, tail=Math.sin(t*4.2)*5*z;
     ctx.save();ctx.translate(x,y+bob);ctx.scale(z,z);
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(0,0,17,10,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#374151';ctx.beginPath();ctx.ellipse(-7,-2,5,5,-.4,0,Math.PI*2);ctx.ellipse(8,3,4,5,.5,0,Math.PI*2);ctx.fill();
@@ -425,7 +485,7 @@
     ctx.fillStyle='#f3c4b8';ctx.beginPath();ctx.ellipse(14,-5,5,3,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.moveTo(6,-13);ctx.lineTo(2,-18);ctx.lineTo(10,-15);ctx.moveTo(16,-13);ctx.lineTo(21,-18);ctx.lineTo(19,-11);ctx.fill();
     ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(13,-9,1.2,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,7);ctx.lineTo(-9,13);ctx.moveTo(7,7);ctx.lineTo(7,13);ctx.moveTo(-16,-2);ctx.quadraticCurveTo(-23,-8,-19,-12);ctx.stroke();
+    ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,7);ctx.lineTo(-9,13);ctx.moveTo(7,7);ctx.lineTo(7,13);ctx.moveTo(-16,-2);ctx.quadraticCurveTo(-23+tail*.25,-8,-19+tail,-12+tail*.35);ctx.stroke();
     ctx.restore();
   }
 
@@ -460,11 +520,11 @@
     }
     // tiles
     const wpt = Farm.toWorld(sx, sy);
-    const fi = (wpt.y / (TH / 2) + wpt.x / (TW / 2)) / 2, fj = (wpt.y / (TH / 2) - wpt.x / (TW / 2)) / 2;
+    const fi = (wpt.y / (TH / 2) + wpt.x / (TW / 2)) / 2 + SHIFT, fj = (wpt.y / (TH / 2) - wpt.x / (TW / 2)) / 2 + SHIFT;
     const i = Math.round(fi), j = Math.round(fj);
     const o = occ[key(i, j)];
     if (o && o.type === 'plot') { walkTo(i, j); return tapPlot(o.idx, sx, sy); }
-    if (i >= 0 && j >= 0 && i < N && j < N && kind[i][j] !== 'water' && !o) walkTo(i, j);
+    if (i >= 0 && j >= 0 && i < N && j < N && kind[i][j] !== 'water' && insideIsland(i,j,s.level) && !o) walkTo(i, j);
   };
 
   function walkTo(i, j) { const p = iso(i + 0.45, j + 0.45); avatar.tx = p.x; avatar.ty = p.y; }

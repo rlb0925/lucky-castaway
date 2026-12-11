@@ -10,7 +10,7 @@
   // Tabs/areas and the level they unlock at
   D.areas = {
     farm: { level: 1 },
-    cafe: { level: 2, buildCost: 100, name: 'Beach Café' },
+    cafe: { level: 2, buildCost: 100, name: 'Garden Resto & Bar' },
     aqua: { level: 4, buildCost: 300, name: 'Lagoon Aquarium' },
   };
 
