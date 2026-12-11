@@ -34,6 +34,38 @@
     src.connect(f).connect(g).connect(a.destination);
     src.start(t);
   }
+  let musicTimer = null;
+  let nextStepAt = 0, musicStep = 0;
+  const melody = [76,79,83,88,83,79,76,72,74,79,81,86,81,79,74,71,72,76,79,84,79,76,72,67,69,74,76,81,76,74,69,67];
+  const bass = [48,55,52,59,45,52,48,55];
+  function musicNote(freq, at, dur, volume, wave) {
+    const a=ctx(); if(!a)return; const o=a.createOscillator(),g=a.createGain();
+    o.type=wave||'sine'; o.frequency.setValueAtTime(freq,at);
+    g.gain.setValueAtTime(.0001,at); g.gain.exponentialRampToValueAtTime(volume,at+.018); g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+    o.connect(g).connect(a.destination); o.start(at); o.stop(at+dur+.03);
+  }
+  function scheduleMusic(){
+    const a=ctx(); if(!a||(G.state&&G.state.settings&&G.state.settings.mute))return;
+    while(nextStepAt<a.currentTime+.22){
+      const step=musicStep%32,n=melody[step];
+      musicNote(440*Math.pow(2,(n-69)/12),nextStepAt,.22,.032,'triangle');
+      if(step%4===0){const b=bass[Math.floor(step/4)%bass.length];musicNote(440*Math.pow(2,(b-69)/12),nextStepAt,.48,.022,'sine');}
+      if(step%2===1){
+        const buf=a.createBuffer(1,Math.floor(a.sampleRate*.04),a.sampleRate),d=buf.getChannelData(0);
+        for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+        const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+        src.buffer=buf;f.type='highpass';f.frequency.value=5200;
+        g.gain.setValueAtTime(.0001,nextStepAt);g.gain.exponentialRampToValueAtTime(.007,nextStepAt+.008);g.gain.exponentialRampToValueAtTime(.0001,nextStepAt+.05);
+        src.connect(f).connect(g).connect(a.destination);src.start(nextStepAt);
+      }
+      nextStepAt+=.24;musicStep++;
+    }
+  }
+  function startMusic(){const a=ctx();if(!a)return;if(!musicTimer){nextStepAt=a.currentTime+.08;musicTimer=setInterval(scheduleMusic,90);}}
+  G.startMusic=startMusic;
+  G.stopMusic=()=>{if(musicTimer)clearInterval(musicTimer);musicTimer=null;};
+  G.setMusicEnabled=(enabled)=>{if(enabled)startMusic();else G.stopMusic();};
+
   const S = {
     tap: () => tone(620, 0.06, 'triangle', 0.07),
     plant: () => { tone(320, 0.12, 'triangle', 0.12, -120); noise(0.12, 0.05, 0, 600); },
@@ -55,5 +87,5 @@
     if (G.state && G.state.settings && G.state.settings.mute) return;
     try { S[n] && S[n](); } catch (e) { /* ignore */ }
   };
-  G.unlockAudio = () => ctx();
+  G.unlockAudio = () => { const a=ctx(); if(a&&!(G.state&&G.state.settings&&G.state.settings.mute))startMusic(); return a; };
 })();
