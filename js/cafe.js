@@ -57,7 +57,9 @@
       const order = inStock.length && Math.random() < 0.7 ? G.choice(inStock) : G.choice(unlockedDishes());
       const female = Math.random() < 0.5;
       Cafe.customers.push({ ti, side, order: order.id, state: 'in', x: L.door.x, y: L.door.y, patience: 60, max: 60, walk: 0,
-        look: { gender: female ? 'female' : 'male', skin: G.choice(G.SKINS), hair: G.choice(G.HAIRS), shirt: G.choice(G.SHIRTS) } });
+        look: { gender: female ? 'female' : 'male', skin: G.choice(G.SKINS), hair: G.choice(G.HAIRS), shirt: G.choice(G.SHIRTS),
+          bow: female && Math.random() < 0.42 ? G.choice(['#fb7185','#c084fc','#facc15']) : null,
+          bandana: !female && Math.random() < 0.38 ? G.choice(['#0f766e','#ea580c','#2563eb']) : null } });
     }
     for (let i = Cafe.customers.length - 1; i >= 0; i--) {
       const k = Cafe.customers[i];
@@ -270,6 +272,7 @@
       walk: seated ? 0 : k.walk, look: seated ? (k.side ? -1 : 1) : k.dir || -1, t, sit: seated,
       mood: k.angry ? 'angry' : k.happy || k.state === 'eat' ? 'joy' : k.state === 'wait' && k.patience < 20 ? 'sad' : 'happy',
       armL: k.state === 'eat' ? 1.6 + Math.sin(t * 9) * 0.3 : null,
+      armR: k.state === 'wait' ? 0.18 + Math.sin(t * 2.8 + k.ti) * 0.12 : k.state === 'in' ? 0.2 + Math.sin(k.walk * Math.PI * 2) * 0.45 : null,
     });
     const idleBob = seated ? Math.sin(t * 3.2 + k.ti * 2 + k.side) * 1.5 : 0;
     G.drawPerson(ctx, k.x, k.y + idleBob, 0.8, look);
