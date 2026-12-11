@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0891b2">
+  <meta name="description" content="Lucky Castaway — farm, run a beach café and raise fish on a tropical island.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lucky Castaway">
+  <title>Lucky Castaway: Island Farm, Café &amp; Fish</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-mode="title">
+  <canvas id="game"></canvas>
+
+  <!-- TITLE -->
+  <div id="screen-title" class="screen">
+    <div class="logo">
+      <div class="logo-top">🍀 Lucky</div>
+      <div class="logo-main">Castaway</div>
+      <div class="logo-sub">🌾 Farm · ☕ Café · 🐠 Lagoon</div>
+    </div>
+    <div class="title-buttons">
+      <button class="btn primary big" id="btn-continue">▶ Continue</button>
+      <button class="btn big" id="btn-new">✨ New Game</button>
+    </div>
+  </div>
+
+  <!-- CHARACTER CREATION -->
+  <div id="screen-create" class="screen hidden">
+    <div class="panel create">
+      <h2>Who are you?</h2>
+      <div class="pick-row">
+        <button class="pick" id="pick-male"><canvas id="pv-male" width="120" height="150"></canvas><span>Male</span></button>
+        <button class="pick" id="pick-female"><canvas id="pv-female" width="120" height="150"></canvas><span>Female</span></button>
+      </div>
+      <div class="opt-row"><span>Skin</span><div id="skins" class="swatches"></div></div>
+      <div class="opt-row"><span>Hair</span><div id="hairs" class="swatches"></div></div>
+      <input id="in-name" maxlength="14" placeholder="Your name" autocomplete="off">
+      <div class="row">
+        <button class="btn ghost" id="btn-back">Back</button>
+        <button class="btn primary" id="btn-start">Start the story ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORY -->
+  <div id="story-ui" class="hidden">
+    <button id="story-skip">Skip ⏭</button>
+    <div id="story-box">
+      <div id="story-name"></div>
+      <div id="story-text"></div>
+      <div id="story-next">▼ tap</div>
+    </div>
+  </div>
+
+  <!-- GAME HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="hud-avatar"><canvas id="hud-avatar-canvas" width="48" height="48"></canvas><span id="hud-level">1</span></div>
+      <div class="xpwrap">
+        <div id="hud-name"></div>
+        <div class="xpbar"><div id="hud-xp"></div><span id="hud-xptext"></span></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <button class="pill" id="hud-coins">🪙 <span>0</span></button>
+      <button class="pill" id="hud-gems">💎 <span>0</span></button>
+      <button class="icon-btn" id="btn-settings" aria-label="Settings">⚙️</button>
+    </div>
+  </div>
+  <div id="toolchip" class="hidden"></div>
+
+  <div id="actions" class="hidden"></div>
+  <nav id="tabs" class="hidden">
+    <button data-tab="farm"><span class="ti">🌾</span><span>Farm</span></button>
+    <button data-tab="cafe"><span class="ti">☕</span><span>Café</span></button>
+    <button data-tab="aqua"><span class="ti">🐠</span><span>Lagoon</span></button>
+    <button data-tab="quests"><span class="ti">📜</span><span>Tasks</span><b id="quest-badge" class="badge">0</b></button>
+    <button data-tab="storage"><span class="ti">📦</span><span>Barn</span></button>
+  </nav>
+
+  <!-- POPUPS -->
+  <div id="modal" class="hidden">
+    <div id="modal-sheet" class="sheet">
+      <div class="sheet-head"><h2 id="modal-title"></h2><button id="modal-x" aria-label="Close">✕</button></div>
+      <div id="modal-body"></div>
+      <div id="modal-foot"></div>
+    </div>
+  </div>
+  <div id="toasts"></div>
+
+  <script src="js/util.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/person.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/farm.js"></script>
+  <script src="js/cafe.js"></script>
+  <script src="js/aquarium.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

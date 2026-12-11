@@ -1,0 +1,454 @@
+/* Lucky Castaway - FARM (isometric island, crops, animals, villagers) */
+(function () {
+  const G = window.G;
+  const D = G.DATA;
+  const TW = 64, TH = 32, N = 12;
+  const iso = (i, j) => ({ x: ((i - j) * TW) / 2, y: ((i + j) * TH) / 2 });
+
+  const Farm = (G.Farm = {
+    cam: { x: 0, y: 176, zoom: 1 },
+    t: 0,
+    tool: null, // {type:'seed', id}
+    bubbles: [],
+  });
+
+  // ---------- map setup ----------
+  const kind = []; // 'water' | 'sand' | 'grass'
+  for (let i = 0; i < N; i++) {
+    kind[i] = [];
+    for (let j = 0; j < N; j++) {
+      const d = Math.hypot(i - 5.5, j - 5.5) + Math.sin(i * 1.7 + j * 0.9) * 0.25;
+      kind[i][j] = d > 5.3 ? 'water' : d > 4.2 ? 'sand' : 'grass';
+    }
+  }
+  const occ = {}; // "i,j" -> object
+  const key = (i, j) => i + ',' + j;
+
+  // plots: a 5x4 field, unlocked from the middle out
+  const plotTiles = [];
+  for (let i = 3; i <= 7; i++) for (let j = 3; j <= 6; j++) plotTiles.push([i, j]);
+  plotTiles.sort((a, b) => Math.hypot(a[0] - 4.6, a[1] - 4.4) - Math.hypot(b[0] - 4.6, b[1] - 4.4));
+  plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
+  D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
+  const buildings = [
+    { type: 'bld', id: 'cafe', i: 9, j: 6 },
+    { type: 'bld', id: 'aqua', i: 2, j: 6 },
+    { type: 'hut', i: 6, j: 1, wall: '#d6a35c', roof: '#a16207' },
+    { type: 'hut', i: 9, j: 2, wall: '#e0b874', roof: '#854d0e' },
+    { type: 'tent', i: 3, j: 1 },
+  ];
+  buildings.forEach((b) => (occ[key(b.i, b.j)] = b));
+  // palms on free sand
+  const rnd = G.seeded(42);
+  const palms = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    if (kind[i][j] === 'sand' && !occ[key(i, j)] && rnd() < 0.35) { const p = { type: 'palm', i, j, s: 0.8 + rnd() * 0.4, lean: (rnd() - 0.5) * 0.6 }; palms.push(p); occ[key(i, j)] = p; }
+  }
+  const walkable = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (kind[i][j] !== 'water' && !occ[key(i, j)]) walkable.push([i, j]);
+
+  // people walking around the farm
+  const avatar = { ...iso(5, 7.6), tx: null, ty: null, walk: 0, look: 1 };
+  const V = D.villagers;
+  const walkers = Object.keys(V).map((id, k) => { const [i, j] = walkable[(k * 7 + 3) % walkable.length]; const p = iso(i, j); return { id, x: p.x, y: p.y, tx: p.x, ty: p.y, walk: 0, look: 1, wait: k }; });
+  const villagerLines = {
+    chief: ['The island is looking better every day!', 'Remember to check your tasks 📜', 'Our ancestors farmed this land for centuries.'],
+    lola: ['My café needs fresh ingredients!', 'Customers love a full counter.', 'Cooking is just love you can eat!'],
+    tomas: ['The fish are biting today!', 'A happy lagoon is a rich lagoon.', 'Have you fed your fish?'],
+    kiko: ['Can I have a strawberry? 🍓', 'I saw a crab dancing!', 'You\'re the coolest castaway ever!'],
+  };
+
+  // ---------- camera ----------
+  Farm.fit = (w, h) => {
+    const z = Math.min(w / (N * TW * 0.68), (h - 160) / (N * TH * 0.95));
+    Farm.cam.zoom = G.clamp(z, 0.35, 2.2);
+    Farm.cam.x = 0; Farm.cam.y = 176 - 10;
+  };
+  Farm.toScreen = (wx, wy) => {
+    const { w, h } = G.main, c = Farm.cam;
+    return { x: (wx - c.x) * c.zoom + w / 2, y: (wy - c.y) * c.zoom + h / 2 };
+  };
+  Farm.toWorld = (sx, sy) => {
+    const { w, h } = G.main, c = Farm.cam;
+    return { x: (sx - w / 2) / c.zoom + c.x, y: (sy - h / 2) / c.zoom + c.y };
+  };
+  Farm.pan = (dx, dy) => {
+    const c = Farm.cam;
+    c.x = G.clamp(c.x - dx / c.zoom, -N * TW * 0.5, N * TW * 0.5);
+    c.y = G.clamp(c.y - dy / c.zoom, 0, N * TH);
+  };
+  Farm.zoomAt = (f, sx, sy) => {
+    const before = Farm.toWorld(sx, sy);
+    Farm.cam.zoom = G.clamp(Farm.cam.zoom * f, 0.35, 2.5);
+    const after = Farm.toWorld(sx, sy);
+    Farm.cam.x += before.x - after.x; Farm.cam.y += before.y - after.y;
+  };
+
+  // ---------- update ----------
+  Farm.update = (dt) => {
+    Farm.t += dt;
+    // avatar walking
+    if (avatar.tx != null) {
+      const dx = avatar.tx - avatar.x, dy = avatar.ty - avatar.y, d = Math.hypot(dx, dy);
+      if (d < 2) { avatar.tx = null; avatar.walk = 0; }
+      else { const sp = Math.min(d, 130 * dt); avatar.x += (dx / d) * sp; avatar.y += (dy / d) * sp; avatar.walk += dt * 2.2; avatar.look = dx >= 0 ? 1 : -1; }
+    }
+    walkers.forEach((v) => {
+      const dx = v.tx - v.x, dy = v.ty - v.y, d = Math.hypot(dx, dy);
+      if (d < 2) {
+        v.walk = 0; v.wait -= dt;
+        if (v.wait <= 0) { const [i, j] = G.choice(walkable); const p = iso(i, j); v.tx = p.x; v.ty = p.y; v.wait = G.rand(2, 6); }
+      } else { const sp = Math.min(d, 40 * dt); v.x += (dx / d) * sp; v.y += (dy / d) * sp; v.walk += dt * 1.5; v.look = dx >= 0 ? 1 : -1; }
+    });
+    Farm.bubbles = Farm.bubbles.filter((b) => (b.t -= dt) > 0);
+  };
+
+  // ---------- drawing ----------
+  function diamond(ctx, x, y, hw, hh) {
+    ctx.beginPath(); ctx.moveTo(x, y - hh); ctx.lineTo(x + hw, y); ctx.lineTo(x, y + hh); ctx.lineTo(x - hw, y); ctx.closePath();
+  }
+  function hut(ctx, sx, sy, z, wall, roof, size = 1, alpha = 1) {
+    const hw = TW * 0.36 * z * size, hh = TH * 0.36 * z * size, H = 30 * z * size;
+    ctx.save(); ctx.globalAlpha *= alpha;
+    ctx.fillStyle = shade(wall, -25);
+    ctx.beginPath(); ctx.moveTo(sx - hw, sy); ctx.lineTo(sx, sy + hh); ctx.lineTo(sx, sy + hh - H); ctx.lineTo(sx - hw, sy - H); ctx.fill();
+    ctx.fillStyle = wall;
+    ctx.beginPath(); ctx.moveTo(sx, sy + hh); ctx.lineTo(sx + hw, sy); ctx.lineTo(sx + hw, sy - H); ctx.lineTo(sx, sy + hh - H); ctx.fill();
+    // door
+    ctx.fillStyle = '#3f2a14';
+    ctx.beginPath(); ctx.moveTo(sx + hw * 0.3, sy + hh * 0.7); ctx.lineTo(sx + hw * 0.65, sy + hh * 0.35); ctx.lineTo(sx + hw * 0.65, sy + hh * 0.35 - H * 0.55); ctx.lineTo(sx + hw * 0.3, sy + hh * 0.7 - H * 0.55); ctx.fill();
+    const ax = sx, ay = sy - H - 26 * z * size;
+    ctx.fillStyle = shade(roof, -20);
+    ctx.beginPath(); ctx.moveTo(sx - hw - 5 * z, sy - H + 2 * z); ctx.lineTo(sx, sy + hh - H + 5 * z); ctx.lineTo(ax, ay); ctx.fill();
+    ctx.fillStyle = roof;
+    ctx.beginPath(); ctx.moveTo(sx, sy + hh - H + 5 * z); ctx.lineTo(sx + hw + 5 * z, sy - H + 2 * z); ctx.lineTo(ax, ay); ctx.fill();
+    ctx.restore();
+    return H + 26 * z * size;
+  }
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = G.clamp((n >> 16) + amt, 0, 255), g = G.clamp(((n >> 8) & 255) + amt, 0, 255), b = G.clamp((n & 255) + amt, 0, 255);
+    return `rgb(${r},${g},${b})`;
+  }
+  function label(ctx, text, x, y, z, bg = 'rgba(15,23,42,.75)') {
+    ctx.save();
+    const fs = G.clamp(12 * z, 9, 16);
+    ctx.font = `800 ${fs}px system-ui, sans-serif`;
+    const w = ctx.measureText(text).width + fs;
+    G.rr(ctx, x - w / 2, y - fs * 0.85, w, fs * 1.7, fs * 0.85); ctx.fillStyle = bg; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + 1);
+    ctx.restore();
+  }
+
+  Farm.draw = (ctx, w, h) => {
+    const s = G.state, z = Farm.cam.zoom, t = Farm.t, now = G.now();
+    // ocean
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#0891b2'); g.addColorStop(1, '#0e7490');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2;
+    for (let k = 0; k < 26; k++) {
+      const yy = ((k * 53 + t * 8) % (h + 40)) - 20, xx = ((k * 211) % w);
+      ctx.beginPath(); ctx.moveTo(xx, yy); ctx.quadraticCurveTo(xx + 15, yy - 5, xx + 30, yy); ctx.stroke();
+    }
+    const hw = (TW / 2) * z, hh = (TH / 2) * z;
+    // island slab + foam
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      if (kind[i][j] === 'water') continue;
+      const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+      if (kind[i][j] === 'sand') {
+        ctx.fillStyle = `rgba(255,255,255,${0.25 + Math.sin(t * 2 + i + j) * 0.12})`;
+        diamond(ctx, p.x, p.y + 4 * z, hw * 1.35, hh * 1.35); ctx.fill();
+      }
+      ctx.fillStyle = kind[i][j] === 'sand' ? '#c9a35b' : '#3f7d2c';
+      ctx.beginPath(); ctx.moveTo(p.x - hw, p.y); ctx.lineTo(p.x, p.y + hh); ctx.lineTo(p.x + hw, p.y); ctx.lineTo(p.x + hw, p.y + 10 * z); ctx.lineTo(p.x, p.y + hh + 10 * z); ctx.lineTo(p.x - hw, p.y + 10 * z); ctx.fill();
+    }
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const k = kind[i][j]; if (k === 'water') continue;
+      const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+      ctx.fillStyle = k === 'sand' ? ((i + j) % 2 ? '#f3d98b' : '#eed183') : ((i + j) % 2 ? '#6cc24a' : '#64b843');
+      diamond(ctx, p.x, p.y, hw + 0.6, hh + 0.6); ctx.fill();
+    }
+    // plots (flat soil)
+    plotTiles.forEach(([i, j], idx) => {
+      const plot = s.plots[idx];
+      const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+      if (!plot.owned) { ctx.fillStyle = '#4f8f35'; diamond(ctx, p.x, p.y, hw * 0.9, hh * 0.9); ctx.fill(); return; }
+      ctx.fillStyle = '#7a4a24'; diamond(ctx, p.x, p.y + 2 * z, hw * 0.88, hh * 0.88); ctx.fill();
+      ctx.fillStyle = plot.crop ? '#8b5a2b' : '#94643a'; diamond(ctx, p.x, p.y, hw * 0.86, hh * 0.86); ctx.fill();
+      ctx.strokeStyle = 'rgba(60,30,10,.35)'; ctx.lineWidth = Math.max(1, z * 1.5);
+      for (let f = -2; f <= 2; f++) { const o = f * 0.17; ctx.beginPath(); ctx.moveTo(p.x - hw * 0.43 + o * hw, p.y - hh * 0.43 - o * hh); ctx.lineTo(p.x + hw * 0.43 + o * hw, p.y + hh * 0.43 - o * hh); ctx.stroke(); }
+    });
+
+    // collect drawables
+    const items = [];
+    plotTiles.forEach(([i, j], idx) => items.push({ d: i + j, f: () => drawPlot(ctx, idx, i, j, z, t, now) }));
+    D.producers.forEach((p) => items.push({ d: p.tile[0] + p.tile[1] + 0.1, f: () => drawProducer(ctx, p, z, t, now) }));
+    buildings.forEach((b) => items.push({ d: b.i + b.j + 0.1, f: () => drawBuilding(ctx, b, z, t) }));
+    palms.forEach((pl) => items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); G.drawPalm(ctx, p.x, p.y, 0.32 * z * pl.s, t, pl.lean); } }));
+    const depthOf = (o) => o.y / (TH / 2); // = i + j
+    walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
+    items.push({ d: depthOf(avatar) + 0.3, f: () => { const p = Farm.toScreen(avatar.x, avatar.y); G.drawPerson(ctx, p.x, p.y, 0.42 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, hat: true })); } });
+    items.sort((a, b) => a.d - b.d).forEach((it) => it.f());
+
+    // speech bubbles
+    Farm.bubbles.forEach((b) => {
+      const p = Farm.toScreen(b.who.x, b.who.y);
+      label(ctx, b.text, p.x, p.y - 52 * z, Math.max(z, 0.9), 'rgba(255,255,255,.95)');
+      ctx.save(); ctx.font = `700 ${G.clamp(12 * Math.max(z, 0.9), 9, 16)}px system-ui`; ctx.fillStyle = '#1e293b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.text, p.x, p.y - 51 * z); ctx.restore();
+    });
+
+    // tutorial finger
+    if (G.statVal('harvest') === 0 && s.level === 1) {
+      const target = s.plots.findIndex((pl) => pl.owned && (!pl.crop || now >= pl.t));
+      if (target >= 0) {
+        const [i, j] = plotTiles[target]; const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+        G.drawEmoji(ctx, '👇', p.x, p.y - 40 * z - Math.abs(Math.sin(t * 4)) * 14, 34);
+      }
+    }
+  };
+
+  function drawPlot(ctx, idx, i, j, z, t, now) {
+    const plot = G.state.plots[idx];
+    const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+    if (!plot.owned) {
+      G.drawEmoji(ctx, (i * 3 + j) % 3 ? '🌿' : '🌳', p.x, p.y - 10 * z, 28 * z);
+      const next = G.state.plots.filter((x) => x.owned).length;
+      if (idx === next) label(ctx, `🪓 ${D.plotCost(next)}`, p.x, p.y - 30 * z, z);
+      return;
+    }
+    if (!plot.crop) return;
+    const c = D.crop(plot.crop);
+    const total = c.time * 1000, left = plot.t - now;
+    const prog = G.clamp(1 - left / total, 0, 1);
+    if (left <= 0) {
+      const bob = Math.sin(t * 4 + idx) * 2 * z;
+      [[-12, -2], [10, -4], [0, 6]].forEach(([dx, dy]) => G.drawEmoji(ctx, c.icon, p.x + dx * z, p.y + dy * z - 8 * z + bob, 22 * z));
+      if (Math.sin(t * 3 + idx * 2) > 0.7) G.drawEmoji(ctx, '✨', p.x + 14 * z, p.y - 22 * z, 14 * z);
+    } else {
+      const size = 0.35 + prog * 0.65;
+      ctx.fillStyle = '#2f9e44';
+      [[-12, -2], [10, -4], [0, 6], [-2, -8]].forEach(([dx, dy], k) => {
+        const x = p.x + dx * z, y = p.y + dy * z;
+        const sway = Math.sin(t * 2 + k + idx) * 1.5 * z;
+        ctx.beginPath(); ctx.ellipse(x - 3 * z * size + sway, y - 6 * z * size, 3 * z * size, 7 * z * size, -0.5, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x + 3 * z * size + sway, y - 6 * z * size, 3 * z * size, 7 * z * size, 0.5, 0, 7); ctx.fill();
+      });
+      if (prog > 0.6) G.drawEmoji(ctx, c.icon, p.x, p.y - 10 * z, 12 * z, { alpha: 0.85 });
+      G.bar(ctx, p.x, p.y - 26 * z, 34 * z, Math.max(5, 6 * z), prog);
+    }
+  }
+
+  function drawProducer(ctx, def, z, t, now) {
+    const st = G.state.producers[def.id];
+    const [i, j] = def.tile;
+    const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+    const unlocked = G.state.level >= def.level;
+    if (def.id === 'dock') {
+      // wooden pier into the water
+      ctx.save(); ctx.globalAlpha = st.owned ? 1 : 0.5;
+      ctx.fillStyle = '#8b5a2b';
+      ctx.beginPath(); ctx.moveTo(p.x - 8 * z, p.y); ctx.lineTo(p.x - 44 * z, p.y + 18 * z); ctx.lineTo(p.x - 36 * z, p.y + 22 * z); ctx.lineTo(p.x, p.y + 4 * z); ctx.fill();
+      ctx.restore();
+      G.drawEmoji(ctx, '⛵', p.x - 50 * z, p.y + 10 * z + Math.sin(t * 2) * 2 * z, 26 * z, { alpha: st.owned ? 1 : 0.4 });
+    }
+    const H = hut(ctx, p.x, p.y, z, def.wall, def.roof, 1, st.owned ? 1 : unlocked ? 0.55 : 0.3);
+    // animal wandering beside the building
+    if (st.owned) {
+      const a = t * 0.8 + i;
+      const ax = p.x + Math.cos(a) * 16 * z + 10 * z, ay = p.y + 10 * z + Math.sin(a) * 5 * z;
+      if (def.id !== 'dock') G.drawEmoji(ctx, def.icon, ax, ay - Math.abs(Math.sin(t * 6)) * 3 * z, 18 * z, { flip: Math.sin(a) > 0 });
+      else G.drawEmoji(ctx, '🎣', p.x + 14 * z, p.y - 8 * z, 16 * z);
+    }
+    const top = p.y - H - 8 * z;
+    if (!unlocked) return label(ctx, `🔒 Lv ${def.level}`, p.x, top, z);
+    if (!st.owned) return label(ctx, `🛒 ${def.cost}`, p.x, top, z, 'rgba(22,101,52,.85)');
+    if (!st.running) {
+      const feed = Object.keys(def.feed);
+      const txt = feed.length ? `Feed ${feed.map((k) => def.feed[k] + D.item(k).icon).join('')}` : `▶ Start`;
+      return label(ctx, txt, p.x, top + Math.sin(t * 3) * 2 * z, z, 'rgba(234,88,12,.9)');
+    }
+    const left = st.t - now;
+    if (left <= 0) {
+      G.drawEmoji(ctx, D.item(def.product).icon, p.x, top - 4 * z + Math.sin(t * 5) * 4 * z, 26 * z);
+    } else {
+      G.bar(ctx, p.x, top + 6 * z, 40 * z, Math.max(5, 6 * z), 1 - left / (def.time * 1000), '#facc15');
+    }
+  }
+
+  function drawBuilding(ctx, b, z, t) {
+    const p = Farm.toScreen(iso(b.i, b.j).x, iso(b.i, b.j).y);
+    const s = G.state;
+    if (b.type === 'hut') return hut(ctx, p.x, p.y, z, b.wall, b.roof, 0.9);
+    if (b.type === 'tent') return G.drawEmoji(ctx, '⛺', p.x, p.y - 12 * z, 38 * z);
+    if (b.id === 'cafe') {
+      const built = s.cafe.built, unlocked = s.level >= D.areas.cafe.level;
+      const H = hut(ctx, p.x, p.y, z, built ? '#fde68a' : '#9ca3af', built ? '#e11d48' : '#6b7280', 1.35, built ? 1 : 0.7);
+      G.drawEmoji(ctx, built ? '☕' : '🚧', p.x, p.y - H - 6 * z + (built ? Math.sin(t * 3) * 2 * z : 0), 22 * z);
+      label(ctx, built ? 'Café' : unlocked ? 'Rebuild Café' : `🔒 Café Lv ${D.areas.cafe.level}`, p.x, p.y + 22 * z, z);
+    }
+    if (b.id === 'aqua') {
+      const built = s.aqua.built, unlocked = s.level >= D.areas.aqua.level;
+      const hw = TW * 0.48 * z, hh = TH * 0.48 * z;
+      ctx.fillStyle = '#9ca3af'; diamond(ctx, p.x, p.y, hw, hh); ctx.fill();
+      ctx.fillStyle = built ? '#22d3ee' : '#78716c'; diamond(ctx, p.x, p.y + 1 * z, hw * 0.82, hh * 0.82); ctx.fill();
+      if (built) {
+        G.drawEmoji(ctx, '🐠', p.x + Math.sin(t) * 10 * z, p.y + Math.cos(t * 1.3) * 3 * z, 14 * z, { flip: Math.cos(t) > 0 });
+        G.drawEmoji(ctx, '🐟', p.x - Math.sin(t * 0.8) * 9 * z, p.y + 3 * z, 11 * z, { flip: Math.cos(t * 0.8) < 0 });
+      } else G.drawEmoji(ctx, '🚧', p.x, p.y - 8 * z, 20 * z);
+      label(ctx, built ? 'Lagoon' : unlocked ? 'Restore Lagoon' : `🔒 Lagoon Lv ${D.areas.aqua.level}`, p.x, p.y + 22 * z, z);
+    }
+  }
+
+  function drawWalker(ctx, v, z, t) {
+    const d = V[v.id];
+    const p = Farm.toScreen(v.x, v.y);
+    G.drawPerson(ctx, p.x, p.y, (v.id === 'kiko' ? 0.32 : 0.4) * z, {
+      gender: v.id === 'lola' ? 'female' : 'male', skin: d.skin, shirt: d.shirt, hair: d.hair,
+      walk: v.walk, look: v.look, t, feather: v.id === 'chief', apron: v.id === 'lola', hat: v.id === 'tomas',
+    });
+  }
+
+  // ---------- input ----------
+  Farm.onTap = (sx, sy) => {
+    const z = Farm.cam.zoom, s = G.state;
+    // villagers first (they are on top)
+    for (const v of walkers) {
+      const p = Farm.toScreen(v.x, v.y);
+      if (Math.abs(sx - p.x) < 14 * z + 6 && sy < p.y + 4 && sy > p.y - 46 * z) {
+        G.sfx('pop');
+        Farm.bubbles = Farm.bubbles.filter((b) => b.who !== v);
+        Farm.bubbles.push({ who: v, text: G.choice(villagerLines[v.id]), t: 3 });
+        return;
+      }
+    }
+    // tall buildings: check click on body
+    const tall = [...D.producers.map((p) => ({ i: p.tile[0], j: p.tile[1], f: () => tapProducer(p) })), ...buildings.filter((b) => b.type === 'bld').map((b) => ({ i: b.i, j: b.j, f: () => tapBuilding(b) }))];
+    tall.sort((a, b) => b.i + b.j - (a.i + a.j));
+    for (const o of tall) {
+      const p = Farm.toScreen(iso(o.i, o.j).x, iso(o.i, o.j).y);
+      if (Math.abs(sx - p.x) < 26 * z && sy < p.y + 14 * z && sy > p.y - 62 * z) { walkTo(o.i, o.j); return o.f(); }
+    }
+    // tiles
+    const wpt = Farm.toWorld(sx, sy);
+    const fi = (wpt.y / (TH / 2) + wpt.x / (TW / 2)) / 2, fj = (wpt.y / (TH / 2) - wpt.x / (TW / 2)) / 2;
+    const i = Math.round(fi), j = Math.round(fj);
+    const o = occ[key(i, j)];
+    if (o && o.type === 'plot') { walkTo(i, j); return tapPlot(o.idx, sx, sy); }
+    if (i >= 0 && j >= 0 && i < N && j < N && kind[i][j] !== 'water' && !o) walkTo(i, j);
+  };
+
+  function walkTo(i, j) { const p = iso(i + 0.45, j + 0.45); avatar.tx = p.x; avatar.ty = p.y; }
+
+  function tapPlot(idx, sx, sy) {
+    const s = G.state, plot = s.plots[idx], now = G.now();
+    if (!plot.owned) {
+      const owned = s.plots.filter((x) => x.owned).length;
+      const cost = D.plotCost(owned);
+      return G.ui.confirm('Clear Land', `<div class="big-emoji">🪓🌿</div>Clear these bushes to make a new farm plot?`, `Clear for ${G.fmt(cost)} 🪙`, () => {
+        if (!G.spendCoins(cost)) return;
+        plot.owned = true; G.sfx('harvest'); G.fx.burst(sx, sy, '🌿', 8); G.track('buy', 'plot'); G.addXP(2);
+      });
+    }
+    if (!plot.crop) {
+      if (Farm.tool && Farm.tool.type === 'seed') return plant(idx, Farm.tool.id, sx, sy);
+      return G.ui.seedPicker((id) => { plant(idx, id, sx, sy); Farm.setTool({ type: 'seed', id }); });
+    }
+    const c = D.crop(plot.crop);
+    if (now >= plot.t) {
+      plot.crop = null;
+      G.addItem(c.id, c.yield);
+      G.track('harvest', c.id, c.yield);
+      G.sfx('harvest');
+      G.fx.burst(sx, sy - 10, c.icon, 4, 18);
+      G.fx.float(sx, sy - 30, `+${c.yield} ${c.icon}`, '#fff');
+      G.fx.float(sx + 30, sy - 10, `+${c.xp} XP`, '#a5f3fc', 14);
+      G.addXP(c.xp);
+      return;
+    }
+    G.ui.timerModal(c.icon, c.name, plot.t, () => { plot.t = G.now(); });
+  }
+
+  function plant(idx, id, sx, sy) {
+    const c = D.crop(id), plot = G.state.plots[idx];
+    if (!c || G.state.level < c.level) return;
+    if (!G.spendCoins(c.cost)) { Farm.setTool(null); return; }
+    plot.crop = id; plot.t = G.now() + c.time * 1000;
+    G.sfx('plant');
+    G.fx.float(sx, sy - 20, `-${c.cost} 🪙`, '#fde047', 14);
+  }
+
+  function tapProducer(def) {
+    const s = G.state, st = s.producers[def.id], now = G.now();
+    const p = Farm.toScreen(iso(def.tile[0], def.tile[1]).x, iso(def.tile[0], def.tile[1]).y);
+    if (s.level < def.level) { G.sfx('error'); return G.ui.toast(`${def.name} unlocks at level ${def.level}`); }
+    if (!st.owned) {
+      const feedTxt = Object.keys(def.feed).length ? `Feed: ${Object.keys(def.feed).map((k) => def.feed[k] + ' ' + D.item(k).icon).join(' + ')}` : 'No feed needed';
+      return G.ui.confirm(def.name, `<div class="big-emoji">${def.icon}</div>Produces <b>${def.yield} ${D.item(def.product).icon} ${D.item(def.product).name}</b> every ${G.fmtTime(def.time)}.<br>${feedTxt}`, `Build for ${G.fmt(def.cost)} 🪙`, () => {
+        if (!G.spendCoins(def.cost)) return;
+        st.owned = true; G.sfx('levelup'); G.fx.sparkle(p.x, p.y - 30, 12); G.track('buy', def.id); G.addXP(5);
+      });
+    }
+    if (!st.running) {
+      if (!G.hasItems(def.feed)) { G.sfx('error'); return G.ui.toast(`Need ${G.missingText(def.feed)} more to feed the ${def.name}. Grow some!`); }
+      G.takeItems(def.feed);
+      st.running = true; st.t = now + def.time * 1000;
+      G.sfx('plant'); G.fx.float(p.x, p.y - 50, def.id === 'dock' ? 'Nets cast!' : 'Yum!', '#fff', 16);
+      G.ui.refresh();
+      return;
+    }
+    if (now >= st.t) {
+      st.running = false;
+      const it = D.item(def.product);
+      G.addItem(def.product, def.yield);
+      G.track('collect', def.product, def.yield);
+      G.sfx('harvest'); G.fx.burst(p.x, p.y - 40, it.icon, 4, 20);
+      G.fx.float(p.x, p.y - 60, `+${def.yield} ${it.icon}`, '#fff');
+      G.addXP(def.xp);
+      return;
+    }
+    G.ui.timerModal(def.icon, def.name, st.t, () => { st.t = G.now(); });
+  }
+
+  function tapBuilding(b) {
+    if (b.id === 'cafe') G.main.switchTab('cafe');
+    if (b.id === 'aqua') G.main.switchTab('aqua');
+  }
+
+  Farm.setTool = (tool) => {
+    Farm.tool = tool;
+    const el = document.getElementById('toolchip');
+    if (!tool) { el.classList.add('hidden'); return; }
+    const c = D.crop(tool.id);
+    el.innerHTML = `${c.icon} Planting <b>${c.name}</b> — tap empty plots <button id="toolchip-x">✕</button>`;
+    el.classList.remove('hidden');
+    document.getElementById('toolchip-x').onclick = (e) => { e.stopPropagation(); Farm.setTool(null); };
+  };
+
+  Farm.harvestAll = () => {
+    const now = G.now(); let n = 0;
+    G.state.plots.forEach((pl, idx) => {
+      if (pl.owned && pl.crop && now >= pl.t) {
+        const [i, j] = plotTiles[idx]; const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+        tapPlot(idx, p.x, p.y); n++;
+      }
+    });
+    if (!n) G.ui.toast('Nothing is ready to harvest yet 🌱');
+  };
+  Farm.plantAll = (id) => {
+    const now = G.now(); let n = 0;
+    G.state.plots.forEach((pl, idx) => {
+      if (pl.owned && !pl.crop && G.state.coins >= D.crop(id).cost) {
+        const [i, j] = plotTiles[idx]; const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+        plant(idx, id, p.x, p.y); n++;
+      }
+    });
+    if (!n) G.ui.toast('No empty plots (or not enough coins)');
+  };
+
+  Farm.actions = () => [
+    { icon: '🌱', label: 'Seeds', f: () => G.ui.seedPicker((id) => Farm.setTool({ type: 'seed', id }), true) },
+    { icon: '🧺', label: 'Harvest All', level: 3, f: () => Farm.harvestAll() },
+    { icon: '🎯', label: 'Center', f: () => Farm.fit(G.main.w, G.main.h) },
+  ];
+})();
