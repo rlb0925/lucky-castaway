@@ -174,7 +174,7 @@
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     // Layered long-form swells create a continuous moving sea instead of scattered dashes.
     ctx.save();
-    for(let band=0;band<9;band++){
+    for(let band=0;band<6;band++){
       const baseY=h*(.12+band*.095), amp=3+(band%3)*2.2, wavelength= Math.max(90,w*.34+(band%4)*27);
       const drift=t*(9+band*1.7)*(band%2?1:-1);
       ctx.beginPath();
@@ -187,7 +187,7 @@
       ctx.lineWidth=band%3===0?2.2:1.4;ctx.globalAlpha=.55+.18*Math.sin(t*.55+band);ctx.stroke();
     }
     // Broad travelling wave crests roll diagonally across the surface.
-    for(let wave=0;wave<7;wave++){
+    for(let wave=0;wave<5;wave++){
       const phase=t*(.42+wave*.035)+wave*1.73;
       const x=((phase*105)%(w+220))-110;
       const y=h*(.16+(wave%5)*.145)+Math.sin(phase*.7)*8;
@@ -199,7 +199,7 @@
       ctx.globalAlpha*=.55;ctx.beginPath();ctx.moveTo(x-len*.45,y+4);ctx.quadraticCurveTo(x,y+1,x+len*.55,y+3);ctx.stroke();
     }
     // Small surface ripples drift at different speeds to suggest overlapping currents.
-    for (let k = 0; k < 38; k++) {
+    for (let k = 0; k < 22; k++) {
       const yy = ((k * 47 + t * (7 + k % 4)) % (h + 40)) - 20;
       const xx = ((k * 211 + t * (5 + k % 3)) % (w + 50)) - 25;
       const len = 12 + (k % 5) * 7, swell=Math.sin(t*1.3+k*1.7);
@@ -212,7 +212,7 @@
     ctx.restore();
     ctx.globalAlpha = 1;
     // Sunlit glints and soft drifting cloud reflections animate the open water.
-    for (let q = 0; q < 18; q++) {
+    for (let q = 0; q < 12; q++) {
       const x = ((q * 97 + t * (9 + q % 5)) % (w + 24)) - 12;
       const y = h * (.08 + (q % 7) * .105) + Math.sin(t * .8 + q * 1.7) * 5;
       const pulse = .18 + .28 * (.5 + .5 * Math.sin(t * 2.4 + q));
@@ -233,7 +233,7 @@
     // Fine moving caustics and soft reflected light give the open sea a more
     // layered, glassy surface without turning the water into noisy decoration.
     ctx.save();
-    for(let q=0;q<15;q++){
+    for(let q=0;q<10;q++){
       const phase=t*(.22+(q%4)*.045)+q*1.71;
       const x=((q*137+t*(4.5+q%3))%(w+100))-50;
       const y=h*(.11+(q%7)*.105)+Math.sin(phase)*7;
@@ -520,8 +520,8 @@
     // A soft moving shoreline glimmer follows the island edge without covering its trees.
     // Broken whitewater and shallow turquoise wash make the beach meet the sea organically.
     ctx.save();
-    for(let q=0;q<54;q++){
-      const a=(q/54)*Math.PI*2+t*.012;
+    for(let q=0;q<36;q++){
+      const a=(q/36)*Math.PI*2+t*.012;
       const wobble=1+Math.sin(a*3+.4)*.035+Math.sin(a*5+1.2)*.018+Math.cos(a*7)*.012;
       const rx=coastRx*wobble,ry=coastRy*wobble;
       const px=coast.x+Math.cos(a)*rx,py=coast.y+Math.sin(a)*ry;
@@ -805,7 +805,7 @@
 
     if (b.id === 'cafe') {
       const built = s.cafe.built, unlocked = s.level >= D.areas.cafe.level;
-      const beachAnchor = { x: p.x + 128*z, y: p.y + 12*z };
+      const beachAnchor = Farm.toScreen(iso(12.4, 13.7).x, iso(12.4, 13.7).y);
       drawBeachFront(ctx,beachAnchor,z,t,built?1:.7);
       const H = drawGardenRestaurant(ctx,p,z,t,built?1:.58);
       G.drawEmoji(ctx,built?'🍹':'🚧',p.x,p.y-H-8*z+(built?Math.sin(t*3)*3*z:0),22*z);
@@ -873,58 +873,53 @@
 
 
   function drawBeachFront(ctx,p,z,t,alpha=1){
-    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(0,28*z);ctx.translate(p.x,p.y);ctx.scale(.62,.82);ctx.translate(-p.x,-p.y);
-    // Broad southern cove: a sweeping stretch of sand with a broken, tide-shaped waterline.
-    ctx.fillStyle='rgba(24,53,37,.22)';ctx.beginPath();
-    ctx.moveTo(p.x-260*z,p.y+66*z);ctx.bezierCurveTo(p.x-202*z,p.y+12*z,p.x-78*z,p.y+5*z,p.x+18*z,p.y+30*z);
-    ctx.bezierCurveTo(p.x+142*z,p.y+42*z,p.x+245*z,p.y+63*z,p.x+257*z,p.y+104*z);
-    ctx.bezierCurveTo(p.x+270*z,p.y+145*z,p.x+177*z,p.y+169*z,p.x+62*z,p.y+158*z);
-    ctx.bezierCurveTo(p.x-74*z,p.y+153*z,p.x-213*z,p.y+128*z,p.x-260*z,p.y+66*z);ctx.fill();
-    ctx.fillStyle='#e8d29b';ctx.beginPath();
-    ctx.moveTo(p.x-270*z,p.y+55*z);ctx.bezierCurveTo(p.x-207*z,p.y+5*z,p.x-84*z,p.y+1*z,p.x+15*z,p.y+22*z);
-    ctx.bezierCurveTo(p.x+138*z,p.y+34*z,p.x+246*z,p.y+54*z,p.x+265*z,p.y+98*z);
-    ctx.bezierCurveTo(p.x+282*z,p.y+139*z,p.x+184*z,p.y+161*z,p.x+65*z,p.y+149*z);
-    ctx.bezierCurveTo(p.x-80*z,p.y+145*z,p.x-224*z,p.y+119*z,p.x-270*z,p.y+55*z);ctx.closePath();ctx.fill();
-    // Wet sand and broken foam traces follow the curve of the bay.
-    ctx.strokeStyle='rgba(247,239,201,.9)';ctx.lineWidth=3*z;ctx.beginPath();
-    ctx.moveTo(p.x-254*z,p.y+54*z);ctx.bezierCurveTo(p.x-177*z,p.y+14*z,p.x-77*z,p.y+17*z,p.x+15*z,p.y+37*z);
-    ctx.bezierCurveTo(p.x+137*z,p.y+48*z,p.x+227*z,p.y+65*z,p.x+248*z,p.y+101*z);ctx.stroke();
-    ctx.strokeStyle='rgba(109,207,203,.55)';ctx.lineWidth=7*z;ctx.beginPath();
-    ctx.moveTo(p.x-249*z,p.y+47*z);ctx.bezierCurveTo(p.x-171*z,p.y+7*z,p.x-76*z,p.y+10*z,p.x+12*z,p.y+30*z);
-    ctx.bezierCurveTo(p.x+132*z,p.y+42*z,p.x+220*z,p.y+59*z,p.x+242*z,p.y+95*z);ctx.stroke();
-    // Wind-shaped dune grass, scattered shells, smooth stones and footprints.
-    for(let q=0;q<13;q++){
-      const x=p.x+(-225+q*37)*z,y=p.y+(92+Math.sin(q*.8)*36)*z;
-      ctx.strokeStyle=q%2?'#6d934f':'#8ca65b';ctx.lineWidth=1.7*z;ctx.lineCap='round';
-      for(let blade=0;blade<4;blade++){ctx.beginPath();ctx.moveTo(x+(blade-1.5)*2*z,y+4*z);ctx.quadraticCurveTo(x+(blade-1.5)*5*z,y-5*z,x+(blade-1.5)*7*z+Math.sin(t*1.3+q)*2*z,y-(11+(blade%2)*5)*z);ctx.stroke();}
-      if(q%3===0){ctx.fillStyle='#477b49';ctx.beginPath();ctx.ellipse(x+5*z,y+3*z,9*z,4*z,-.2,0,Math.PI*2);ctx.fill();}
-    }
-    for(let q=0;q<24;q++){
-      const x=p.x+(-220+(q*41%450))*z,y=p.y+(66+Math.sin(q*1.9)*58)*z;
-      if(q%3===0){ctx.fillStyle='rgba(255,247,220,.9)';ctx.beginPath();ctx.ellipse(x,y,3*z,1.8*z,.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(183,139,96,.55)';ctx.lineWidth=.8*z;ctx.beginPath();ctx.arc(x,y,2*z,Math.PI,Math.PI*2);ctx.stroke();}
-      else{ctx.fillStyle=q%2?'rgba(171,151,119,.6)':'rgba(255,255,236,.65)';ctx.beginPath();ctx.ellipse(x,y,3.5*z,2*z,q*.2,0,Math.PI*2);ctx.fill();}
-    }
-    for(let track=0;track<3;track++){const x=p.x+(-145+track*32)*z,y=p.y+(116+track*7)*z;for(let step=0;step<5;step++){ctx.fillStyle='rgba(156,126,86,.22)';ctx.beginPath();ctx.ellipse(x+step*8*z,y+Math.sin(step*.7+track)*3*z,1.5*z,2.5*z,.2,0,Math.PI*2);ctx.fill();}}
-    // Weathered driftwood at the high-tide line.
-    ctx.strokeStyle='#92704a';ctx.lineWidth=4*z;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x-183*z,p.y+111*z);ctx.quadraticCurveTo(p.x-151*z,p.y+96*z,p.x-119*z,p.y+105*z);ctx.moveTo(p.x-154*z,p.y+102*z);ctx.lineTo(p.x-166*z,p.y+91*z);ctx.stroke();
-    // Two shaded rest areas and four low timber loungers.
-    for(let q=0;q<2;q++){
-      const ux=p.x+(q?166:-32)*z,uy=p.y+(q?86:82)*z+Math.sin(t*1.05+q)*z;
-      ctx.strokeStyle='#76502f';ctx.lineWidth=3*z;ctx.beginPath();ctx.moveTo(ux,uy);ctx.lineTo(ux+2*z,uy+38*z);ctx.stroke();
-      ctx.fillStyle=q?'#f7e7c6':'#fff0cf';ctx.beginPath();ctx.moveTo(ux-31*z,uy);ctx.quadraticCurveTo(ux,uy-28*z,ux+32*z,uy);ctx.quadraticCurveTo(ux,uy+8*z,ux-31*z,uy);ctx.fill();
-      ctx.fillStyle=q?'#6ca9a0':'#e97862';ctx.beginPath();ctx.moveTo(ux-31*z,uy);ctx.quadraticCurveTo(ux-15*z,uy-19*z,ux,uy-14*z);ctx.lineTo(ux,uy+3*z);ctx.closePath();ctx.fill();
-    }
-    for(let q=0;q<4;q++){
-      const x=p.x+(-165+(q%2)*300)*z,y=p.y+(126-Math.floor(q/2)*27)*z;
-      ctx.save();ctx.translate(x,y);ctx.rotate(-.15+(q%2)*.08);
-      ctx.fillStyle='#805632';G.rr(ctx,-15*z,-3*z,31*z,5*z,2*z);ctx.fill();
-      ctx.fillStyle=q%2?'#88c5ba':'#efa27d';G.rr(ctx,-12*z,-7*z,25*z,4*z,2*z);ctx.fill();
-      ctx.strokeStyle='#704a2d';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(-11*z,2*z);ctx.lineTo(-14*z,10*z);ctx.moveTo(11*z,2*z);ctx.lineTo(14*z,10*z);ctx.stroke();ctx.restore();
-    }
-    G.drawPalm(ctx,p.x-218*z,p.y+72*z,.43*z,t,-.22);
-    G.drawPalm(ctx,p.x+214*z,p.y+91*z,.39*z,t,.18);
-    G.drawPalm(ctx,p.x-92*z,p.y+142*z,.32*z,t,-.12);
-    ctx.restore();
+    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(p.x,p.y);ctx.scale(z,z);
+    // An asymmetrical crescent cove sits on the southern shoreline, independent
+    // of the café footprint. Layered sand and shallow water replace the stamped oval.
+    const path=(off=0)=>{ctx.beginPath();ctx.moveTo(-224,18+off);
+      ctx.bezierCurveTo(-186,-17+off,-118,-34+off,-55,-26+off);
+      ctx.bezierCurveTo(10,-18+off,74,-2+off,133,18+off);
+      ctx.bezierCurveTo(181,36+off,211,64+off,198,91+off);
+      ctx.bezierCurveTo(185,119+off,119,132+off,48,120+off);
+      ctx.bezierCurveTo(-23,109+off,-98,127+off,-159,105+off);
+      ctx.bezierCurveTo(-207,88+off,-246,49+off,-224,18+off);ctx.closePath();};
+    ctx.fillStyle='rgba(30,55,37,.2)';path(9);ctx.fill();
+    const sand=ctx.createLinearGradient(-80,-24,80,125);
+    sand.addColorStop(0,'#e9d39f');sand.addColorStop(.48,'#f3dfb2');sand.addColorStop(1,'#d9bd82');
+    ctx.fillStyle=sand;path();ctx.fill();
+    ctx.strokeStyle='rgba(151,119,72,.22)';ctx.lineWidth=2.2;path(1);ctx.stroke();
+    ctx.fillStyle='rgba(75,190,184,.24)';ctx.beginPath();ctx.moveTo(-221,19);
+    ctx.bezierCurveTo(-182,-10,-119,-25,-57,-17);ctx.bezierCurveTo(7,-9,74,7,132,27);
+    ctx.bezierCurveTo(174,42,195,66,184,87);ctx.bezierCurveTo(147,69,111,61,64,56);
+    ctx.bezierCurveTo(-5,47,-73,61,-132,51);ctx.bezierCurveTo(-178,44,-211,36,-221,19);ctx.fill();
+    ctx.strokeStyle='rgba(255,250,224,.78)';ctx.lineWidth=3.1;ctx.beginPath();ctx.moveTo(-218,18);
+    ctx.bezierCurveTo(-180,-8,-119,-22,-58,-14);ctx.bezierCurveTo(8,-6,74,10,130,29);
+    ctx.bezierCurveTo(169,43,190,66,181,84);ctx.stroke();
+    // Broken foam ribbons breathe with the tide instead of forming a perfect ring.
+    for(let q=0;q<23;q++){const u=q/22,x=-211+u*390,y=13+Math.sin(u*Math.PI)*55+Math.sin(u*7+t*.55)*2.2,len=7+(q%4)*3;
+      ctx.globalAlpha=alpha*(.22+.13*(.5+.5*Math.sin(t*1.7+q)));ctx.strokeStyle=q%3===0?'#fffdf0':'#d9f7ed';ctx.lineWidth=q%4===0?2.2:1.15;
+      ctx.beginPath();ctx.moveTo(x-len,y);ctx.quadraticCurveTo(x,y-2.5,x+len,y+1);ctx.stroke();}
+    ctx.globalAlpha=alpha;
+    // Fine sand grain is sparse and clustered, not a field of identical dots.
+    for(let q=0;q<46;q++){const x=-194+((q*67)%365),y=7+((q*29)%103),r=.45+(q%3)*.28;
+      ctx.fillStyle=q%4===0?'rgba(255,249,222,.52)':'rgba(132,105,67,.17)';ctx.beginPath();ctx.ellipse(x,y,r*1.8,r,((q%5)-2)*.12,0,Math.PI*2);ctx.fill();}
+    // Pebbles and shells collect in little clusters above the wet line.
+    [[-177,54],[-168,60],[-160,55],[142,82],[151,87],[160,81],[-73,93],[-65,97]].forEach(([x,y],i)=>{
+      ctx.fillStyle=i%2?'#b9aa8b':'#d5c7a5';ctx.beginPath();ctx.ellipse(x,y,3.8+(i%2),2.2,.2*i,0,Math.PI*2);ctx.fill();
+      if(i===1||i===5){ctx.strokeStyle='rgba(151,115,76,.65)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,3,Math.PI,Math.PI*2);ctx.stroke();}});
+    // Dune vegetation grows along the upper edge in loose groups, leaving open sand.
+    for(const [gx,gy,scale] of [[-199,17,.9],[-155,-3,.72],[-105,-17,.82],[93,8,.8],[165,39,.9],[179,75,.72],[-130,105,.68]]){
+      ctx.save();ctx.translate(gx,gy);ctx.scale(scale,scale);ctx.fillStyle='rgba(47,83,48,.18)';
+      ctx.beginPath();ctx.ellipse(0,4,13,4,0,0,Math.PI*2);ctx.fill();
+      for(let blade=0;blade<5;blade++){const sway=Math.sin(t*1.15+gx*.03+blade)*2;ctx.strokeStyle=['#668e50','#789c58','#527e48'][blade%3];ctx.lineWidth=1.7;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo((blade-2)*2,4);ctx.quadraticCurveTo((blade-2)*4,-5,(blade-2)*5+sway,-13-(blade%2)*4);ctx.stroke();}ctx.restore();}
+    ctx.strokeStyle='#8a6845';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-116,88);ctx.quadraticCurveTo(-96,76,-78,84);ctx.moveTo(-96,81);ctx.lineTo(-106,70);ctx.stroke();
+    G.drawPalm(ctx,-205,57,.34,t,-.2);G.drawPalm(ctx,177,84,.31,t,.16);
+    // One modest shaded picnic nook, set well back from the waterline.
+    ctx.fillStyle='rgba(42,56,35,.16)';ctx.beginPath();ctx.ellipse(37,87,29,8,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#765033';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20,82);ctx.lineTo(22,57);ctx.moveTo(54,82);ctx.lineTo(52,57);ctx.stroke();
+    ctx.fillStyle='#d8b27b';ctx.beginPath();ctx.moveTo(12,59);ctx.quadraticCurveTo(37,40,62,59);ctx.lineTo(55,63);ctx.quadraticCurveTo(37,49,19,63);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#79502f';G.rr(ctx,24,83,27,5,2);ctx.fill();ctx.restore();
   }
 
   function drawGardenRestaurant(ctx,p,z,t,alpha=1){
