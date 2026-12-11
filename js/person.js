@@ -217,9 +217,18 @@
       else{ctx.moveTo(-6,0);ctx.quadraticCurveTo(0,-5.2,6,0);ctx.quadraticCurveTo(0,5.2,-6,0);}
       ctx.fill();
       const irisY=style==='droopy'||style==='sleepy'?1.5:0;
-      ctx.fillStyle=iris;ctx.beginPath();ctx.ellipse(gaze*.55,irisY,style==='round'?3.4:style==='monolid'?3.5:2.9,style==='round'?4.4:3.4,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#171827';ctx.beginPath();ctx.arc(gaze*.55,irisY+.8,1.7,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-1.2,-2,1.45,0,Math.PI*2);ctx.arc(1.8,1,0.7,0,Math.PI*2);ctx.fill();
+      const irisGrad=ctx.createRadialGradient(gaze*.55-1,irisY-1,0,gaze*.55,irisY,style==='round'?4.6:4);
+      irisGrad.addColorStop(0,'#fff0c7');irisGrad.addColorStop(.22,iris);irisGrad.addColorStop(1,'#342c36');
+      ctx.fillStyle=irisGrad;ctx.beginPath();ctx.ellipse(gaze*.55,irisY,style==='round'?3.5:style==='monolid'?3.6:3,style==='round'?4.5:3.5,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(34,30,39,.42)';ctx.lineWidth=.65;ctx.stroke();
+      ctx.fillStyle='#171827';ctx.beginPath();ctx.arc(gaze*.55,irisY+.8,1.8,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-1.25,-2.1,1.55,0,Math.PI*2);ctx.arc(1.9,1.1,.72,0,Math.PI*2);ctx.fill();
+      // Soft upper lash line gives the eyes a finished, expressive chibi shape.
+      ctx.strokeStyle=hair;ctx.lineWidth=style==='round'?1.05:1.35;ctx.lineCap='round';ctx.beginPath();
+      if(style==='droopy'||style==='sleepy'){ctx.moveTo(-5.5,-.5);ctx.quadraticCurveTo(0,-3.8,5.5,-.5);}
+      else{ctx.moveTo(-5.5,.2);ctx.quadraticCurveTo(0,-5.5,5.5,.2);}
+      ctx.stroke();
+      if(style==='cat'||style==='sparkle'){ctx.beginPath();ctx.moveTo(4.5,-2.2);ctx.lineTo(7,-5);ctx.stroke();}
       if(style==='monolid'||style==='droopy'||style==='sleepy'){ctx.strokeStyle=hair;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-5,-1.5);ctx.quadraticCurveTo(0,-4,5,-1.5);ctx.stroke();}
       if(style==='cat'){ctx.strokeStyle=hair;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(4,-1);ctx.lineTo(8,-4);ctx.stroke();}
       ctx.restore();
