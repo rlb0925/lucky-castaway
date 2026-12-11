@@ -641,13 +641,29 @@
       if (Math.sin(t * 3 + idx * 2) > 0.7) G.drawEmoji(ctx, '✨', p.x + 14 * z, p.y - 22 * z, 14 * z);
     } else {
       const size = 0.35 + prog * 0.65;
-      ctx.fillStyle = '#2f9e44';
-      [[-12, -2], [10, -4], [0, 6], [-2, -8]].forEach(([dx, dy], k) => {
-        const x = p.x + dx * z, y = p.y + dy * z;
-        const sway = Math.sin(t * 2 + k + idx) * 1.5 * z;
-        ctx.beginPath(); ctx.ellipse(x - 3 * z * size + sway, y - 6 * z * size, 3 * z * size, 7 * z * size, -0.5, 0, 7); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(x + 3 * z * size + sway, y - 6 * z * size, 3 * z * size, 7 * z * size, 0.5, 0, 7); ctx.fill();
+      const palettes = {
+        wheat: ['#789c3e','#b4a94f'], carrot: ['#4f963f','#7cbf50'], tomato: ['#287d3c','#63a94d'],
+        potato: ['#4c873b','#8dbb58'], coconut: ['#287849','#63a56a'], corn: ['#4b8b36','#a4bd4d'],
+        strawberry: ['#2e8747','#68b85a'], cacao: ['#276b43','#5d9b55'], pumpkin: ['#4b8d3b','#91b84b'],
+        pineapple: ['#387b37','#a5b94c'], grapes: ['#367c43','#76a94d'], banana: ['#397b3d','#8dbb4d'],
+        papaya: ['#267a3d','#75b84c'], dragonfruit: ['#317d45','#82b957'], lime: ['#347f3e','#9ac65a'],
+        passionfruit: ['#347b43','#8ebc5b']
+      };
+      const palette = palettes[plot.crop] || ['#2f8d45','#75b957'];
+      [[-12,-2],[10,-4],[0,6],[-2,-8]].forEach(([dx,dy],k)=>{
+        const x=p.x+dx*z,y=p.y+dy*z,sway=Math.sin(t*2+k+idx)*1.5*z;
+        const leafScale=size*(k===3?.78:1);
+        ctx.fillStyle=palette[k%2];
+        ctx.beginPath();ctx.ellipse(x-3*z*leafScale+sway,y-6*z*leafScale,3.2*z*leafScale,7.5*z*leafScale,-.5,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.ellipse(x+3*z*leafScale+sway,y-6*z*leafScale,3.2*z*leafScale,7.5*z*leafScale,.5,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(223,247,190,.35)';ctx.lineWidth=Math.max(.65,z*.65);
+        ctx.beginPath();ctx.moveTo(x+sway,y-1*z*leafScale);ctx.lineTo(x+sway,y-10*z*leafScale);ctx.stroke();
       });
+      if(prog>.48 && ['tomato','strawberry','pumpkin','papaya','dragonfruit'].includes(plot.crop)){
+        const fruitColor={tomato:'#e75a45',strawberry:'#e94b67',pumpkin:'#e88b35',papaya:'#f5a04a',dragonfruit:'#ed719b'}[plot.crop];
+        ctx.fillStyle=fruitColor;ctx.beginPath();ctx.arc(p.x+3*z,p.y-15*z,3.2*z*size,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#4e9a49';ctx.beginPath();ctx.ellipse(p.x+3*z,p.y-19*z,2*z,1*z,-.5,0,Math.PI*2);ctx.fill();
+      }
       if (prog > 0.6) G.drawEmoji(ctx, c.icon, p.x, p.y - 10 * z, 12 * z, { alpha: 0.85 });
       G.bar(ctx, p.x, p.y - 26 * z, 34 * z, Math.max(5, 6 * z), prog);
     }
