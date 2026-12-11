@@ -26,7 +26,7 @@
     // compact body with a clear waist and collar
     ctx.fillStyle=pants;G.rr(ctx,-9,-29,18,13,5);ctx.fill();
     ctx.fillStyle=shirt;G.rr(ctx,-13,-48,26,25,9);ctx.fill();
-    ctx.strokeStyle='rgba(62,43,48,.72)';ctx.lineWidth=1.8;G.rr(ctx,-13,-48,26,25,9);ctx.stroke();
+    ctx.strokeStyle='rgba(62,43,48,.38)';ctx.lineWidth=1.2;G.rr(ctx,-13,-48,26,25,9);ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.3)';G.rr(ctx,-9,-44,5,15,3);ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.moveTo(-5,-46);ctx.lineTo(0,-40);ctx.lineTo(5,-46);ctx.lineTo(2,-48);ctx.lineTo(0,-44);ctx.lineTo(-2,-48);ctx.closePath();ctx.fill();
     if(o.apron){ctx.fillStyle='#fff7e8';G.rr(ctx,-9,-43,18,19,4);ctx.fill();ctx.strokeStyle='#d7ad79';ctx.lineWidth=1.2;G.rr(ctx,-9,-43,18,19,4);ctx.stroke();ctx.fillStyle='#e8b86f';G.rr(ctx,-4,-32,8,5,2);ctx.fill();}
@@ -38,8 +38,8 @@
 
     // Face silhouette has soft cheeks and a tapered chin, not a round potato shape.
     ctx.save();ctx.rotate(headTilt);
-    ctx.fillStyle=skin;ctx.beginPath();ctx.moveTo(-24,-83);ctx.quadraticCurveTo(-25,-105,-10,-108);ctx.quadraticCurveTo(10,-112,23,-96);ctx.quadraticCurveTo(28,-81,19,-66);ctx.quadraticCurveTo(12,-54,0,-53);ctx.quadraticCurveTo(-14,-54,-21,-68);ctx.quadraticCurveTo(-27,-76,-24,-83);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='#704b40';ctx.lineWidth=2.2;ctx.stroke();
+    ctx.fillStyle=skin;ctx.beginPath();ctx.moveTo(-25,-84);ctx.bezierCurveTo(-27,-104,-16,-114,0,-114);ctx.bezierCurveTo(17,-114,27,-102,25,-84);ctx.bezierCurveTo(24,-64,13,-52,0,-52);ctx.bezierCurveTo(-14,-52,-24,-65,-25,-84);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(112,75,64,.72)';ctx.lineWidth=1.5;ctx.stroke();
     // ears and warm cheek highlights
     ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-23,-80,5,0,Math.PI*2);ctx.arc(23,-80,5,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(-10,-94,8,7,-.45,0,Math.PI*2);ctx.fill();
@@ -62,8 +62,8 @@
     }else if(o.mood==='joy'){
       ctx.strokeStyle='#553b3b';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(-9,-82,4.5,Math.PI,0);ctx.stroke();ctx.beginPath();ctx.arc(9,-82,4.5,Math.PI,0);ctx.stroke();
     }else{
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-9,-83,5.5,7,0,0,Math.PI*2);ctx.ellipse(9,-83,5.5,7,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#382536';ctx.beginPath();ctx.ellipse(-8,-82,3.2,4.8,0,0,Math.PI*2);ctx.ellipse(10,-82,3.2,4.8,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-9,-83,6.5,8.5,0,0,Math.PI*2);ctx.ellipse(9,-83,6.5,8.5,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#382536';ctx.beginPath();ctx.ellipse(-8,-82,3.8,5.4,0,0,Math.PI*2);ctx.ellipse(10,-82,3.8,5.4,0,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-9,-85,1.8,0,Math.PI*2);ctx.arc(9,-85,1.8,0,Math.PI*2);ctx.fill();
     }
     ctx.strokeStyle='#553b3b';ctx.lineWidth=2;
