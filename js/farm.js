@@ -331,9 +331,9 @@
       ctx.restore();
     };
     const ferryX=((t*10+240)%(w+220))-110;
-    drawPassingVessel(ferryX,h*.34,.72,'ferry',2.1);
+    drawPassingVessel(ferryX,h*.075,.72,'ferry',2.1);
     const launchX=w-(((t*15+80)%(w+180))-90);
-    drawPassingVessel(launchX,h*.16,.48,'launch',.7);
+    drawPassingVessel(launchX,h*.13,.48,'launch',.7);
 
     // Clip the tile ground to a softly irregular coastline so the island reads as one
     // continuous landform rather than a square pile of blocks.
@@ -559,6 +559,10 @@
       ctx.restore();
     });
 
+    // A closer outrigger passes across the open foreground water, fully visible
+    // in front of the shoreline instead of disappearing behind the island.
+    const nearBoatX=((t*21+120)%(w+190))-95;
+    drawPassingVessel(nearBoatX,h*.77,.64,'launch',4.4);
     // speech bubbles
     Farm.bubbles.forEach((b) => {
       const p = Farm.toScreen(b.who.x, b.who.y);
@@ -929,7 +933,7 @@
     return 23*z;
   }
   function drawChicken(ctx,x,y,z,t,seed){
-    const phase=t*7+seed*2,peck=Math.pow(Math.max(0,Math.sin(t*2.35+seed*1.7)),7)*5.5*z,bob=Math.sin(phase)*.9*z-peck*.16;
+    const phase=t*7+seed*2,peck=Math.pow(Math.max(0,Math.sin(t*2.35+seed*1.7)),7)*5.5*z,bob=Math.sin(phase)*.9*z+peck*.16;
     const wing=Math.sin(t*5+seed*3)*.42,step=Math.sin(t*8+seed)*1.4,scratch=Math.max(0,Math.sin(t*1.35+seed*2.2))*.9;
     ctx.save();ctx.translate(x,y+bob);ctx.scale(z,z);
     ctx.fillStyle='rgba(42,36,20,.16)';ctx.beginPath();ctx.ellipse(0,10,12,3,0,0,Math.PI*2);ctx.fill();
@@ -942,11 +946,11 @@
     ctx.fillStyle='rgba(228,206,178,.55)';ctx.beginPath();ctx.ellipse(5,-3,3.5,4,-.35,0,Math.PI*2);ctx.fill();
     ctx.save();ctx.translate(-2,-1);ctx.rotate(wing);ctx.fillStyle='#f1e5d2';ctx.beginPath();ctx.ellipse(-2,0,5,3.5,-.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d9cbb6';ctx.lineWidth=.7;ctx.stroke();ctx.restore();
     ctx.fillStyle='#fff8e9';ctx.beginPath();ctx.moveTo(-9,-2);ctx.lineTo(-15,-7+Math.sin(t*4+seed)*2);ctx.lineTo(-10,3);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#fff8e9';ctx.beginPath();ctx.arc(5,-7-peck,5.5,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#fca5a5';ctx.beginPath();ctx.arc(3,-13-peck,2,0,Math.PI*2);ctx.arc(7,-13-peck,2,0,Math.PI*2);ctx.arc(5,-15-peck,2,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.moveTo(10,-7-peck);ctx.lineTo(15,-5-peck);ctx.lineTo(10,-3-peck);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(7,-9-peck,1,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#d97706';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-3,6);ctx.lineTo(-3,10+step*.35);ctx.lineTo(-6,11+step*.35);ctx.moveTo(3,6);ctx.lineTo(3,10-step*.35);ctx.lineTo(6,11-step*.35);ctx.stroke();
+    ctx.fillStyle='#fff8e9';ctx.beginPath();ctx.arc(5,-7+peck,5.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fca5a5';ctx.beginPath();ctx.arc(3,-13+peck,2,0,Math.PI*2);ctx.arc(7,-13+peck,2,0,Math.PI*2);ctx.arc(5,-15+peck,2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.moveTo(10,-7+peck);ctx.lineTo(15,-5+peck);ctx.lineTo(10,-3+peck);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(7,-9+peck,1,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#d97706';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-3,6);ctx.lineTo(-3,10+step*.35);ctx.lineTo(-6,11+step*.35-scratch*2);ctx.moveTo(3,6);ctx.lineTo(3,10-step*.35);ctx.lineTo(6,11-step*.35);ctx.stroke();
     ctx.restore();
   }
   function drawCow(ctx,x,y,z,t){
@@ -963,7 +967,7 @@
     for(let leg=0;leg<4;leg++){const lx=-12+leg*8,phase=Math.sin(t*2.4+leg*Math.PI)*1.05;ctx.moveTo(lx,6);ctx.lineTo(lx+phase,12.5);}
     ctx.stroke();
     ctx.fillStyle='#574233';for(let leg=0;leg<4;leg++){const lx=-12+leg*8,phase=Math.sin(t*2.4+leg*Math.PI)*1.05;ctx.beginPath();ctx.ellipse(lx+phase,13,2.1,1.3,0,0,Math.PI*2);ctx.fill();}
-    ctx.save();ctx.translate(Math.sin(t*1.7)*.8,-Math.max(0,Math.sin(t*2.2))*1.3-graze*2.4);
+    ctx.save();ctx.translate(Math.sin(t*1.7)*.8,-Math.max(0,Math.sin(t*2.2))*1.3+graze*2.4);
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(11,-8,8,7,0,0,Math.PI*2);ctx.fill();
     // Soft ears and a little forelock add a more animal-like head silhouette.
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(4,-13,4.5,2.4,-.55,0,Math.PI*2);ctx.ellipse(19,-13,4.5,2.4,.55,0,Math.PI*2);ctx.fill();
