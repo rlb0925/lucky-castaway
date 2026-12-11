@@ -174,12 +174,38 @@
       const plot = s.plots[idx];
       const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
       if (!plot.owned) { ctx.fillStyle = '#4f8f35'; diamond(ctx, p.x, p.y, hw * 0.9, hh * 0.9); ctx.fill(); return; }
-      ctx.fillStyle = '#7a4a24'; diamond(ctx, p.x, p.y + 2 * z, hw * 0.88, hh * 0.88); ctx.fill();
-      ctx.fillStyle = plot.crop ? '#8b5a2b' : '#94643a'; diamond(ctx, p.x, p.y, hw * 0.86, hh * 0.86); ctx.fill();
+      ctx.fillStyle = '#65401f'; diamond(ctx, p.x, p.y + 3 * z, hw * 0.9, hh * 0.9); ctx.fill();
+      ctx.fillStyle = plot.crop ? '#8b5a2b' : '#a87543'; diamond(ctx, p.x, p.y, hw * 0.86, hh * 0.86); ctx.fill();
+      ctx.strokeStyle = 'rgba(245,205,143,.48)'; ctx.lineWidth = Math.max(1,z); for(let r=-1;r<=1;r++){ctx.beginPath();ctx.moveTo(p.x-hw*.48,p.y+r*hh*.22);ctx.lineTo(p.x+hw*.48,p.y+r*hh*.22);ctx.stroke();}
       ctx.strokeStyle = 'rgba(60,30,10,.35)'; ctx.lineWidth = Math.max(1, z * 1.5);
       for (let f = -2; f <= 2; f++) { const o = f * 0.17; ctx.beginPath(); ctx.moveTo(p.x - hw * 0.43 + o * hw, p.y - hh * 0.43 - o * hh); ctx.lineTo(p.x + hw * 0.43 + o * hw, p.y + hh * 0.43 - o * hh); ctx.stroke(); }
     });
 
+    // lush tropical island details: beach foam, flowering groundcover and winding sand paths
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      if (kind[i][j] === 'water') continue;
+      const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+      const seed = (i * 17 + j * 31) % 11;
+      if (kind[i][j] === 'sand') {
+        ctx.save(); ctx.globalAlpha = 0.22;
+        ctx.fillStyle = '#fff7d6';
+        for (let q = 0; q < 3; q++) {
+          const ox = (q - 1) * 9 * z, oy = ((seed + q) % 3 - 1) * 3 * z;
+          ctx.beginPath(); ctx.ellipse(p.x + ox, p.y + oy, 2.2 * z, 1.2 * z, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        if (seed < 2) { G.drawEmoji(ctx, seed ? '🐚' : '🪸', p.x + (seed ? 8 : -8) * z, p.y - 3 * z, 13 * z, { alpha: 0.72 }); }
+      } else if (!occ[key(i,j)] && seed < 3) {
+        const sway = Math.sin(t * 1.7 + i + j) * 1.2 * z;
+        ctx.save(); ctx.globalAlpha = 0.85;
+        ctx.fillStyle = seed === 0 ? '#f9a8d4' : seed === 1 ? '#fef08a' : '#c4b5fd';
+        for (let q = 0; q < 3; q++) {
+          ctx.beginPath(); ctx.arc(p.x + (q - 1) * 4 * z + sway, p.y - (4 + (q % 2) * 3) * z, 2.1 * z, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#eab308'; ctx.beginPath(); ctx.arc(p.x + sway, p.y - 5 * z, 1.5 * z, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
     // collect drawables
     const items = [];
     plotTiles.forEach(([i, j], idx) => items.push({ d: i + j, f: () => drawPlot(ctx, idx, i, j, z, t, now) }));

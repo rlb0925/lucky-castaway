@@ -124,32 +124,37 @@
     const s = G.state;
     const L = layout();
     const t = Cafe.t, now = G.now();
-    // sandy outside
-    ctx.fillStyle = '#7dd3fc'; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#fde68a'; ctx.fillRect(0, h * 0.45, w, h);
+    // open-air tropical beach café, with the sea and palms visible beyond the dining garden
+    const sea = ctx.createLinearGradient(0,0,0,h);
+    sea.addColorStop(0,'#38c7df'); sea.addColorStop(.48,'#8de0df'); sea.addColorStop(.49,'#f6d58c'); sea.addColorStop(1,'#e8b86f');
+    ctx.fillStyle=sea; ctx.fillRect(0,0,w,h);
+    ctx.save();
+    ctx.globalAlpha=.22; ctx.strokeStyle='#fff'; ctx.lineWidth=3;
+    for(let q=0;q<9;q++){const xx=((q*131+t*9)% (w+80))-40;ctx.beginPath();ctx.moveTo(xx,h*.34);ctx.quadraticCurveTo(xx+20,h*.34-4,xx+42,h*.34);ctx.stroke();}
+    ctx.restore();
     ctx.save();
     ctx.translate(L.ox, L.oy); ctx.scale(L.S, L.S);
-    // floor
-    ctx.fillStyle = '#c08552'; ctx.fillRect(0, L.wallY, L.W, L.H - L.wallY);
-    ctx.strokeStyle = 'rgba(90,50,20,.25)'; ctx.lineWidth = 2;
-    for (let y = L.wallY + 30; y < L.H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(L.W, y); ctx.stroke(); }
-    for (let y = L.wallY; y < L.H; y += 30) for (let x = ((y / 30) % 2) * 60; x < L.W; x += 120) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 30); ctx.stroke(); }
-    // back wall
-    ctx.fillStyle = '#fef3c7'; ctx.fillRect(0, 0, L.W, L.wallY);
-    ctx.fillStyle = '#fcd34d'; for (let x = 0; x < L.W; x += 40) ctx.fillRect(x, 0, 20, L.wallY);
-    ctx.fillStyle = '#92400e'; ctx.fillRect(0, L.wallY - 8, L.W, 10);
-    // window to the beach
-    const wx = L.portrait ? 150 : 600, wy = 20, ww = L.portrait ? 180 : 300, wh = L.portrait ? 70 : 90;
-    ctx.fillStyle = '#38bdf8'; ctx.fillRect(wx, wy, ww, wh * 0.6);
-    ctx.fillStyle = '#0284c7'; ctx.fillRect(wx, wy + wh * 0.6, ww, wh * 0.2);
-    ctx.fillStyle = '#fde68a'; ctx.fillRect(wx, wy + wh * 0.8, ww, wh * 0.2);
-    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 6; ctx.strokeRect(wx, wy, ww, wh);
-    G.drawEmoji(ctx, '🌴', wx + ww * 0.8, wy + wh * 0.55, 40);
-    // sign
-    ctx.fillStyle = '#e11d48'; G.rr(ctx, 20, 16, L.portrait ? 120 : 260, 46, 12); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = `900 ${L.portrait ? 17 : 26}px system-ui`; ctx.textBaseline = 'middle';
-    ctx.fillText(L.portrait ? '☕ CAFÉ' : '☕ Isla Suerte Café', 34, 40);
-
+    // garden floor with warm timber deck and soft grass border
+    ctx.fillStyle='#76b85b'; ctx.fillRect(0,0,L.W,L.H);
+    ctx.fillStyle='#c99558'; G.rr(ctx,12,L.wallY,L.W-24,L.H-L.wallY-8,24); ctx.fill();
+    ctx.fillStyle='rgba(255,236,190,.28)';
+    for(let y=L.wallY+22;y<L.H-10;y+=34){ctx.fillRect(22,y,L.W-44,3);}
+    // lush planted borders, lanterns and flowering tropical pots
+    for(let x=34;x<L.W-20;x+=Math.max(95,L.W/7)){
+      G.drawEmoji(ctx,'🪴',x,L.wallY-10,32);
+      G.drawEmoji(ctx,'🏮',x+25,L.wallY-42+Math.sin(t*2+x)*2,18);
+    }
+    // open pergola beams, no solid roof or enclosing walls
+    ctx.strokeStyle='#80502d';ctx.lineWidth=12;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(18,L.wallY+8);ctx.lineTo(18,18);ctx.moveTo(L.W-18,L.wallY+8);ctx.lineTo(L.W-18,18);ctx.moveTo(18,18);ctx.lineTo(L.W-18,18);ctx.stroke();
+    ctx.strokeStyle='rgba(255,245,210,.8)';ctx.lineWidth=5;
+    for(let x=34;x<L.W-20;x+=42){ctx.beginPath();ctx.moveTo(x,18);ctx.lineTo(x+12,L.wallY-6);ctx.stroke();}
+    G.drawEmoji(ctx,'🌴',L.W*.16,L.wallY*.55,66);
+    G.drawEmoji(ctx,'🌴',L.W*.84,L.wallY*.55,66,{flip:true});
+    // café sign on a freestanding timber post
+    ctx.fillStyle='#8b4b27';G.rr(ctx,22,18,L.portrait?126:248,42,12);ctx.fill();
+    ctx.fillStyle='#fff7df';ctx.font=`900 ${L.portrait?16:24}px system-ui`;ctx.textBaseline='middle';
+    ctx.fillText(L.portrait?'☕ BEACH CAFÉ':'☕ Isla Suerte Beach Café',34,39);
     // stoves
     for (let i = 0; i < D.maxStoves; i++) {
       const sp = L.stoves[i];
@@ -214,12 +219,31 @@
   };
 
   function table(ctx, x, y) {
-    ctx.fillStyle = '#7c2d12'; ctx.fillRect(x - 60, y - 6, 10, 26); ctx.fillRect(x + 50, y - 6, 10, 26); // chairs
-    ctx.fillStyle = '#a16207'; ctx.fillRect(x - 4, y - 10, 8, 30);
-    ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(x, y + 22, 44, 9, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x, y - 12, 44, 15, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(x, y - 12, 44, 15, 0, 0, Math.PI); ctx.fill();
-    ctx.fillStyle = '#fff'; for (let i = -40; i < 44; i += 16) ctx.fillRect(x + i, y - 12, 8, 6);
+    // round timber bistro table, visible legs, two chairs and a complete place setting
+    ctx.save();
+    ctx.fillStyle='rgba(48,35,20,.2)';ctx.beginPath();ctx.ellipse(x,y+28,58,13,0,0,Math.PI*2);ctx.fill();
+    // chair backs and seats sit behind the table edge
+    for(const side of [-1,1]){
+      const cx=x+side*57, cy=y+3;
+      ctx.fillStyle='#7b4728';G.rr(ctx,cx-13,cy-28,26,28,7);ctx.fill();
+      ctx.fillStyle='#c58a4b';G.rr(ctx,cx-13,cy-8,26,23,7);ctx.fill();
+      ctx.fillStyle='#6d3d22';ctx.fillRect(cx-10,cy+10,5,18);ctx.fillRect(cx+5,cy+10,5,18);
+    }
+    // pedestal and tabletop
+    ctx.fillStyle='#80502d';ctx.fillRect(x-5,y-2,10,28);
+    ctx.fillStyle='#6e4025';G.rr(ctx,x-49,y-25,98,17,9);ctx.fill();
+    ctx.fillStyle='#c58b50';G.rr(ctx,x-52,y-34,104,18,9);ctx.fill();
+    ctx.strokeStyle='rgba(255,238,196,.6)';ctx.lineWidth=2;
+    for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(x-36,y-30+k*3);ctx.lineTo(x+36,y-30+k*3);ctx.stroke();}
+    // plates, napkins, cutlery and a little vase
+    for(const side of [-1,1]){
+      const px=x+side*23, py=y-27;
+      ctx.fillStyle='#fffdf5';ctx.beginPath();ctx.ellipse(px,py,12,5,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#d8e4e0';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(px,py,8,3,0,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='#f8f1df';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px+15,py-5);ctx.lineTo(px+15,py+5);ctx.stroke();
+    }
+    G.drawEmoji(ctx,'🌺',x,y-38,13);
+    ctx.restore();
   }
 
   function drawCustomer(ctx, k, t) {
