@@ -86,9 +86,9 @@
     }else if(o.mood==='joy'){
       ctx.strokeStyle='#553b3b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-7,-79,3.5,Math.PI,0);ctx.stroke();ctx.beginPath();ctx.arc(7,-79,3.5,Math.PI,0);ctx.stroke();
     }else{
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-7,-79,3.6,4.8,0,0,Math.PI*2);ctx.ellipse(7,-79,3.6,4.8,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#382536';ctx.beginPath();ctx.ellipse(-6.5,-78,2.1,3.1,0,0,Math.PI*2);ctx.ellipse(7.5,-78,2.1,3.1,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-7.5,-81,1.2,0,Math.PI*2);ctx.arc(6.5,-81,1.2,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-7,-79,5.0,6.2,0,0,Math.PI*2);ctx.ellipse(7,-79,5.0,6.2,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#382536';ctx.beginPath();ctx.ellipse(-6.4,-78,2.9,4.0,0,0,Math.PI*2);ctx.ellipse(7.6,-78,2.9,4.0,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-7.7,-81.2,1.55,0,Math.PI*2);ctx.arc(6.3,-81.2,1.55,0,Math.PI*2);ctx.fill();
     }
     ctx.strokeStyle='#553b3b';ctx.lineWidth=1.5;
     if(o.mood==='angry'){line(-11,-88,-5,-86);line(11,-88,5,-86);}else{line(-10,-88,-5,-89);line(10,-88,5,-89);}
