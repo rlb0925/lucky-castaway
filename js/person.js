@@ -18,7 +18,8 @@
     const shirt = o.shirt || (g === 'male' ? '#3b82f6' : '#ec4899');
     const pants = o.pants || (g === 'male' ? '#1e3a5f' : '#334155');
     const sw = Math.sin((o.walk || 0) * Math.PI * 2);
-    const bob = o.walk ? Math.abs(sw) * -2 : 0;
+    const bob = o.walk ? Math.abs(sw) * -2 : Math.sin((o.t || 0) * 2.4 + (o.seed || 0)) * 0.8;
+    const breathe = Math.sin((o.t || 0) * 2.1 + (o.seed || 0)) * 0.7;
 
     ctx.save();
     ctx.translate(x, y);
@@ -32,6 +33,7 @@
       ctx.beginPath(); ctx.ellipse(0, 0, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
     }
     ctx.translate(0, bob);
+    ctx.translate(0, breathe);
 
     // legs
     if (!o.sit) {
@@ -61,7 +63,11 @@
     } else {
       G.rr(ctx, -12, -61, 24, 33, 7); ctx.fill();
     }
-    if (o.apron) { ctx.fillStyle = '#fff'; G.rr(ctx, -9, -50, 18, 22, 4); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,255,255,.28)';
+    ctx.beginPath(); ctx.moveTo(-7,-59); ctx.lineTo(0,-52); ctx.lineTo(7,-59); ctx.lineTo(3,-61); ctx.lineTo(0,-56); ctx.lineTo(-3,-61); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1; line(ctx, -9,-43,-9,-31); line(ctx,9,-43,9,-31);
+    if (o.apron) { ctx.fillStyle = '#fff'; G.rr(ctx, -9, -50, 18, 22, 4); ctx.fill(); ctx.fillStyle='#f5c77e'; G.rr(ctx,-5,-39,10,7,2); ctx.fill(); }
+    else { ctx.fillStyle='rgba(255,255,255,.35)'; G.rr(ctx,2,-43,6,7,2); ctx.fill(); }
     if (o.tie) {
       ctx.fillStyle = '#b91c1c';
       ctx.beginPath(); ctx.moveTo(0, -59); ctx.lineTo(4, -54); ctx.lineTo(0, -38); ctx.lineTo(-4, -54); ctx.closePath(); ctx.fill();
@@ -118,6 +124,8 @@
     }
 
     face(ctx, o.mood || 'happy', o.t || 0);
+    if (o.bow) { ctx.fillStyle=o.bow; ctx.beginPath(); ctx.moveTo(-15,-88); ctx.lineTo(-24,-94); ctx.lineTo(-23,-83); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(-15,-88); ctx.lineTo(-6,-94); ctx.lineTo(-7,-83); ctx.closePath(); ctx.fill(); ctx.fillStyle='#fff1f2'; ell(ctx,-15,-88,2,2); }
+    if (o.bandana) { ctx.fillStyle=o.bandana; ctx.fillRect(-16,-88,32,5); ctx.beginPath(); ctx.moveTo(12,-85); ctx.lineTo(20,-80); ctx.lineTo(13,-78); ctx.closePath(); ctx.fill(); }
     if (o.glasses) {
       ctx.fillStyle = '#111';
       G.rr(ctx, -12, -80, 10, 6, 2); ctx.fill();
@@ -154,7 +162,8 @@
       ctx.fillStyle = '#1f2937';
       ell(ctx, -6, -78, 1.8, 2.2); ell(ctx, 6, -78, 1.8, 2.2);
     } else {
-      ell(ctx, -5.5, -77, 2, 2.6); ell(ctx, 5.5, -77, 2, 2.6);
+      ell(ctx, -5.5, -77, 2.5, 3.1); ell(ctx, 5.5, -77, 2.5, 3.1);
+      ctx.fillStyle='#fff'; ell(ctx,-6.2,-78.2,.9,1.1); ell(ctx,4.8,-78.2,.9,1.1);
     }
     // brows
     if (mood === 'angry') {
