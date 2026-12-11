@@ -85,16 +85,50 @@
   };
   G.sfx=(name)=>{if(G.state&&G.state.settings&&G.state.settings.mute)return;try{S[name]&&S[name]();}catch(e){}};
   G.unlockAudio=()=>{const a=ctx();if(a&&musicOn&&!(G.state&&G.state.settings&&G.state.settings.mute))startMusic();return a;};
+  // Browser speech voices are device-provided. Cache them and choose a voice
+  // whose name strongly signals the requested gender before using a neutral fallback.
+  let voiceList=[];
+  const refreshVoices=()=>{try{voiceList=window.speechSynthesis.getVoices()||[];}catch(e){}};
+  if('speechSynthesis' in window){
+    refreshVoices();
+    window.speechSynthesis.onvoiceschanged=refreshVoices;
+  }
+  const voiceHints={
+    female:['samantha','ava','jenny','aria','zira','susan','karen','moira','tessa',' victoria','female','google us english'],
+    male:['guy','david','mark','daniel','james','tom','alex','fred','brian','eric','christopher','male','aaron']
+  };
+  function chooseVoice(gender){
+    refreshVoices();
+    const english=voiceList.filter(v=>/^en([_-]|$)/i.test(v.lang));
+    const pool=english.length?english:voiceList;
+    const hints=voiceHints[gender==='female'?'female':'male'];
+    let best=null,bestScore=-1;
+    for(const v of pool){
+      const name=(v.name||'').toLowerCase();
+      let score=0;
+      hints.forEach((hint,i)=>{if(name.includes(hint.trim()))score=Math.max(score,100-i);});
+      if(/natural|neural|premium|enhanced/.test(name))score+=12;
+      if(/online|google/.test(name))score+=4;
+      if(v.lang&&/^en-US/i.test(v.lang))score+=5;
+      if(v.default)score+=1;
+      if(score>bestScore){best=v;bestScore=score;}
+    }
+    return best;
+  }
   G.speak=(message,opts={})=>{
     if(!G.state||!G.state.settings||!G.state.settings.voice||!('speechSynthesis' in window)||!message)return;
     try{
-      window.speechSynthesis.cancel();
+      const synth=window.speechSynthesis;
+      synth.cancel();
+      const gender=opts.gender==='female'?'female':'male';
       const u=new SpeechSynthesisUtterance(String(message).slice(0,180));
-      u.lang='en-US';u.rate=opts.rate||.96;u.pitch=opts.pitch||1.08;u.volume=.82;
-      const voices=window.speechSynthesis.getVoices();
-      const preferred=voices.find(v=>/^en(-|_)/i.test(v.lang)&&/female|samantha|zira|aria|jenny/i.test(v.name))||voices.find(v=>/^en(-|_)/i.test(v.lang));
-      if(preferred)u.voice=preferred;
-      window.speechSynthesis.speak(u);
+      u.lang='en-US';
+      u.rate=opts.rate||(gender==='female'?.92:.90);
+      u.pitch=opts.pitch||(gender==='female'?1.12:.91);
+      u.volume=.9;
+      const selected=chooseVoice(gender);
+      if(selected){u.voice=selected;u.lang=selected.lang||'en-US';}
+      synth.speak(u);
     }catch(e){}
   };
 })();
