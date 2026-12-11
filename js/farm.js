@@ -532,14 +532,18 @@
     }
     ctx.restore();
 
-    // Wind-shaped grasses and tiny flower heads bring organic motion to open island ground.
+    // Wind-shaped grasses and tiny flower heads grow from actual grassy island tiles.
     ctx.save();
-    for(let tuft=0;tuft<34;tuft++){
-      const gx=w*.22+((tuft*97)%Math.max(1,w*.56)),gy=h*.28+((tuft*61)%Math.max(1,h*.48));
-      const sway=Math.sin(t*1.7+tuft*1.9)*2.4*z,scale=(.55+(tuft%4)*.12)*z;
-      ctx.globalAlpha=.32;ctx.strokeStyle=tuft%3?'#376f43':'#8eaa59';ctx.lineWidth=Math.max(.7,1.2*scale);
+    let tuft=0;
+    for(let gi=1;gi<N-1;gi++)for(let gj=1;gj<N-1;gj++){
+      if(kind[gi][gj]!=='grass'||occ[key(gi,gj)]||nearStructure(gi,gj))continue;
+      if(((gi*13+gj*7)%11)!==0)continue;
+      const gp=Farm.toScreen(iso(gi,gj).x,iso(gi,gj).y),gx=gp.x+((gi+gj)%3-1)*5*z,gy=gp.y+3*z;
+      const sway=Math.sin(t*1.7+gi*1.9+gj)*2.4*z,scale=(.55+((gi+gj)%4)*.12)*z;
+      ctx.globalAlpha=.3;ctx.strokeStyle=(gi+gj)%3?'#376f43':'#8eaa59';ctx.lineWidth=Math.max(.7,1.2*scale);
       for(let blade=0;blade<3;blade++){ctx.beginPath();ctx.moveTo(gx+(blade-1)*2*scale,gy);ctx.quadraticCurveTo(gx+(blade-1)*5*scale+sway*.4,gy-5*scale,gx+(blade-1)*7*scale+sway,gy-10*scale);ctx.stroke();}
-      if(tuft%7===0){ctx.fillStyle=tuft%2?'#f4c2a7':'#f6e6a2';ctx.beginPath();ctx.arc(gx+sway,gy-11*scale,1.7*scale,0,Math.PI*2);ctx.fill();}
+      if((gi+gj)%9===0){ctx.fillStyle=(gi+gj)%2?'#f4c2a7':'#f6e6a2';ctx.beginPath();ctx.arc(gx+sway,gy-11*scale,1.7*scale,0,Math.PI*2);ctx.fill();}
+      tuft++;
     }
     ctx.restore();
 
