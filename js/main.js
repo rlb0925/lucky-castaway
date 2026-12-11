@@ -228,7 +228,11 @@
 
   // ---------- main loop ----------
   let last = performance.now();
+  let lastFrameError = '';
   function frame(now) {
+    // Queue the next frame first so one unexpected renderer error cannot stop the game loop.
+    requestAnimationFrame(frame);
+    try {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     main.t += dt;
@@ -264,7 +268,12 @@
     ctx.restore();
     G.fx.draw(ctx, w, h);
     G.ui.flush();
-    requestAnimationFrame(frame);
+    lastFrameError = '';
+    } catch (error) {
+      const message = error && error.stack ? error.stack : String(error);
+      if (message !== lastFrameError) console.error('Lucky Castaway frame error:', error);
+      lastFrameError = message;
+    }
   }
   function renderCreatePreviewsOnly() {
     const p = G.draftPlayer;
@@ -284,7 +293,6 @@
   G.ui.init();
   resize();
   showTitle();
-  requestAnimationFrame(frame);
 
   // offline support / installable app
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
