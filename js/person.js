@@ -107,7 +107,7 @@
     if(o.mood==='sleep'||blink){
       ctx.strokeStyle='#553b3b';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(-7,-77,4.6,Math.PI+.12,.88*Math.PI);ctx.stroke();ctx.beginPath();ctx.arc(7,-77,4.6,Math.PI+.12,.88*Math.PI);ctx.stroke();
     }else{
-      const eyeH=o.mood==='shock'?7.4:6.7;
+      const eyeH=(o.mood==='shock'||o.mood==='excited')?7.5:o.mood==='tired'?4.8:6.7;
       ctx.fillStyle='#fffdf8';ctx.beginPath();ctx.ellipse(-7,-78,5.35,eyeH,0,0,Math.PI*2);ctx.ellipse(7,-78,5.35,eyeH,0,0,Math.PI*2);ctx.fill();
       ctx.fillStyle=o.eyeColor||'#493047';ctx.beginPath();ctx.ellipse(-6.4,-77,3.35,4.55,0,0,Math.PI*2);ctx.ellipse(7.6,-77,3.35,4.55,0,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#171827';ctx.beginPath();ctx.ellipse(-6.2,-76,1.9,3.0,0,0,Math.PI*2);ctx.ellipse(7.8,-76,1.9,3.0,0,0,Math.PI*2);ctx.fill();
@@ -117,18 +117,24 @@
     // Eyebrows sit above the eye line and move with the character's mood.
     ctx.strokeStyle='#553b3b';ctx.lineCap='round';ctx.lineWidth=2;
     if(o.mood==='angry'){line(-12,-87,-5,-84);line(12,-87,5,-84);}
-    else if(o.mood==='sad'){line(-12,-85,-5,-87);line(12,-87,5,-85);}
+    else if(o.mood==='sad'||o.mood==='worried'){line(-12,-85,-5,-88);line(12,-88,5,-85);}
+    else if(o.mood==='excited'||o.mood==='joy'){line(-12,-89,-5,-91);line(12,-91,5,-89);}
+    else if(o.mood==='curious'){line(-12,-88,-5,-86);line(12,-88,5,-86);}
     else{line(-11,-87,-5,-88);line(11,-88,5,-87);}
     // Tiny nose and soft cheek color add depth without cluttering the face.
     ctx.fillStyle='rgba(125,70,65,.55)';ctx.beginPath();ctx.ellipse(0,-70,1.15,.8,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='rgba(244,114,182,.34)';ctx.beginPath();ctx.ellipse(-13,-70,3.8,2.1,0,0,Math.PI*2);ctx.ellipse(13,-70,3.8,2.1,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#9b4b55';ctx.strokeStyle='#9b4b55';ctx.lineWidth=1.6;
     if(o.mood==='shock'){ctx.beginPath();ctx.ellipse(0,-64,2.8,4,0,0,Math.PI*2);ctx.fill();}
-    else if(o.mood==='sad'){ctx.beginPath();ctx.arc(0,-62,4,1.12*Math.PI,1.88*Math.PI);ctx.stroke();}
+    else if(o.mood==='sad'||o.mood==='worried'){ctx.beginPath();ctx.arc(0,-62,4,1.12*Math.PI,1.88*Math.PI);ctx.stroke();}
     else if(o.mood==='angry'){G.rr(ctx,-3,-66,6,2.7,1);ctx.fill();}
-    else if(o.mood==='sleep'){line(-2,-63,2,-63);}
-    else if(o.mood==='joy'){ctx.beginPath();ctx.ellipse(0,-64,5.3,3.5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fda4af';ctx.fillRect(-3,-62,6,1.2);}
+    else if(o.mood==='sleep'||o.mood==='tired'){line(-2,-63,2,-63);}
+    else if(o.mood==='joy'||o.mood==='excited'||o.mood==='love'){ctx.beginPath();ctx.ellipse(0,-64,o.mood==='excited'?6:5.3,3.5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fda4af';ctx.fillRect(-3,-62,6,1.2);}
+    else if(o.mood==='curious'){ctx.beginPath();ctx.arc(0,-63,2.4,Math.PI,Math.PI*2);ctx.stroke();}
     else{ctx.beginPath();ctx.moveTo(-4,-65);ctx.quadraticCurveTo(0,-60,4,-65);ctx.stroke();}
+    if(o.mood==='worried'||o.mood==='sad'){ctx.fillStyle='rgba(125,211,252,.9)';ctx.beginPath();ctx.ellipse(13,-69,1.5,3,0,0,Math.PI*2);ctx.fill();}
+    if(o.mood==='love'){ctx.fillStyle='#fb7185';ctx.font='7px sans-serif';ctx.fillText('♥',-16,-89);ctx.fillText('♥',10,-89);}
+    if(o.mood==='excited'){ctx.strokeStyle='#fbbf24';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-20,-91);ctx.lineTo(-24,-95);ctx.moveTo(20,-91);ctx.lineTo(24,-95);ctx.stroke();}
     if(o.bow){ctx.fillStyle=o.bow;ctx.beginPath();ctx.moveTo(-14,-94);ctx.lineTo(-24,-100);ctx.lineTo(-22,-87);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(-14,-94);ctx.lineTo(-4,-100);ctx.lineTo(-6,-87);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-14,-94,1.7,0,7);ctx.fill();}
     if(o.bandana){ctx.fillStyle=o.bandana;G.rr(ctx,-18,-91,36,5,2);ctx.fill();}
     ctx.restore();ctx.restore();
