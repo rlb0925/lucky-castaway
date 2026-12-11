@@ -26,29 +26,16 @@
   const occ = {}; // "i,j" -> object
   const key = (i, j) => i + ',' + j;
 
-  // Original 5x4 field remains in the same index order for existing saves.
-  // New ten-bed terraces are appended so crop ownership never shifts.
-  const plotTiles = [];
-  for (let i = 5; i <= 9; i++) for (let j = 4; j <= 7; j++) plotTiles.push([i, j]);
-  plotTiles.sort((a, b) => Math.hypot(a[0] - 7, a[1] - 5.5) - Math.hypot(b[0] - 7, b[1] - 5.5));
-  for (let i = 5; i <= 9; i++) for (let j = 8; j <= 9; j++) plotTiles.push([i, j]);
-  for (let i = 5; i <= 9; i++) plotTiles.push([i, 10]);
-  for (let i = 6; i <= 9; i++) plotTiles.push([i, 11]);
-  plotTiles.push([10, 9]);
-  // Ten Mangrove Reach beds are appended, preserving every existing plot index.
-  [[0,2],[19,15],[1,1],[16,19],[2,0],[18,0],[17,0],[19,2],[0,4],[18,18]].forEach(([i,j])=>plotTiles.push([i,j]));
-  // Fourth expansion beds are appended; older plot indexes remain intact.
-  [[14,19],[12,0],[14,0],[17,3],[3,2],[9,19],[3,0],[15,2],[5,1],[6,19]].forEach(([i,j])=>plotTiles.push([i,j]));
   plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
   const structureZones = [
     ...D.producers.map(p => ({i:p.tile[0],j:p.tile[1],r:2.25})),
-    {i:14,j:5,r:2.8}, {i:4,j:13,r:2.8},
+    {i:16,j:4,r:3.0}, {i:2,j:17,r:3.0},
   ];
   const nearStructure = (i,j) => structureZones.some(o => Math.hypot(i-o.i,j-o.j) < o.r);
   const buildings = [
-    { type: 'bld', id: 'cafe', i: 14, j: 5 },
-    { type: 'bld', id: 'aqua', i: 4, j: 13 },
+    { type: 'bld', id: 'cafe', i: 16, j: 4 },
+    { type: 'bld', id: 'aqua', i: 2, j: 17 },
   ];
   buildings.forEach((b) => (occ[key(b.i, b.j)] = b));
   // palms on free sand
@@ -353,7 +340,7 @@
     // Clip the tile ground to a softly irregular coastline so the island reads as one
     // continuous landform rather than a square pile of blocks.
     const coast = Farm.toScreen(iso(ISLAND_CX,ISLAND_CY).x,iso(ISLAND_CX,ISLAND_CY).y);
-    const coastR = islandRadius(G.state.level), coastRx = coastR * 45 * z, coastRy = coastR * 22.7 * z;
+    const coastR = islandRadius(G.state.level), coastRx = coastR * 48 * z, coastRy = coastR * 24.8 * z;
     ctx.save();ctx.beginPath();
     for(let q=0;q<64;q++){
       const a=q/64*Math.PI*2;
@@ -807,7 +794,8 @@
 
     if (b.id === 'cafe') {
       const built = s.cafe.built, unlocked = s.level >= D.areas.cafe.level;
-      drawBeachFront(ctx,p,z,t,built?1:.7);
+      const beachAnchor = { x: p.x + 128*z, y: p.y + 12*z };
+      drawBeachFront(ctx,beachAnchor,z,t,built?1:.7);
       const H = drawGardenRestaurant(ctx,p,z,t,built?1:.58);
       G.drawEmoji(ctx,built?'🍹':'🚧',p.x,p.y-H-8*z+(built?Math.sin(t*3)*3*z:0),22*z);
       label(ctx,built?'Garden Resto & Bar':unlocked?'Build Garden Resto':`🔒 Resto Lv ${D.areas.cafe.level}`,p.x,p.y+27*z,z);
@@ -874,7 +862,7 @@
 
 
   function drawBeachFront(ctx,p,z,t,alpha=1){
-    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(0,40*z);ctx.translate(p.x,p.y);ctx.scale(.7,1);ctx.translate(-p.x,-p.y);
+    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(0,28*z);ctx.translate(p.x,p.y);ctx.scale(.62,.82);ctx.translate(-p.x,-p.y);
     // Broad southern cove: a sweeping stretch of sand with a broken, tide-shaped waterline.
     ctx.fillStyle='rgba(24,53,37,.22)';ctx.beginPath();
     ctx.moveTo(p.x-260*z,p.y+66*z);ctx.bezierCurveTo(p.x-202*z,p.y+12*z,p.x-78*z,p.y+5*z,p.x+18*z,p.y+30*z);
@@ -929,7 +917,7 @@
   }
 
   function drawGardenRestaurant(ctx,p,z,t,alpha=1){
-    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(p.x,p.y);ctx.scale(1.85,1.72);ctx.translate(-p.x,-p.y);
+    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(p.x,p.y);ctx.scale(1.34,1.28);ctx.translate(-p.x,-p.y);
     // Layered oval garden footprint with a soft shadow and a clean stone border.
     ctx.fillStyle='rgba(24,54,28,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+14*z,82*z,38*z,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#4f9147';ctx.beginPath();ctx.ellipse(p.x,p.y+5*z,79*z,34*z,0,0,Math.PI*2);ctx.fill();
