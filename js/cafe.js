@@ -139,6 +139,8 @@
     ctx.translate(L.ox, L.oy); ctx.scale(L.S, L.S);
     // garden floor with warm timber deck and soft grass border
     ctx.fillStyle='#76b85b'; ctx.fillRect(0,0,L.W,L.H);
+    // Fine lawn flecks keep the open-air garden floor from reading as a flat rectangle.
+    ctx.save();ctx.globalAlpha=.13;ctx.fillStyle='#f7ffe6';for(let q=0;q<46;q++){const x=(q*83)%L.W,y=L.wallY+((q*47)%(L.H-L.wallY));ctx.beginPath();ctx.ellipse(x,y,5+(q%3)*2,1.5,0,0,Math.PI*2);ctx.fill();}ctx.restore();
     ctx.fillStyle='#c99558'; G.rr(ctx,12,L.wallY,L.W-24,L.H-L.wallY-8,24); ctx.fill();
     ctx.fillStyle='rgba(255,236,190,.28)';
     for(let y=L.wallY+22;y<L.H-10;y+=34){ctx.fillRect(22,y,L.W-44,3);}
@@ -212,6 +214,8 @@
       ctx.fillStyle = '#475569'; ctx.fillRect(sp.x - 36, sp.y - 66, 72, 10);
       ctx.fillStyle = '#1e293b'; G.rr(ctx, sp.x - 24, sp.y - 44, 48, 30, 5); ctx.fill();
       ctx.fillStyle = st.dish && now < st.t ? '#f97316' : '#334155'; ctx.fillRect(sp.x - 20, sp.y - 40, 40, 22);
+      // Burner glow and dancing flame tongues make active cooking readable at a glance.
+      if(st.dish && now < st.t){const pulse=.55+.35*Math.sin(t*13+i*2);ctx.save();ctx.globalAlpha=pulse;ctx.fillStyle='rgba(251,146,60,.22)';ctx.beginPath();ctx.ellipse(sp.x,sp.y-31,28+Math.sin(t*10+i)*3,12,0,0,Math.PI*2);ctx.fill();for(let flame=0;flame<3;flame++){const fx=sp.x+(flame-1)*11,fy=sp.y-42-Math.abs(Math.sin(t*11+flame+i))*5;ctx.fillStyle=flame===1?'#fde68a':'#fb923c';ctx.beginPath();ctx.moveTo(fx-4,fy+7);ctx.quadraticCurveTo(fx-5,fy-2,fx,fy-9-Math.sin(t*12+flame)*2);ctx.quadraticCurveTo(fx+6,fy,fx+4,fy+7);ctx.closePath();ctx.fill();}ctx.restore();}
       if (!st.dish) {
         G.drawEmoji(ctx, '🍳', sp.x, sp.y - 76, 26, { alpha: 0.6 + Math.sin(t * 3 + i) * 0.2 });
       } else if (now < st.t) {
@@ -231,6 +235,8 @@
     const c = Cafe.chef;
     if (!c.init) { c.x = c.tx = L.stoves[0].x; c.init = true; }
     G.drawPerson(ctx, c.x, L.chefY + 34, 0.85, G.playerLook({ chefHat: true, apron: true, walk: c.walk, look: c.look, t, armL: c.walk ? null : 1.4 + Math.sin(t * 8) * 0.2, armR: c.walk ? null : 1.4 - Math.sin(t * 8) * 0.2 }));
+    // Wooden spoon follows the chef's stirring hand while working.
+    if(!c.walk){const stir=Math.sin(t*8)*2.5,handX=c.x+12*c.look,handY=L.chefY+2;ctx.save();ctx.translate(handX,handY);ctx.rotate(.45+stir*.025);ctx.strokeStyle='#8b5a2b';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(1,-19);ctx.stroke();ctx.fillStyle='#b87945';ctx.beginPath();ctx.ellipse(1,-21,3,5,.15,0,Math.PI*2);ctx.fill();ctx.restore();}
 
     // counter
     const C = L.counter;

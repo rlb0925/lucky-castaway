@@ -509,10 +509,15 @@
     const sway=Math.sin(t*1.2+p.x*.02)*2.4*z;
     // Layered leaf highlights and a soft canopy shadow give fruit trees more volume.
     ctx.fillStyle='rgba(35,70,30,.16)';ctx.beginPath();ctx.ellipse(p.x+1*z,p.y-59*z,27*z,8*z,0,0,Math.PI*2);ctx.fill();
-    [[-17,-61,23],[9,-69,27],[-2,-88,22]].forEach(([dx,dy,r],k)=>{
-      ctx.fillStyle=['#238b45','#2fae4c','#3aaf55'][k];
-      ctx.beginPath();ctx.arc(p.x+dx*z+sway,p.y+dy*z,r*z,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle='rgba(20,94,45,.55)';ctx.lineWidth=1.5*z;ctx.stroke();
+    // Broad, overlapping canopy clusters with leaf highlights and visible fruit stems.
+    [[-22,-61,20],[-4,-69,25],[17,-61,19],[-12,-86,21],[11,-88,19],[0,-76,22]].forEach(([dx,dy,r],k)=>{
+      const lx=p.x+dx*z+sway*(k%2?1:-.65),ly=p.y+dy*z;
+      ctx.fillStyle=['#176b39','#238b45','#2fae4c','#3aaf55','#268e45','#4ab85c'][k];
+      ctx.beginPath();ctx.arc(lx,ly,r*z,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(14,78,38,.5)';ctx.lineWidth=1.35*z;ctx.stroke();
+      ctx.strokeStyle='rgba(220,255,190,.28)';ctx.lineWidth=Math.max(.7,z);
+      ctx.beginPath();ctx.moveTo(lx-r*.42*z,ly+2*z);ctx.quadraticCurveTo(lx,ly-r*.5*z,lx+r*.45*z,ly-r*.2*z);ctx.stroke();
+      for(let n=0;n<3;n++){const a=n*2.1+k*.8;ctx.fillStyle='rgba(190,245,150,.38)';ctx.beginPath();ctx.ellipse(lx+Math.cos(a)*r*.5*z,ly+Math.sin(a)*r*.48*z,2.4*z,1.2*z,a,0,Math.PI*2);ctx.fill();}
     });
     if(fruitReady){
       [[-20,-65],[-2,-82],[17,-67],[5,-53]].forEach(([dx,dy],k)=>{
@@ -604,34 +609,32 @@
 
   function drawGardenRestaurant(ctx,p,z,t,alpha=1){
     ctx.save();ctx.globalAlpha*=alpha;
-    // A light, landscaped garden courtyard with distinct dining islands, not a solid brown platform.
-    ctx.fillStyle='rgba(35,70,30,.16)';ctx.beginPath();ctx.ellipse(p.x,p.y+12*z,78*z,35*z,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#72a94f';ctx.beginPath();ctx.ellipse(p.x,p.y+4*z,75*z,31*z,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#f4dfad';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,64*z,25*z,-.06,0,Math.PI*2);ctx.fill();
-    // Separate pale stepping-stone path and small timber deck beneath the bar counter.
-    ctx.fillStyle='#d9c18c';ctx.beginPath();ctx.ellipse(p.x-2*z,p.y+15*z,39*z,6*z,0,0,Math.PI*2);ctx.fill();
-    // Slim pergola posts and airy overhead beams.
-    ctx.strokeStyle='#8b633e';ctx.lineWidth=3.5*z;ctx.lineCap='round';
-    for(const q of [-1,1]){ctx.beginPath();ctx.moveTo(p.x+q*48*z,p.y-5*z);ctx.lineTo(p.x+q*48*z,p.y-52*z);ctx.stroke();}
-    ctx.beginPath();ctx.moveTo(p.x-50*z,p.y-52*z);ctx.quadraticCurveTo(p.x,p.y-59*z,p.x+50*z,p.y-52*z);ctx.stroke();
+    // Layered oval garden footprint with a soft shadow and a clean stone border.
+    ctx.fillStyle='rgba(24,54,28,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+14*z,82*z,38*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#4f9147';ctx.beginPath();ctx.ellipse(p.x,p.y+5*z,79*z,34*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f6e7bd';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,70*z,28*z,-.04,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,230,.8)';ctx.lineWidth=2*z;ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,68*z,26*z,-.04,0,Math.PI*2);ctx.stroke();
+    for(let q=0;q<5;q++){const x=p.x-42*z+q*19*z,y=p.y+18*z+Math.sin(q*.8)*2*z;ctx.fillStyle='#d3bd91';ctx.beginPath();ctx.ellipse(x,y,6*z,3*z,-.15,0,Math.PI*2);ctx.fill();}
+    // Timber bar counter at the rear, with a pale stone top and serving hatch.
+    ctx.fillStyle='#704326';G.rr(ctx,p.x-35*z,p.y-29*z,70*z,22*z,4*z);ctx.fill();
+    ctx.fillStyle='#b77b4c';G.rr(ctx,p.x-37*z,p.y-34*z,74*z,8*z,3*z);ctx.fill();
+    ctx.fillStyle='#f6e9c9';G.rr(ctx,p.x-34*z,p.y-37*z,68*z,5*z,2*z);ctx.fill();
+    for(let q=-2;q<=2;q++){ctx.strokeStyle='rgba(80,44,22,.32)';ctx.lineWidth=.8*z;ctx.beginPath();ctx.moveTo(p.x+q*12*z,p.y-27*z);ctx.lineTo(p.x+q*12*z,p.y-10*z);ctx.stroke();}
+    // Open pergola frame, cross beams, hanging vines and warm festoon bulbs.
+    ctx.strokeStyle='#68452c';ctx.lineWidth=4*z;ctx.lineCap='round';
+    for(const q of [-1,1]){ctx.beginPath();ctx.moveTo(p.x+q*53*z,p.y-7*z);ctx.lineTo(p.x+q*53*z,p.y-61*z);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(p.x-55*z,p.y-61*z);ctx.quadraticCurveTo(p.x,p.y-69*z,p.x+55*z,p.y-61*z);ctx.stroke();
     ctx.strokeStyle='#c99b63';ctx.lineWidth=2*z;
-    for(let q=-2;q<=2;q++){ctx.beginPath();ctx.moveTo(p.x+q*22*z,p.y-54*z);ctx.lineTo(p.x+q*18*z,p.y-36*z);ctx.stroke();}
-    // Two separate round café tables with visible tops and bases.
-    for(const [dx,dy] of [[-27,0],[27,6]]){
-      ctx.fillStyle='#76502f';ctx.fillRect(p.x+dx*z-2*z,p.y+dy*z,4*z,12*z);
-      ctx.fillStyle='#fff9e9';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z,12*z,6*z,0,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle='#c9a878';ctx.lineWidth=1.5*z;ctx.stroke();
-      G.drawEmoji(ctx,'🥤',p.x+dx*z,p.y+dy*z-5*z,9*z);
-      for(const side of [-1,1]){ctx.fillStyle='#b77b4d';ctx.beginPath();ctx.ellipse(p.x+(dx+side*16)*z,p.y+(dy+9)*z,5*z,3*z,0,0,Math.PI*2);ctx.fill();}
-    }
-    // Flower beds, tropical foliage and warm hanging lanterns.
-    for(const q of [-1,1]){
-      ctx.fillStyle='#3f8a49';ctx.beginPath();ctx.ellipse(p.x+q*64*z,p.y+8*z,12*z,7*z,0,0,Math.PI*2);ctx.fill();
-      G.drawEmoji(ctx,'🌺',p.x+q*64*z,p.y+1*z,14*z);
-      G.drawEmoji(ctx,'🌿',p.x+q*54*z,p.y-22*z,17*z);
-    }
-    for(let q=-1;q<=1;q++){const lx=p.x+q*35*z;const ly=p.y-51*z+Math.sin(t*2+q)*2*z;ctx.fillStyle='rgba(255,226,150,.25)';ctx.beginPath();ctx.arc(lx,ly,8*z,0,Math.PI*2);ctx.fill();G.drawEmoji(ctx,'🏮',lx,ly,11*z);}
-    ctx.restore();return 68*z;
+    for(let q=-2;q<=2;q++){ctx.beginPath();ctx.moveTo(p.x+q*22*z,p.y-63*z);ctx.lineTo(p.x+q*18*z,p.y-43*z);ctx.stroke();}
+    for(let q=-1;q<=1;q++){const vx=p.x+q*29*z,vy=p.y-58*z+Math.sin(t*1.4+q)*1.5*z;ctx.strokeStyle='#397a43';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(vx,vy);ctx.quadraticCurveTo(vx-5*z,vy+11*z,vx+2*z,vy+17*z);ctx.stroke();for(let n=0;n<3;n++){ctx.fillStyle=n%2?'#65a94f':'#83bd62';ctx.beginPath();ctx.ellipse(vx+(n-1)*4*z,vy+(n+1)*4*z,4*z,2*z,(n-1)*.5,0,Math.PI*2);ctx.fill();}}
+    for(let q=-2;q<=2;q++){const lx=p.x+q*22*z,ly=p.y-61*z+Math.sin(t*2.2+q)*2*z;ctx.strokeStyle='#80502d';ctx.lineWidth=1.3*z;ctx.beginPath();ctx.moveTo(lx,ly-4*z);ctx.lineTo(lx,ly+2*z);ctx.stroke();ctx.fillStyle='rgba(255,214,125,.22)';ctx.beginPath();ctx.arc(lx,ly+5*z,8*z,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffe49a';ctx.beginPath();ctx.arc(lx,ly+5*z,2.2*z,0,Math.PI*2);ctx.fill();}
+    // Separate bistro tables with visible legs, chairs, drinks and warm tabletop highlights.
+    for(const [dx,dy] of [[-29,2],[29,8]]){ctx.fillStyle='rgba(60,40,20,.18)';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z+12*z,17*z,5*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#80502d';ctx.fillRect(p.x+dx*z-2*z,p.y+dy*z-1*z,4*z,14*z);ctx.fillStyle='#6e4025';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z,14*z,7*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d8a66b';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z-2*z,14*z,6*z,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,241,204,.7)';ctx.lineWidth=1*z;ctx.stroke();G.drawEmoji(ctx,'🍹',p.x+dx*z,p.y+dy*z-6*z,10*z);for(const side of [-1,1]){const cx=p.x+(dx+side*18)*z,cy=p.y+(dy+10)*z;ctx.fillStyle='#8b5738';G.rr(ctx,cx-5*z,cy-4*z,10*z,9*z,3*z);ctx.fill();ctx.strokeStyle='#d5a16a';ctx.lineWidth=1*z;ctx.stroke();}}
+    // Flower beds frame the courtyard without crowding the center.
+    for(const q of [-1,1]){const bx=p.x+q*67*z,by=p.y+5*z;ctx.fillStyle='#397a43';ctx.beginPath();ctx.ellipse(bx,by+5*z,13*z,8*z,0,0,Math.PI*2);ctx.fill();for(let n=0;n<3;n++){const sway=Math.sin(t*1.5+n+q)*1.5*z;G.drawEmoji(ctx,['🌺','🌼','🌸'][n],bx+(n-1)*7*z+sway,by-(n%2)*5*z,11*z);}G.drawEmoji(ctx,'🌿',bx-q*5*z,by-19*z,17*z,{rot:Math.sin(t*1.2+q)*.04});}
+    // Small chalkboard menu.
+    ctx.fillStyle='#4b392a';G.rr(ctx,p.x-17*z,p.y-48*z,34*z,17*z,2*z);ctx.fill();ctx.strokeStyle='#d6b77b';ctx.lineWidth=1*z;ctx.stroke();ctx.fillStyle='#fff2d1';ctx.font=`bold ${7*z}px system-ui`;ctx.textAlign='center';ctx.fillText('FRESH BAR',p.x,p.y-37*z);
+    ctx.restore();return 78*z;
   }
 
   function drawApiary(ctx,p,z,t,alpha=1){
