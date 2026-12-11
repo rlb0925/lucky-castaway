@@ -59,7 +59,8 @@
       const oldCounter = s.cafe.counter && typeof s.cafe.counter === 'object' ? s.cafe.counter : {};
       s.cafe.counter = {};
       D.dishes.forEach((d) => {
-        const amount = Math.floor(Number(oldCounter[d.id]) || 0);
+        const rawAmount = Number(oldCounter[d.id]);
+        const amount = Number.isFinite(rawAmount) ? Math.max(0, Math.floor(rawAmount)) : 0;
         if (amount > 0) s.cafe.counter[d.id] = amount;
       });
       s.cafe.tables = Math.max(2, Math.min(D.maxTables, Math.floor(Number(s.cafe.tables) || 2)));
