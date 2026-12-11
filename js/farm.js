@@ -46,7 +46,7 @@
   const rnd = G.seeded(42);
   const palms = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    if (kind[i][j] === 'sand' && !occ[key(i, j)] && !nearStructure(i,j) && rnd() < 0.20) { const p = { type: 'palm', i, j, s: 0.8 + rnd() * 0.4, lean: (rnd() - 0.5) * 0.6 }; palms.push(p); occ[key(i, j)] = p; }
+    if (kind[i][j] === 'sand' && !occ[key(i, j)] && !nearStructure(i,j) && rnd() < 0.38) { const p = { type: 'palm', i, j, s: 0.8 + rnd() * 0.4, lean: (rnd() - 0.5) * 0.6 }; palms.push(p); occ[key(i, j)] = p; }
   }
   const beachTiles = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (kind[i][j] === 'sand') beachTiles.push([i, j]);
@@ -372,6 +372,30 @@
     }
   }
 
+  function drawFruitTree(ctx,p,z,t,alpha=1,fruitReady=false,fruitIcon='🥭'){
+    ctx.save();ctx.globalAlpha*=alpha;
+    ctx.fillStyle='#80502d';ctx.strokeStyle='#5b371f';ctx.lineWidth=2*z;
+    ctx.beginPath();ctx.moveTo(p.x-5*z,p.y+2*z);ctx.quadraticCurveTo(p.x-3*z,p.y-35*z,p.x+1*z,p.y-57*z);
+    ctx.lineTo(p.x+9*z,p.y-57*z);ctx.quadraticCurveTo(p.x+5*z,p.y-28*z,p.x+8*z,p.y+2*z);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#9a6738';ctx.beginPath();ctx.ellipse(p.x+2*z,p.y+1*z,13*z,4*z,0,0,Math.PI*2);ctx.fill();
+    const sway=Math.sin(t*1.2+p.x*.02)*1.5*z;
+    [[-17,-61,23],[9,-69,27],[-2,-88,22]].forEach(([dx,dy,r],k)=>{
+      ctx.fillStyle=['#238b45','#2fae4c','#3aaf55'][k];
+      ctx.beginPath();ctx.arc(p.x+dx*z+sway,p.y+dy*z,r*z,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(20,94,45,.55)';ctx.lineWidth=1.5*z;ctx.stroke();
+    });
+    if(fruitReady){
+      [[-20,-65],[-2,-82],[17,-67],[5,-53]].forEach(([dx,dy])=>{
+        G.drawEmoji(ctx,fruitIcon,p.x+dx*z+sway,p.y+dy*z,13*z);
+      });
+    }else{
+      [[-13,-72],[12,-76]].forEach(([dx,dy])=>{
+        ctx.fillStyle='#86c96b';ctx.beginPath();ctx.arc(p.x+dx*z+sway,p.y+dy*z,3*z,0,Math.PI*2);ctx.fill();
+      });
+    }
+    ctx.restore();return 92*z;
+  }
+
   function drawProducer(ctx, def, z, t, now) {
     const st = G.state.producers[def.id];
     const [i, j] = def.tile;
@@ -381,12 +405,15 @@
       G.drawEmoji(ctx, '⛵', p.x - 50 * z, p.y + 10 * z + Math.sin(t * 2) * 2 * z, 26 * z, { alpha: st.owned ? 1 : 0.4 });
     }
     const alpha = st.owned ? 1 : unlocked ? 0.58 : 0.34;
-    const H = (def.id === 'coop' || def.id === 'barn')
-      ? drawAnimalPen(ctx, p, z, t, def.id, alpha)
+    const fruitReady = def.type === 'fruitTree' && st.owned && st.running && now >= st.t;
+    const H = def.type === 'fruitTree' ? drawFruitTree(ctx,p,z,t,alpha,fruitReady,D.item(def.product).icon)
+      : (def.id === 'coop' || def.id === 'barn') ? drawAnimalPen(ctx, p, z, t, def.id, alpha)
       : def.id === 'hive' ? drawApiary(ctx,p,z,t,alpha)
       : def.id === 'dock' ? drawFishingPier(ctx,p,z,t,alpha)
       : hut(ctx, p.x, p.y, z, def.wall, def.roof, 1, alpha);
-    if (st.owned && def.id === 'coop') {
+    if (st.owned && def.type === 'fruitTree') {
+      // Ripe fruit is shown on the canopy when the harvest timer completes.
+    } else if (st.owned && def.id === 'coop') {
       drawChicken(ctx,p.x-24*z,p.y-3*z,1.22*z,t,0);
       drawChicken(ctx,p.x+22*z,p.y+5*z,1.18*z,t,1);
       drawChicken(ctx,p.x+2*z,p.y-15*z,1.12*z,t,2);
@@ -490,24 +517,32 @@
   }
   function drawFishingPier(ctx,p,z,t,alpha=1){
     ctx.save();ctx.globalAlpha*=alpha;
-    // The dock sits offshore on the north-west coast. Its walkway points diagonally
-    // back toward the beach, so the landward end visibly meets the shoreline.
-    ctx.strokeStyle='#704522';ctx.lineWidth=12*z;ctx.lineCap='round';
-    for(let i=0;i<4;i++){
-      const x=p.x+5*z+i*12*z, y=p.y-12*z+i*12*z;
-      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+9*z,y+9*z);ctx.stroke();
+    // Offshore landing platform with a long boardwalk reaching inland to the beach.
+    const waterX=p.x-18*z, waterY=p.y-8*z;
+    const landX=p.x+112*z, landY=p.y+56*z;
+    ctx.lineCap='round';
+    ctx.strokeStyle='#5b371f';ctx.lineWidth=14*z;
+    ctx.beginPath();ctx.moveTo(waterX,waterY);ctx.lineTo(landX,landY);ctx.stroke();
+    for(let k=0;k<=7;k++){
+      const q=k/7, x=waterX+(landX-waterX)*q, y=waterY+(landY-waterY)*q;
+      ctx.strokeStyle='#704522';ctx.lineWidth=4*z;
+      ctx.beginPath();ctx.moveTo(x-2*z,y+5*z);ctx.lineTo(x-5*z,y+17*z);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x+3*z,y-3*z);ctx.lineTo(x+7*z,y+9*z);ctx.stroke();
     }
-    ctx.strokeStyle='#d6a66b';ctx.lineWidth=8*z;
-    for(let i=0;i<4;i++){
-      const x=p.x+5*z+i*12*z, y=p.y-12*z+i*12*z;
-      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+9*z,y+9*z);ctx.stroke();
+    ctx.strokeStyle='#d6a66b';ctx.lineWidth=9*z;
+    ctx.beginPath();ctx.moveTo(waterX,waterY);ctx.lineTo(landX,landY);ctx.stroke();
+    ctx.strokeStyle='#8b5a2b';ctx.lineWidth=1.5*z;
+    for(let k=0;k<=9;k++){
+      const q=k/9, x=waterX+(landX-waterX)*q, y=waterY+(landY-waterY)*q;
+      ctx.beginPath();ctx.moveTo(x-6*z,y+5*z);ctx.lineTo(x+6*z,y-5*z);ctx.stroke();
     }
-    // End platform and mooring posts at the water-facing end.
-    ctx.fillStyle='#8b5a2b';ctx.beginPath();ctx.ellipse(p.x+54*z,p.y+35*z,17*z,10*z,.7,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#d6a66b';ctx.beginPath();ctx.ellipse(p.x+54*z,p.y+33*z,15*z,8*z,.7,0,Math.PI*2);ctx.fill();
-    for(const q of [-1,1]){ctx.fillStyle='#704522';ctx.beginPath();ctx.arc(p.x+(q<0?43:65)*z,p.y+(q<0?26:44)*z,3*z,0,Math.PI*2);ctx.fill();}
-    G.drawEmoji(ctx,'🪝',p.x+65*z,p.y+13*z+Math.sin(t*2)*2*z,17*z);
-    ctx.restore();return 28*z;
+    ctx.fillStyle='#704522';ctx.beginPath();ctx.ellipse(waterX,waterY,25*z,16*z,-.42,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#d6a66b';ctx.beginPath();ctx.ellipse(waterX,waterY-2*z,22*z,13*z,-.42,0,Math.PI*2);ctx.fill();
+    for(const q of [-1,1]){
+      ctx.fillStyle='#5b371f';ctx.beginPath();ctx.arc(waterX+q*19*z,waterY+q*10*z,4*z,0,Math.PI*2);ctx.fill();
+    }
+    G.drawEmoji(ctx,'🪝',waterX-4*z,waterY-22*z+Math.sin(t*2)*2*z,17*z);
+    ctx.restore();return 45*z;
   }
 
   // Open-air animal paddocks replace decorative houses. Individual rails and posts
@@ -573,11 +608,13 @@
       }
     }
     // tall buildings: check click on body
-    const tall = [...D.producers.map((p) => ({ i: p.tile[0], j: p.tile[1], f: () => tapProducer(p) })), ...buildings.filter((b) => b.type === 'bld').map((b) => ({ i: b.i, j: b.j, f: () => tapBuilding(b) }))];
+    const tall = [...D.producers.map((p) => ({ id: p.id, i: p.tile[0], j: p.tile[1], f: () => tapProducer(p) })), ...buildings.filter((b) => b.type === 'bld').map((b) => ({ id: b.id, i: b.i, j: b.j, f: () => tapBuilding(b) }))];
     tall.sort((a, b) => b.i + b.j - (a.i + a.j));
     for (const o of tall) {
       const p = Farm.toScreen(iso(o.i, o.j).x, iso(o.i, o.j).y);
-      if (Math.abs(sx - p.x) < 42 * z && sy < p.y + 24 * z && sy > p.y - 76 * z) { return o.f(); }
+      const isFruitTree = D.prod(o.id) && D.prod(o.id).type === 'fruitTree';
+      const hitWidth = isFruitTree ? 48 : 42, hitTop = isFruitTree ? 104 : 76;
+      if (Math.abs(sx - p.x) < hitWidth * z && sy < p.y + 24 * z && sy > p.y - hitTop * z) { return o.f(); }
     }
     // tiles
     const wpt = Farm.toWorld(sx, sy);
