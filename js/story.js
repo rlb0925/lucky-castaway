@@ -102,22 +102,38 @@
   }
   function palm(ctx, x, y, s, t, lean = 0.15) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-    ctx.strokeStyle = '#8b5a2b'; ctx.lineWidth = 12; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(lean * 120, -90, lean * 200, -170); ctx.stroke();
-    ctx.strokeStyle = '#6d4520'; ctx.lineWidth = 2;
-    for (let i = 1; i < 9; i++) { const k = i / 9; const px = lean * 200 * k * k * 0.8 + lean * 60 * k, py = -170 * k; ctx.beginPath(); ctx.moveTo(px - 6, py); ctx.lineTo(px + 6, py + 2); ctx.stroke(); }
-    ctx.translate(lean * 200, -170);
-    const sway = Math.sin(t * 1.5 + x) * 0.06;
-    ctx.fillStyle = '#22a447';
-    for (let i = 0; i < 7; i++) {
-      const a = -Math.PI / 2 + (i - 3) * 0.5 + sway;
-      ctx.save(); ctx.rotate(a + Math.PI / 2);
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(40, -25, 95, 25); ctx.quadraticCurveTo(45, -5, 0, 0); ctx.fill();
+    const sway = Math.sin(t * 1.25 + x * .02) * 5;
+    // Tapered, continuous trunk with a visible curved silhouette and ring marks.
+    ctx.fillStyle = '#9a6738'; ctx.strokeStyle = '#704522'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-7, 0); ctx.quadraticCurveTo(lean * 72 - 3, -78, lean * 150 - 2, -158);
+    ctx.lineTo(lean * 150 + 8, -158); ctx.quadraticCurveTo(lean * 72 + 9, -70, 7, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(82,48,25,.55)'; ctx.lineWidth = 2;
+    for (let k = 1; k < 8; k++) {
+      const yy = -k * 19, bend = lean * 72 * Math.pow(k / 8, 1.5);
+      ctx.beginPath(); ctx.moveTo(bend - 5, yy); ctx.lineTo(bend + 7, yy - 2); ctx.stroke();
+    }
+    const crownX = lean * 150 + sway, crownY = -160;
+    ctx.save(); ctx.translate(crownX, crownY);
+    // Eight broad, tapered fronds with curved midribs and individual leaflets.
+    for (let i = 0; i < 8; i++) {
+      const a = -Math.PI / 2 + (i - 3.5) * .43 + Math.sin(t * 1.1 + i) * .035;
+      ctx.save(); ctx.rotate(a);
+      ctx.fillStyle = i % 2 ? '#238b3b' : '#2fae4c';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(32, -18, 91, 2);
+      ctx.quadraticCurveTo(58, 9, 0, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#176b32'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(43, -5, 91, 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(19,104,46,.72)'; ctx.lineWidth = 1.6;
+      for (let q = 1; q <= 7; q++) {
+        const k = q / 8, lx = 12 + k * 70, ly = -4 * Math.sin(k * Math.PI);
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.quadraticCurveTo(lx + 6, -9, lx + 13, -13); ctx.moveTo(lx, ly); ctx.quadraticCurveTo(lx + 5, 7, lx + 12, 11); ctx.stroke();
+      }
       ctx.restore();
     }
-    ctx.fillStyle = '#7c4a1e';
-    [[-6, 6], [6, 8], [0, 12]].forEach(([cx, cy]) => { ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill(); });
-    ctx.restore();
+    // Coconut cluster sits clearly beneath the crown, not hidden by the fronds.
+    ctx.fillStyle = '#875126'; ctx.strokeStyle = '#603817'; ctx.lineWidth = 1.5;
+    [[-7, 8], [7, 10], [1, 19]].forEach(([cx, cy]) => { ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+    ctx.restore(); ctx.restore();
   }
   G.drawPalm = palm;
   function yacht(ctx, x, y, rot, s = 1, broken = false) {
