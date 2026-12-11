@@ -287,7 +287,7 @@
     plotTiles.forEach(([i, j], idx) => items.push({ d: i + j, f: () => drawPlot(ctx, idx, i, j, z, t, now) }));
     D.producers.forEach((p) => items.push({ d: p.tile[0] + p.tile[1] + 0.1, f: () => drawProducer(ctx, p, z, t, now) }));
     buildings.forEach((b) => items.push({ d: b.i + b.j + 0.1, f: () => drawBuilding(ctx, b, z, t) }));
-    palms.forEach((pl) => { if (insideIsland(pl.i,pl.j,s.level)) items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); G.drawPalm(ctx, p.x, p.y, 0.32 * z * pl.s, t, pl.lean); } }); });
+    palms.forEach((pl) => { if (insideIsland(pl.i,pl.j,s.level)) items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); G.drawPalm(ctx, p.x, p.y, 0.43 * z * pl.s, t, pl.lean); } }); });
     const depthOf = (o) => o.y / (TH / 2) + SHIFT * 2; // preserve depth sorting after island expansion
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
     items.push({ d: depthOf(avatar) + 0.3, f: () => { const p = Farm.toScreen(avatar.x, avatar.y); G.drawPerson(ctx, p.x, p.y, 0.52 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, hat: true })); } });
