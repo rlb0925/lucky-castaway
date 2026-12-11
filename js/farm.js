@@ -69,6 +69,8 @@
     lola: ['My café needs fresh ingredients!', 'Customers love a full counter.', 'Cooking is just love you can eat!'],
     tomas: ['The fish are biting today!', 'A happy lagoon is a rich lagoon.', 'Have you fed your fish?'],
     kiko: ['Can I have a strawberry? 🍓', 'I saw a crab dancing!', 'You\'re the coolest castaway ever!'],
+    amara: ['I brought some bright fabrics for the market!', 'Let’s make this island bloom!', 'Your garden is looking gorgeous!'],
+    mei: ['I found tiny shells by the lagoon!', 'Could you help me gather some fruit?', 'The island sunsets are my favorite!'],
   };
 
   // ---------- camera ----------
@@ -785,16 +787,17 @@
   function drawWalker(ctx, v, z, t) {
     const d = V[v.id];
     const p = Farm.toScreen(v.x, v.y);
-    const scale = (v.id === 'kiko' ? 0.57 : 0.62) * z;
+    const scale = (v.id === 'kiko' ? 0.60 : 0.66) * z;
     const idleWave = v.walk === 0 && (v.emote === 'wave' && v.emoteT > 0 || Math.sin(t * 0.72 + v.wait * 1.9) > 0.88);
     const idleMoods=['happy','curious','excited','love','tired','worried'];
     const mood = v.emoteT > 0 ? ({heart:'love',sparkle:'excited',thought:'curious',wave:'happy'})[v.emote] : idleMoods[Math.floor((t*.12+v.wait*.37+v.id.length)%idleMoods.length)];
     ctx.save();ctx.fillStyle='rgba(20,42,30,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+2*z,12*z,4*z,0,0,Math.PI*2);ctx.fill();ctx.restore();
     G.drawPerson(ctx, p.x, p.y, scale, {
       gender: d.gender || 'male', skin: d.skin, shirt: d.shirt, hair: d.hair,
-      hairStyle: ({chief:'sidepart',lola:'bun',tomas:'wavy',kiko:'messy'})[v.id],
-      eyeColor: ({chief:'#4b342a',lola:'#68452f',tomas:'#263d58',kiko:'#493047'})[v.id],
-      walk: v.walk, look: v.look, t, seed: v.id.length * 1.7, mood,
+      hairStyle: d.hairStyle, faceShape: d.faceShape, eyeStyle: d.eyeStyle,
+      outfit: d.outfit, outfitColor: d.outfitColor, necklace: d.necklace, freckles: d.freckles,
+      eyeColor: ({chief:'#3d251d',lola:'#5b3828',tomas:'#24150f',kiko:'#493047',amara:'#24150f',mei:'#35251f'})[v.id],
+      chibiScale: 1.2, walk: v.walk, look: v.look, t, seed: v.id.length * 1.7, mood,
       feather: v.id === 'chief', apron: v.id === 'lola', hat: v.id === 'tomas',
       wave: idleWave, armL: idleWave ? 2.0 + Math.sin(t*5)*.32 : null,
     });
@@ -827,7 +830,7 @@
         Farm.bubbles = Farm.bubbles.filter((b) => b.who !== v);
         const line=G.choice(villagerLines[v.id]);
         Farm.bubbles.push({ who: v, text: line, t: 3 });
-        G.speak(line,{gender:d.gender||'male',rate:v.id==='kiko'?.96:.90});
+        G.speak(line,{gender:V[v.id].gender||'male',rate:v.id==='kiko'?.96:.90});
         return;
       }
     }

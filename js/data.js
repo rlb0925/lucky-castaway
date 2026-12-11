@@ -113,10 +113,12 @@
 
   // ---------- PEOPLE ----------
   D.villagers = {
-    chief: { name: 'Chief Malaya', gender: 'male', icon: '👴', skin: '#a0663a', shirt: '#16a34a', hair: '#e5e7eb' },
-    lola: { name: 'Lola Rosa', gender: 'female', icon: '👵', skin: '#c68642', shirt: '#f97316', hair: '#d1d5db' },
-    tomas: { name: 'Tomas the Fisherman', gender: 'male', icon: '🧔', skin: '#8d5524', shirt: '#0284c7', hair: '#111827' },
-    kiko: { name: 'Little Kiko', gender: 'male', icon: '👦', skin: '#c68642', shirt: '#facc15', hair: '#111827' },
+    chief: { name: 'Chief Malaya', gender: 'male', icon: '👴', skin: '#75452f', shirt: '#27734c', hair: '#d6d0c4', outfit: 'jacket', outfitColor: '#d9a441', hairStyle: 'sidepart', faceShape: 'round' },
+    lola: { name: 'Lola Rosa', gender: 'female', icon: '👵', skin: '#b8794d', shirt: '#e96b4b', hair: '#c9c5bc', outfit: 'dress', outfitColor: '#e96b4b', hairStyle: 'bun', faceShape: 'soft', necklace: '#f5d27a' },
+    tomas: { name: 'Tomas the Fisherman', gender: 'male', icon: '🧔', skin: '#4f2c23', shirt: '#147d91', hair: '#171717', outfit: 'stripe', outfitColor: '#f2d59b', hairStyle: 'coily', faceShape: 'broad' },
+    kiko: { name: 'Little Kiko', gender: 'male', icon: '👦', skin: '#e0ae7d', shirt: '#f4bd37', hair: '#211713', outfit: 'overalls', outfitColor: '#2774c7', hairStyle: 'messy', faceShape: 'round' },
+    amara: { name: 'Amara', gender: 'female', icon: '👩🏿', skin: '#593323', shirt: '#8b5cf6', hair: '#17110f', outfit: 'jacket', outfitColor: '#8b5cf6', hairStyle: 'braids', necklace: '#f5c96a', freckles: true },
+    mei: { name: 'Mei', gender: 'female', icon: '👩🏻', skin: '#f0c49b', shirt: '#e88ba8', hair: '#211714', outfit: 'dress', outfitColor: '#e88ba8', hairStyle: 'bob', eyeStyle: 'almond' },
   };
 
   // ---------- QUESTS ----------
