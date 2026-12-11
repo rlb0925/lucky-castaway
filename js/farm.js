@@ -542,7 +542,7 @@
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
     items.push({ d: depthOf(avatar) + 0.3, f: () => {
       const p = Farm.toScreen(avatar.x, avatar.y);
-      G.drawPerson(ctx, p.x, p.y, 0.52 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, seed: 4.2, hat: true }));
+      G.drawPerson(ctx, p.x, p.y, 0.52 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, seed: 4.2 }));
       if (avatar.walk > 0) {
         ctx.save(); ctx.globalAlpha = .2; ctx.fillStyle = '#fff1cf';
         const puff = (t * 20) % 16;
