@@ -42,9 +42,11 @@
     if (!s || !s.cafe.built) return;
     const L = layout();
     Cafe.t += dt;
-    // chef walking
+    // Chef alternates between focused chopping and stirring while moving between stations.
     const c = Cafe.chef;
-    if (Math.abs(c.tx - c.x) > 2) { const d = Math.sign(c.tx - c.x); c.x += d * Math.min(Math.abs(c.tx - c.x), 260 * dt); c.walk += dt * 2.5; c.look = d; } else c.walk = 0;
+    c.actionT += dt;
+    if (c.actionT > (c.action === 'chop' ? 4.8 : 3.6)) { c.action = c.action === 'chop' ? 'stir' : 'chop'; c.actionT = 0; }
+    if (Math.abs(c.tx - c.x) > 2) { const d = Math.sign(c.tx - c.x); c.x += d * Math.min(Math.abs(c.tx - c.x), 220 * dt); c.walk += dt * 2.5; c.look = d; } else c.walk = 0;
 
     // spawn customers
     Cafe.spawnIn -= dt;
@@ -79,8 +81,9 @@
       if (k.angry) k.angry = Math.max(0, k.angry - dt);
       if (k.happy) k.happy = Math.max(0, k.happy - dt);
     }
-    // waiter
-    if (s.cafe.waiter) {
+    // One dedicated waiter is always on shift, including on older saved games.
+    s.cafe.waiter = true;
+    {
       const w = Cafe.waiter || (Cafe.waiter = { x: L.counter.x + 40, y: L.chefY + 70, target: null, walk: 0, look: 1, cd: 0 });
       w.cd -= dt;
       if (w.target && w.target.state !== 'wait') w.target = null;
@@ -137,13 +140,21 @@
     ctx.restore();
     ctx.save();
     ctx.translate(L.ox, L.oy); ctx.scale(L.S, L.S);
-    // garden floor with warm timber deck and soft grass border
-    ctx.fillStyle='#76b85b'; ctx.fillRect(0,0,L.W,L.H);
-    // Fine lawn flecks keep the open-air garden floor from reading as a flat rectangle.
-    ctx.save();ctx.globalAlpha=.13;ctx.fillStyle='#f7ffe6';for(let q=0;q<46;q++){const x=(q*83)%L.W,y=L.wallY+((q*47)%(L.H-L.wallY));ctx.beginPath();ctx.ellipse(x,y,5+(q%3)*2,1.5,0,0,Math.PI*2);ctx.fill();}ctx.restore();
-    ctx.fillStyle='#c99558'; G.rr(ctx,12,L.wallY,L.W-24,L.H-L.wallY-8,24); ctx.fill();
-    ctx.fillStyle='rgba(255,236,190,.28)';
-    for(let y=L.wallY+22;y<L.H-10;y+=34){ctx.fillRect(22,y,L.W-44,3);}
+    // Uneven planted garden ground, worn stone path and hand-laid timber dining deck.
+    const lawn=ctx.createLinearGradient(0,0,L.W,L.H);lawn.addColorStop(0,'#82b965');lawn.addColorStop(.48,'#6fa653');lawn.addColorStop(1,'#4f8746');
+    ctx.fillStyle=lawn;ctx.fillRect(0,0,L.W,L.H);
+    ctx.save();ctx.globalAlpha=.2;
+    for(let q=0;q<125;q++){const x=(q*137)%L.W,y=(q*83)%L.H;ctx.fillStyle=q%3?'#d7e9a0':'#315f3b';ctx.beginPath();ctx.ellipse(x,y,2+(q%4),1+(q%2),q*.7,0,Math.PI*2);ctx.fill();}
+    ctx.restore();
+    ctx.save();ctx.shadowColor='rgba(40,43,24,.28)';ctx.shadowBlur=16;ctx.shadowOffsetY=8;ctx.fillStyle='#8c603b';
+    ctx.beginPath();ctx.moveTo(24,L.wallY+18);ctx.quadraticCurveTo(8,L.wallY-4,46,L.wallY-2);ctx.lineTo(L.W-44,L.wallY-2);ctx.quadraticCurveTo(L.W-10,L.wallY+2,L.W-18,L.wallY+42);ctx.lineTo(L.W-25,L.H-34);ctx.quadraticCurveTo(L.W*.72,L.H-5,L.W*.42,L.H-24);ctx.lineTo(35,L.H-18);ctx.quadraticCurveTo(8,L.H*.72,24,L.wallY+18);ctx.closePath();ctx.fill();ctx.restore();
+    const deck=ctx.createLinearGradient(0,L.wallY,0,L.H);deck.addColorStop(0,'#d2a36c');deck.addColorStop(.55,'#bd8955');deck.addColorStop(1,'#a87447');
+    ctx.fillStyle=deck;ctx.beginPath();ctx.moveTo(30,L.wallY+14);ctx.lineTo(L.W-36,L.wallY+12);ctx.lineTo(L.W-29,L.H-39);ctx.quadraticCurveTo(L.W*.5,L.H-13,40,L.H-25);ctx.closePath();ctx.fill();
+    ctx.save();ctx.globalAlpha=.28;ctx.strokeStyle='#70472e';ctx.lineWidth=1;
+    for(let y=L.wallY+28;y<L.H-24;y+=25){ctx.beginPath();ctx.moveTo(35,y);ctx.bezierCurveTo(L.W*.3,y-3,L.W*.7,y+3,L.W-35,y);ctx.stroke();}
+    for(let q=0;q<13;q++){const x=42+q*(L.W-84)/12;ctx.strokeStyle='rgba(255,232,190,.22)';ctx.beginPath();ctx.moveTo(x,L.wallY+18);ctx.lineTo(x+Math.sin(q)*4,L.H-28);ctx.stroke();}
+    ctx.restore();
+    for(let q=0;q<9;q++){const x=L.W*.48+Math.sin(q*.8)*17,y=L.wallY+30+q*27;ctx.fillStyle=q%2?'#d8c8a4':'#c8b58e';ctx.beginPath();ctx.ellipse(x,y,17+(q%3)*3,7,Math.sin(q)*.08,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(105,86,60,.2)';ctx.lineWidth=1;ctx.stroke();}
     // lush planted borders, lanterns and flowering tropical pots
     for(let x=34;x<L.W-20;x+=Math.max(95,L.W/7)){
       G.drawEmoji(ctx,'🪴',x,L.wallY-10,32);
@@ -198,45 +209,61 @@
     ctx.fillStyle='#8b4b27';G.rr(ctx,22,18,L.portrait?126:248,42,12);ctx.fill();
     ctx.fillStyle='#fff7df';ctx.font=`900 ${L.portrait?16:24}px system-ui`;ctx.textBaseline='middle';
     ctx.fillText(L.portrait?'🌿 GARDEN BAR':'🌿 Isla Suerte Garden Resto & Bar',34,39);
-    // stoves
-    for (let i = 0; i < D.maxStoves; i++) {
-      const sp = L.stoves[i];
-      const st = s.cafe.stoves[i];
-      if (!st) {
-        if (i === s.cafe.stoves.length) {
-          ctx.save(); ctx.globalAlpha = 0.45; ctx.setLineDash([6, 6]); ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
-          G.rr(ctx, sp.x - 36, sp.y - 66, 72, 66, 8); ctx.stroke(); ctx.restore();
-          G.outlinedText(ctx, `+${G.fmt(D.stoveCost[i])}`, sp.x, sp.y - 33, 16, '#fde047');
-        }
+    // Hand-built island cooking range: stone base, cast-iron rings, controls and cookware.
+    for(let i=0;i<D.maxStoves;i++){
+      const sp=L.stoves[i],st=s.cafe.stoves[i];
+      if(!st){
+        if(i===s.cafe.stoves.length){ctx.save();ctx.globalAlpha=.42;ctx.setLineDash([6,6]);ctx.strokeStyle='#fff0cf';ctx.lineWidth=2;G.rr(ctx,sp.x-38,sp.y-76,76,76,12);ctx.stroke();ctx.restore();G.outlinedText(ctx,'+'+G.fmt(D.stoveCost[i]),sp.x,sp.y-36,15,'#fde047');}
         continue;
       }
-      ctx.fillStyle = '#94a3b8'; G.rr(ctx, sp.x - 36, sp.y - 66, 72, 66, 8); ctx.fill();
-      ctx.fillStyle = '#475569'; ctx.fillRect(sp.x - 36, sp.y - 66, 72, 10);
-      ctx.fillStyle = '#1e293b'; G.rr(ctx, sp.x - 24, sp.y - 44, 48, 30, 5); ctx.fill();
-      ctx.fillStyle = st.dish && now < st.t ? '#f97316' : '#334155'; ctx.fillRect(sp.x - 20, sp.y - 40, 40, 22);
-      // Burner glow and dancing flame tongues make active cooking readable at a glance.
-      if(st.dish && now < st.t){const pulse=.55+.35*Math.sin(t*13+i*2);ctx.save();ctx.globalAlpha=pulse;ctx.fillStyle='rgba(251,146,60,.22)';ctx.beginPath();ctx.ellipse(sp.x,sp.y-31,28+Math.sin(t*10+i)*3,12,0,0,Math.PI*2);ctx.fill();for(let flame=0;flame<3;flame++){const fx=sp.x+(flame-1)*11,fy=sp.y-42-Math.abs(Math.sin(t*11+flame+i))*5;ctx.fillStyle=flame===1?'#fde68a':'#fb923c';ctx.beginPath();ctx.moveTo(fx-4,fy+7);ctx.quadraticCurveTo(fx-5,fy-2,fx,fy-9-Math.sin(t*12+flame)*2);ctx.quadraticCurveTo(fx+6,fy,fx+4,fy+7);ctx.closePath();ctx.fill();}ctx.restore();}
-      if (!st.dish) {
-        G.drawEmoji(ctx, '🍳', sp.x, sp.y - 76, 26, { alpha: 0.6 + Math.sin(t * 3 + i) * 0.2 });
-      } else if (now < st.t) {
-        const d = D.dish(st.dish);
-        G.drawEmoji(ctx, '🍲', sp.x + Math.sin(t * 20) * 1.5, sp.y - 76, 30);
-        G.bar(ctx, sp.x, sp.y - 100, 60, 9, 1 - (st.t - now) / (d.time * 1000), '#fb923c');
-        G.outlinedText(ctx, G.fmtTime((st.t - now) / 1000), sp.x, sp.y - 116, 12);
-      } else {
-        const d = D.dish(st.dish);
-        G.drawEmoji(ctx, d.icon, sp.x, sp.y - 84 + Math.sin(t * 5 + i) * 5, 38);
-        if (Math.sin(t * 4 + i) > 0.5) G.drawEmoji(ctx, '✨', sp.x + 22, sp.y - 100, 18);
+      ctx.save();ctx.fillStyle='rgba(48,36,24,.22)';ctx.beginPath();ctx.ellipse(sp.x,sp.y+4,43,10,0,0,Math.PI*2);ctx.fill();
+      const stone=ctx.createLinearGradient(sp.x-34,sp.y-72,sp.x+34,sp.y);stone.addColorStop(0,'#b8aa91');stone.addColorStop(.48,'#887d6b');stone.addColorStop(1,'#5c584f');
+      ctx.fillStyle=stone;G.rr(ctx,sp.x-37,sp.y-72,74,72,10);ctx.fill();ctx.strokeStyle='rgba(255,244,213,.42)';ctx.lineWidth=1.5;G.rr(ctx,sp.x-34,sp.y-69,68,65,8);ctx.stroke();
+      ctx.fillStyle='#252b2a';G.rr(ctx,sp.x-29,sp.y-61,58,44,8);ctx.fill();
+      ctx.strokeStyle='#69716b';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(sp.x,sp.y-40,23,15,0,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='#151c1d';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(sp.x,sp.y-40,16,10,0,0,Math.PI*2);ctx.stroke();
+      const active=!!st.dish&&now<st.t;
+      ctx.fillStyle='#343b3b';ctx.beginPath();ctx.ellipse(sp.x,sp.y-43,17,10,0,0,Math.PI*2);ctx.fill();
+      const food=ctx.createRadialGradient(sp.x-5,sp.y-48,1,sp.x,sp.y-42,18);food.addColorStop(0,active?'#f6c56c':'#e7b86b');food.addColorStop(1,active?'#a64c27':'#80502d');
+      ctx.fillStyle=food;ctx.beginPath();ctx.ellipse(sp.x,sp.y-47,14,7,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#d3d0c2';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(sp.x+15,sp.y-43);ctx.quadraticCurveTo(sp.x+29,sp.y-48,sp.x+31,sp.y-40);ctx.stroke();
+      ctx.strokeStyle='#e1d6c2';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(sp.x,sp.y-49,15,4,0,Math.PI,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#343b3b';G.rr(ctx,sp.x-28,sp.y-24,56,15,4);ctx.fill();
+      for(let knob=0;knob<3;knob++){ctx.fillStyle='#d9c8a7';ctx.beginPath();ctx.arc(sp.x-16+knob*16,sp.y-16,3.1,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#544a3d';ctx.lineWidth=1;ctx.stroke();}
+      if(active){
+        ctx.globalAlpha=.6+.3*Math.sin(t*12+i*1.8);ctx.fillStyle='rgba(255,132,43,.3)';ctx.beginPath();ctx.ellipse(sp.x,sp.y-40,30,19,0,0,Math.PI*2);ctx.fill();
+        for(let flame=0;flame<4;flame++){const fx=sp.x-12+flame*8,fy=sp.y-30-Math.abs(Math.sin(t*13+flame+i))*8;ctx.fillStyle=flame%2?'#ffd36d':'#f97335';ctx.beginPath();ctx.moveTo(fx-3,fy+6);ctx.quadraticCurveTo(fx-5,fy-2,fx,fy-11);ctx.quadraticCurveTo(fx+6,fy,fx+3,fy+6);ctx.closePath();ctx.fill();}
+        ctx.globalAlpha=1;
       }
+      if(!st.dish)G.drawEmoji(ctx,'🍳',sp.x,sp.y-82,23,{alpha:.78+Math.sin(t*2+i)*.12});
+      else if(active){const d=D.dish(st.dish);G.drawEmoji(ctx,d.icon,sp.x+Math.sin(t*16+i)*1.5,sp.y-86+Math.sin(t*7+i)*1.3,27);G.bar(ctx,sp.x,sp.y-105,58,7,1-(st.t-now)/(d.time*1000),'#f59e0b');G.outlinedText(ctx,G.fmtTime((st.t-now)/1000),sp.x,sp.y-120,11);}
+      else{const d=D.dish(st.dish);G.drawEmoji(ctx,d.icon,sp.x,sp.y-84+Math.sin(t*4+i)*2,32);G.drawEmoji(ctx,'✨',sp.x+21,sp.y-98+Math.sin(t*3+i)*2,14);}
+      ctx.restore();
+    }
+
+    // A wooden chopping board with fresh island produce sits beside the range.
+    {
+      const c=Cafe.chef,bx=G.clamp(c.x+34,48,L.W-48),by=L.chefY+18;
+      ctx.save();ctx.fillStyle='rgba(42,31,20,.2)';ctx.beginPath();ctx.ellipse(bx,by+16,34,8,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#6e4328';G.rr(ctx,bx-32,by-12,64,19,7);ctx.fill();
+      const board=ctx.createLinearGradient(bx,by-13,bx,by+7);board.addColorStop(0,'#e4b97c');board.addColorStop(1,'#a66b3c');
+      ctx.fillStyle=board;G.rr(ctx,bx-30,by-15,60,17,6);ctx.fill();
+      ctx.strokeStyle='rgba(255,239,198,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(bx-22,by-11);ctx.quadraticCurveTo(bx,by-14,bx+22,by-10);ctx.stroke();
+      G.drawEmoji(ctx,'🥕',bx-13,by-21,13);G.drawEmoji(ctx,'🧅',bx+5,by-22,12);G.drawEmoji(ctx,'🌿',bx+20,by-22,10);
+      c.prepX=bx;c.prepY=by;ctx.restore();
     }
     Cafe.steam.forEach((p) => G.drawEmoji(ctx, '💨', p.x + Math.sin(p.t * 5) * 6, p.y - p.t * 40, 16 + p.t * 10, { alpha: 1 - p.t / 1.4 }));
 
-    // chef (player)
-    const c = Cafe.chef;
-    if (!c.init) { c.x = c.tx = L.stoves[0].x; c.init = true; }
-    G.drawPerson(ctx, c.x, L.chefY + 34, 0.85, G.playerLook({ chefHat: true, apron: true, walk: c.walk, look: c.look, t, armL: c.walk ? null : 1.4 + Math.sin(t * 8) * 0.2, armR: c.walk ? null : 1.4 - Math.sin(t * 8) * 0.2 }));
-    // Wooden spoon follows the chef's stirring hand while working.
-    if(!c.walk){const stir=Math.sin(t*8)*2.5,handX=c.x+12*c.look,handY=L.chefY+2;ctx.save();ctx.translate(handX,handY);ctx.rotate(.45+stir*.025);ctx.strokeStyle='#8b5a2b';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(1,-19);ctx.stroke();ctx.fillStyle='#b87945';ctx.beginPath();ctx.ellipse(1,-21,3,5,.15,0,Math.PI*2);ctx.fill();ctx.restore();}
+    // Chef visibly alternates between chopping and stirring instead of holding one repetitive pose.
+    const c=Cafe.chef;if(!c.init){c.x=c.tx=L.stoves[0].x;c.init=true;}
+    const chopBeat=Math.abs(Math.sin(t*10)),stirBeat=Math.sin(t*7),chopping=c.action==='chop'&&!c.walk;
+    G.drawPerson(ctx,c.x,L.chefY+38,.92,G.playerLook({chefHat:true,apron:true,walk:c.walk,look:c.look,t,mood:'happy',armL:c.walk?null:(chopping?1.15+chopBeat*.72:1.35+Math.sin(t*8)*.18),armR:c.walk?null:(chopping?1+chopBeat*.88:1.42+stirBeat*.22)}));
+    if(!c.walk){
+      const hx=c.prepX||c.x+34,hy=(c.prepY||L.chefY+18)-17;ctx.save();
+      if(chopping){const lift=chopBeat*9;ctx.translate(hx+4,hy-lift);ctx.rotate(-.48+chopBeat*.16);ctx.strokeStyle='#d8e0df';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(8,-13);ctx.stroke();ctx.fillStyle='#6d7780';ctx.beginPath();ctx.moveTo(7,-13);ctx.lineTo(13,-22);ctx.lineTo(16,-19);ctx.lineTo(10,-11);ctx.closePath();ctx.fill();ctx.strokeStyle='#80502d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-1,1);ctx.lineTo(-7,8);ctx.stroke();}
+      else{ctx.translate(c.x+12*c.look,L.chefY+5);ctx.rotate(.42+stirBeat*.12);ctx.strokeStyle='#8b5a2b';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(2,-24);ctx.stroke();ctx.fillStyle='#bd8955';ctx.beginPath();ctx.ellipse(2,-26,4,6,.15,0,Math.PI*2);ctx.fill();}
+      ctx.restore();if(chopping&&Math.sin(t*20)>.78){ctx.fillStyle='rgba(255,239,180,.8)';ctx.beginPath();ctx.arc(hx+14,hy-5,2,0,Math.PI*2);ctx.fill();}
+    }
 
     // counter
     const C = L.counter;
@@ -259,7 +286,7 @@
       else if (ti === s.cafe.tables) items.push({ y, f: () => { ctx.save(); ctx.globalAlpha = 0.35; table(ctx, x, y); ctx.restore(); G.outlinedText(ctx, `+${G.fmt(D.tableCost[ti])}`, x, y - 10, 18, '#fde047'); } });
     }
     Cafe.customers.forEach((k) => items.push({ y: k.y + 1, f: () => drawCustomer(ctx, k, t) }));
-    if (Cafe.waiter && s.cafe.waiter) { const wt = Cafe.waiter; items.push({ y: wt.y, f: () => G.drawPerson(ctx, wt.x, wt.y, 0.8, { gender: 'male', shirt: '#111827', skin: G.SKINS[2], hair: '#111', tie: true, walk: wt.walk, look: wt.look, t, armR: 2.2 }) }); }
+    if (Cafe.waiter) { const wt = Cafe.waiter; items.push({ y: wt.y, f: () => { G.drawPerson(ctx, wt.x, wt.y, 0.8, { gender: 'male', shirt: '#244b45', skin: G.SKINS[2], hair: '#241b17', tie: true, walk: wt.walk, look: wt.look, t, armR: wt.walk ? null : 1.25, mood: 'happy' }); if(!wt.walk&&!wt.target){G.drawEmoji(ctx,'✨',wt.x+15,wt.y-75+Math.sin(t*2)*3,12,{alpha:.65});} } }); }
     items.sort((a, b) => a.y - b.y).forEach((it) => it.f());
 
     ctx.restore();
@@ -441,6 +468,6 @@
     { icon: '📖', label: 'Recipes', f: () => G.ui.dishPicker(null) },
     { icon: '🔥', label: 'Stove', f: buyStove },
     { icon: '🪑', label: 'Table', f: buyTable },
-    { icon: '🤵', label: 'Waiter', level: D.waiter.level, f: hireWaiter },
+    { icon: '🤵', label: 'Waiter On Duty', f: () => G.ui.toast('Your waiter is on duty and serving automatically!') },
   ];
 })();
