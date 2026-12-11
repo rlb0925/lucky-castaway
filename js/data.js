@@ -61,7 +61,7 @@
   // Farm plot expansion
   D.maxPlots = 40;
   D.startPlots = 6;
-  D.plotCost = (owned) => Math.round(40 * Math.pow(1.35, owned - D.startPlots) / 5) * 5;
+  D.plotCost = (owned) => { const base = Math.round(40 * Math.pow(1.35, Math.min(owned, 20) - D.startPlots) / 5) * 5; return owned <= 20 ? base : Math.round(base * Math.pow(1.14, owned - 20) / 5) * 5; };
   // Two permanent land-development milestones add real usable farm space.
   D.landExpansions = [
     { id: 'southField', name: 'South Garden', level: 5, cost: 900, plots: 10, description: 'Clear the warm, sunny lower meadow for ten more crop beds.' },
@@ -91,7 +91,7 @@
     { id: 'juice', name: 'Grape Juice', icon: '🧃', level: 10, ing: { grapes: 3 }, time: 90, servings: 6, price: 60, xp: 7 },
     { id: 'split', name: 'Banana Split', icon: '🍨', level: 11, ing: { banana: 2, milk: 1, strawberry: 1 }, time: 150, servings: 6, price: 80, xp: 9 },
     { id: 'papayaBowl', name: 'Sunrise Papaya Bowl', icon: '🍈', level: 11, ing: { papaya: 2, banana: 1, honey: 1 }, time: 150, servings: 6, price: 88, xp: 10 },
-    { id: 'dragonShake', name: 'Dragon Fruit Cooler', icon: '🥤', level: 12, ing: { dragonfruit: 2, milk: 1, passionfruit: 1 }, time: 180, servings: 6, price: 105, xp: 11 },
+    { id: 'dragonShake', name: 'Dragon Fruit Cooler', icon: '🥤', level: 12, ing: { dragonfruit: 2, milk: 1, strawberry: 1 }, time: 180, servings: 6, price: 105, xp: 11 },
     { id: 'limePie', name: 'Island Lime Pie', icon: '🥧', level: 13, ing: { lime: 3, wheat: 2, egg: 1 }, time: 210, servings: 6, price: 118, xp: 12 },
     { id: 'passionTart', name: 'Passion Fruit Tart', icon: '🍰', level: 14, ing: { passionfruit: 2, wheat: 2, egg: 1 }, time: 240, servings: 6, price: 135, xp: 14 },
   ];
