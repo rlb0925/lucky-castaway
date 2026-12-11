@@ -1261,14 +1261,10 @@
   };
 
   Farm.harvestAll = () => {
-    const now = G.now(); let n = 0;
-    G.state.plots.forEach((pl, idx) => {
-      if (pl.owned && pl.crop && now >= pl.t) {
-        const [i, j] = plotTiles[idx]; const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
-        tapPlot(idx, p.x, p.y); n++;
-      }
-    });
-    if (!n) G.ui.toast('Nothing is ready to harvest yet 🌱');
+    const s=G.state,now=G.now();let harvested=0,totalXP=0;
+    s.plots.forEach((pl,idx)=>{if(!pl.owned||!pl.crop||now<pl.t)return;const crop=D.crop(pl.crop);if(!crop)return;const tile=plotTiles[idx];if(!tile)return;const p=Farm.toScreen(iso(tile[0],tile[1]).x,iso(tile[0],tile[1]).y);const amount=crop.yield+(s.farmUpgrades?s.farmUpgrades.compost:0);G.addItem(crop.id,amount);G.track('harvest',crop.id,amount);G.sfx('harvest');G.fx.burst(p.x,p.y-10,crop.icon,4,18);G.fx.float(p.x,p.y-30,'+'+amount+' '+crop.icon,'#fff');totalXP+=crop.xp;pl.crop=null;pl.watered=false;pl.t=0;harvested++;});
+    if(!harvested)return G.ui.toast('Nothing is ready to harvest yet 🌱');
+    G.addXP(totalXP);G.save();G.ui.refresh();G.ui.toast('Harvested '+harvested+' crop plot'+(harvested===1?'':'s')+'! 🌾');
   };
   Farm.plantAll = (id) => {
     const now = G.now(); let n = 0;
@@ -1333,10 +1329,10 @@
   };
 
   Farm.actions = () => [
+    { icon: '🧺', label: 'Harvest All', level: 3, f: () => Farm.harvestAll() },
     { icon: '🌱', label: 'Seeds', f: () => G.ui.seedPicker((id) => Farm.setTool({ type: 'seed', id }), true) },
     { icon: '🌴', label: 'Develop Land', f: () => Farm.expandLand() },
     { icon: '🛠️', label: 'Upgrades', f: () => Farm.upgradeFarm() },
-    { icon: '🧺', label: 'Harvest All', level: 3, f: () => Farm.harvestAll() },
     { icon: '🎯', label: 'Center', f: () => Farm.fit(G.main.w, G.main.h) },
   ];
 })();
