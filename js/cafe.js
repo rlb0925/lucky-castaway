@@ -155,11 +155,6 @@
     ctx.fillStyle='#8b4b27';G.rr(ctx,22,18,L.portrait?126:248,42,12);ctx.fill();
     ctx.fillStyle='#fff7df';ctx.font=`900 ${L.portrait?16:24}px system-ui`;ctx.textBaseline='middle';
     ctx.fillText(L.portrait?'☕ BEACH CAFÉ':'☕ Isla Suerte Beach Café',34,39);
-    // sign
-    ctx.fillStyle = '#e11d48'; G.rr(ctx, 20, 16, L.portrait ? 120 : 260, 46, 12); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = `900 ${L.portrait ? 17 : 26}px system-ui`; ctx.textBaseline = 'middle';
-    ctx.fillText(L.portrait ? '☕ CAFÉ' : '☕ Isla Suerte Café', 34, 40);
-
     // stoves
     for (let i = 0; i < D.maxStoves; i++) {
       const sp = L.stoves[i];
