@@ -37,7 +37,7 @@
     ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(42,35,40,.3)';ctx.lineWidth=1;ctx.stroke();
     // Individual garment construction.
     if(o.outfit==='overalls'){
-      fillRound(ctx,-10, -7,20,20,4,o.outfitColor||'#2774c7');
+      fillRound(-10, -7,20,20,4,o.outfitColor||'#2774c7');
       ctx.strokeStyle=o.outfitColor||'#2774c7';ctx.lineWidth=4;line(-8,-14,-7,-5);line(8,-14,7,-5);
       ctx.fillStyle='#f7c94b';ctx.fillRect(-8,-6,3,3);ctx.fillRect(5,-6,3,3);
       ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1;line(-6,2,6,2);
