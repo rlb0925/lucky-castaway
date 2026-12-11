@@ -36,9 +36,9 @@
   for (let i = 6; i <= 9; i++) plotTiles.push([i, 11]);
   plotTiles.push([10, 9]);
   // Ten Mangrove Reach beds are appended, preserving every existing plot index.
-  [[0,2],[19,15],[1,1],[16,19],[2,0],[18,0],[17,0],[19,2],[19,4],[18,18]].forEach(([i,j])=>plotTiles.push([i,j]));
+  [[0,2],[19,15],[1,1],[16,19],[2,0],[18,0],[17,0],[19,2],[0,4],[18,18]].forEach(([i,j])=>plotTiles.push([i,j]));
   // Fourth expansion beds are appended; older plot indexes remain intact.
-  [[14,19],[12,0],[14,0],[17,3],[3,2],[9,19],[7,19],[15,2],[5,1],[19,8]].forEach(([i,j])=>plotTiles.push([i,j]));
+  [[14,19],[12,0],[14,0],[17,3],[3,2],[9,19],[3,0],[15,2],[5,1],[6,19]].forEach(([i,j])=>plotTiles.push([i,j]));
   plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
   const structureZones = [
@@ -874,7 +874,7 @@
 
 
   function drawBeachFront(ctx,p,z,t,alpha=1){
-    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(-155*z,-40*z);
+    ctx.save();ctx.globalAlpha*=alpha;ctx.translate(0,40*z);ctx.translate(p.x,p.y);ctx.scale(.7,1);ctx.translate(-p.x,-p.y);
     // Broad southern cove: a sweeping stretch of sand with a broken, tide-shaped waterline.
     ctx.fillStyle='rgba(24,53,37,.22)';ctx.beginPath();
     ctx.moveTo(p.x-260*z,p.y+66*z);ctx.bezierCurveTo(p.x-202*z,p.y+12*z,p.x-78*z,p.y+5*z,p.x+18*z,p.y+30*z);
@@ -985,7 +985,7 @@
     // A proper resort-style timber jetty: broad boardwalk, railings, a roomy
     // landing deck, mooring posts, safety ring and a little bobbing fishing boat.
     const waterX=p.x-30*z, waterY=p.y-12*z;
-    const landX=p.x+116*z, landY=p.y+58*z;
+    const landX=p.x+80*z, landY=p.y+40*z;
     const dx=landX-waterX,dy=landY-waterY;
     const point=(q,side=0)=>({x:waterX+dx*q+side*(-dy/Math.hypot(dx,dy))*z*11,
       y:waterY+dy*q+side*(dx/Math.hypot(dx,dy))*z*11});
