@@ -47,7 +47,8 @@
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (kind[i][j] === 'sand') beachTiles.push([i, j]);
   const walkable = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (insideIsland(i,j,99) && kind[i][j] !== 'water' && !occ[key(i, j)]) walkable.push([i, j]);
-  const openWalkable = () => walkable.filter(([i,j]) => insideIsland(i,j,G.state.level));
+  const currentLevel = () => (G.state && G.state.level) || 1;
+  const openWalkable = () => walkable.filter(([i,j]) => insideIsland(i,j,currentLevel()));
 
   // people walking around the farm
   const avatar = { ...iso(5, 7.6), tx: null, ty: null, walk: 0, look: 1 };
