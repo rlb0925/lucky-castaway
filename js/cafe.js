@@ -186,10 +186,15 @@
       ctx.globalAlpha=.3+.3*Math.sin(t*3+q)**2;ctx.fillStyle='#fff1b8';ctx.beginPath();ctx.arc(px,py,1.6,0,Math.PI*2);ctx.fill();
     }
     ctx.restore();
+    // A freestanding garden-bar menu board, with a little animated cocktail garnish.
+    ctx.fillStyle='#8b4b27';G.rr(ctx,L.W-176, L.wallY+18,142,74,10);ctx.fill();
+    ctx.fillStyle='#fff1cf';ctx.font='800 13px system-ui';ctx.textAlign='center';ctx.fillText('ISLAND BAR',L.W-105,L.wallY+39);
+    ctx.font='700 11px system-ui';ctx.fillText('Fresh • Local • Tropical',L.W-105,L.wallY+59);
+    G.drawEmoji(ctx,'🍹',L.W-105,L.wallY+79+Math.sin(t*3)*2,22);
     // café sign on a freestanding timber post
     ctx.fillStyle='#8b4b27';G.rr(ctx,22,18,L.portrait?126:248,42,12);ctx.fill();
     ctx.fillStyle='#fff7df';ctx.font=`900 ${L.portrait?16:24}px system-ui`;ctx.textBaseline='middle';
-    ctx.fillText(L.portrait?'☕ BEACH CAFÉ':'☕ Isla Suerte Beach Café',34,39);
+    ctx.fillText(L.portrait?'🌿 GARDEN RESTO BAR':'🌿 Isla Suerte Garden Resto & Bar',34,39);
     // stoves
     for (let i = 0; i < D.maxStoves; i++) {
       const sp = L.stoves[i];
