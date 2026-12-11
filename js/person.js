@@ -32,7 +32,10 @@
     ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.moveTo(-4,-48);ctx.lineTo(0,-42);ctx.lineTo(4,-48);ctx.lineTo(1,-50);ctx.lineTo(0,-46);ctx.lineTo(-1,-50);ctx.closePath();ctx.fill();
     if(o.apron){ctx.fillStyle='#fff7e8';G.rr(ctx,-8,-44,16,18,3);ctx.fill();ctx.strokeStyle='#d7ad79';ctx.lineWidth=1;G.rr(ctx,-8,-44,16,18,3);ctx.stroke();ctx.fillStyle='#e8b86f';G.rr(ctx,-3,-32,6,4,1);ctx.fill();}
     if(o.tie){ctx.fillStyle='#dc4b4b';ctx.beginPath();ctx.moveTo(0,-48);ctx.lineTo(3,-43);ctx.lineTo(0,-32);ctx.lineTo(-3,-43);ctx.closePath();ctx.fill();}
-    const swing=moving?step*.55:Math.sin(phase*2.4)*.1;
+    const swing=moving?step*.68:Math.sin(phase*2.1)*.2;
+    // Gentle breathing and a tiny idle lean keep characters from looking frozen.
+    ctx.translate(0, moving ? 0 : Math.sin(phase * 1.6) * .35);
+    ctx.rotate(moving ? step * .018 : Math.sin(phase * 1.15) * .012);
     const arm=(sx,side,a)=>{const ex=sx+side*Math.sin(a)*13,ey=-44+Math.cos(a)*13;ctx.strokeStyle=skin;ctx.lineWidth=5.5;line(sx,-44,ex,ey);ctx.strokeStyle=shirt;ctx.lineWidth=7;line(sx,-45,ex,ey-1);ctx.fillStyle=skin;ctx.beginPath();ctx.arc(ex,ey,3.4,0,Math.PI*2);ctx.fill();};
     arm(-10,-1,o.armL!=null?o.armL:.2+swing+(o.wave?Math.sin(phase*4)*.9:0));
     arm(10,1,o.armR!=null?o.armR:.2-swing);
