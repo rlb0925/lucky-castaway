@@ -287,11 +287,23 @@
       ctx.fillStyle = kind[i][j] === 'sand' ? '#c9a35b' : '#3f7d2c';
       ctx.beginPath(); ctx.moveTo(p.x - hw, p.y); ctx.lineTo(p.x, p.y + hh); ctx.lineTo(p.x + hw, p.y); ctx.lineTo(p.x + hw, p.y + 10 * z); ctx.lineTo(p.x, p.y + hh + 10 * z); ctx.lineTo(p.x - hw, p.y + 10 * z); ctx.fill();
     }
+    // Continuous, overlapping ground washes replace the visible diamond-tile checkerboard.
+    // The island still uses an isometric grid for placement, but the land itself reads as soil.
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
       const k = kind[i][j]; if (k === 'water' || !insideIsland(i,j,G.state.level)) continue;
       const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
-      ctx.fillStyle = k === 'sand' ? ((i + j) % 2 ? '#f3d98b' : '#eed183') : ((i + j) % 2 ? '#6cc24a' : '#64b843');
-      diamond(ctx, p.x, p.y, hw + 0.6, hh + 0.6); ctx.fill();
+      const seed=(i*17+j*23)%9;
+      const base=k==='sand'?(seed%2?'#f0d79a':'#ead092'):(seed%3===0?'#63994a':seed%3===1?'#6b9f4d':'#65964a');
+      const wash=ctx.createRadialGradient(p.x-5*z,p.y-5*z,1*z,p.x,p.y,Math.max(hw*1.65,hh*2.1));
+      wash.addColorStop(0,base);wash.addColorStop(.68,base);wash.addColorStop(1,k==='sand'?'rgba(235,211,151,0)':'rgba(101,150,74,0)');
+      ctx.fillStyle=wash;ctx.beginPath();ctx.ellipse(p.x,p.y,hw*1.7,hh*2.05,0,0,Math.PI*2);ctx.fill();
+    }
+    // Soft irregular patches add natural variation without hard tile edges.
+    for(let q=0;q<34;q++){
+      const a=q*2.399,rad=2.2+(q%6)*.78;
+      const p=Farm.toScreen(iso(ISLAND_CX+Math.cos(a)*rad,ISLAND_CY+Math.sin(a)*rad).x,iso(ISLAND_CX+Math.cos(a)*rad,ISLAND_CY+Math.sin(a)*rad).y);
+      ctx.save();ctx.globalAlpha=.055+(q%3)*.012;ctx.fillStyle=q%4===0?'#d7e5a0':'#294f2c';
+      ctx.beginPath();ctx.ellipse(p.x,p.y,(8+q%5*2)*z,(4+q%3)*z,a*.2,0,Math.PI*2);ctx.fill();ctx.restore();
     }
     // Soft top-left lighting gives each tile a little volume without returning to a blocky look.
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
@@ -302,13 +314,13 @@
         ctx.save(); ctx.globalAlpha = 0.10;
         ctx.fillStyle = '#f4ffd2'; diamond(ctx, p.x - 2*z, p.y - 2*z, hw * .72, hh * .68); ctx.fill();
         ctx.restore();
-        if (!occ[key(i,j)] && seed < 4) {
-          const sway = Math.sin(t * 1.8 + seed + i) * 1.2 * z;
-          ctx.save(); ctx.strokeStyle = seed === 0 ? '#b5dc75' : '#8fc45d';
-          ctx.globalAlpha = .62; ctx.lineWidth = Math.max(.8, 1.1*z); ctx.lineCap = 'round';
-          for (let blade = 0; blade < 3; blade++) {
-            const bx = p.x + (blade - 1) * 2.6*z + sway;
-            ctx.beginPath(); ctx.moveTo(bx, p.y + 3*z); ctx.quadraticCurveTo(bx - 2*z, p.y - 2*z, bx + (blade-1)*2*z, p.y - (5 + (seed%2)*2)*z); ctx.stroke();
+        if (!occ[key(i,j)] && seed < 6) {
+          const sway = Math.sin(t * 1.35 + seed + i*.7) * 1.8 * z;
+          ctx.save(); ctx.strokeStyle = seed%3===0 ? '#b6cb79' : seed%3===1?'#91b36b':'#7fa65d';
+          ctx.globalAlpha = .72; ctx.lineWidth = Math.max(.8, 1.15*z); ctx.lineCap = 'round';
+          for (let blade = 0; blade < 4; blade++) {
+            const bx = p.x + (blade - 1.5) * 2.3*z + sway;
+            ctx.beginPath(); ctx.moveTo(bx, p.y + 4*z); ctx.quadraticCurveTo(bx - 2*z, p.y - 2*z, bx + (blade-1.5)*2*z, p.y - (5 + (seed%3)*1.8)*z); ctx.stroke();
           }
           ctx.restore();
         }
@@ -345,6 +357,10 @@
         }
         ctx.restore();
         if (seed < 2) { G.drawEmoji(ctx, seed ? '🐚' : '🪸', p.x + (seed ? 8 : -8) * z, p.y - 3 * z, 13 * z, { alpha: 0.72 }); }
+        if(seed===3||seed===7){
+          ctx.save();ctx.fillStyle='rgba(95,77,54,.18)';ctx.beginPath();ctx.ellipse(p.x+4*z,p.y+3*z,5*z,2.2*z,-.2,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle=seed===3?'#a9a18a':'#d4c4a1';ctx.beginPath();ctx.ellipse(p.x+3*z,p.y,4*z,2.1*z,-.25,0,Math.PI*2);ctx.fill();ctx.restore();
+        }
       } else if (!occ[key(i,j)] && seed < 3) {
         const sway = Math.sin(t * 1.7 + i + j) * 1.2 * z;
         ctx.save(); ctx.globalAlpha = 0.85;
@@ -397,15 +413,19 @@
     ctx.restore();
 
     // A soft moving shoreline glimmer follows the island edge without covering its trees.
-    ctx.save();ctx.strokeStyle='rgba(221,250,255,.42)';ctx.lineWidth=Math.max(1,2*z);
-    for(let q=0;q<24;q++){
-      const a=(q/24)*Math.PI*2+t*.025;
+    // Broken whitewater and shallow turquoise wash make the beach meet the sea organically.
+    ctx.save();
+    for(let q=0;q<54;q++){
+      const a=(q/54)*Math.PI*2+t*.012;
       const wobble=1+Math.sin(a*3+.4)*.035+Math.sin(a*5+1.2)*.018+Math.cos(a*7)*.012;
       const rx=coastRx*wobble,ry=coastRy*wobble;
       const px=coast.x+Math.cos(a)*rx,py=coast.y+Math.sin(a)*ry;
-      ctx.globalAlpha=.18+.18*(.5+.5*Math.sin(t*2.3+q));
-      ctx.beginPath();ctx.ellipse(px,py,5*z,1.5*z,a,0,Math.PI*2);ctx.stroke();
-    }ctx.restore();
+      const pulse=.12+.2*(.5+.5*Math.sin(t*1.8+q*1.7));
+      ctx.globalAlpha=pulse;ctx.strokeStyle=q%3===0?'rgba(255,255,255,.9)':'rgba(179,244,239,.8)';
+      ctx.lineWidth=(q%4===0?3.2:1.5)*z;
+      ctx.beginPath();ctx.ellipse(px,py,(3+q%5)*z,(1+q%2)*z,a,0,Math.PI*1.25);ctx.stroke();
+    }
+    ctx.restore();
 
     // collect drawables
     const items = [];
