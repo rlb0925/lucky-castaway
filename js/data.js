@@ -158,6 +158,14 @@
     (lv) => (lv >= 4 ? { title: 'Fish Feast', text: 'Feed the lagoon fish, they look hungry!', goals: [{ t: 'feed', n: 15 }], reward: { coins: 80 + lv * 15, xp: 15 + lv * 4 } } : null),
   ];
 
+  // Extra repeatable village commissions keep coins flowing between story milestones.
+  D.randomQuestTemplates.push(
+    (lv) => { const c=G.choice(D.crops.filter(x=>x.level<=lv)); const n=4+Math.min(8,Math.floor(lv/2)); return {title:`Market Stall: ${c.name}`,text:`The village market needs a fresh basket of ${c.name.toLowerCase()}. I'll pay a fair delivery bonus!`,goals:[{t:'sell',id:c.id,n}],reward:{coins:Math.round(n*c.sell*1.9+24+lv*9),xp:12+lv*4}}; },
+    (lv) => ({title:'Watering Round',text:'The island sun is fierce today. Give growing crops a little water and help them along!',goals:[{t:'water',n:Math.max(3,Math.min(8,lv+2))}],reward:{coins:55+lv*18,xp:12+lv*3}}),
+    (lv) => { const p=G.choice(D.producers.filter(x=>x.level<=lv)); return {title:`${p.name} Supply Run`,text:`The village needs ${p.name.toLowerCase()} goods. Collect a fresh batch for us!`,goals:[{t:'collect',id:p.product,n:Math.max(2,Math.min(6,lv))}],reward:{coins:65+lv*22,xp:14+lv*4}}; },
+    (lv) => (lv>=3?{title:'A Fisherman’s Favor',text:'Tomas needs fresh fish for his market stall. Bring in a few catches!',goals:[{t:'collect',id:'fish',n:3+Math.floor(lv/2)}],reward:{coins:95+lv*22,xp:16+lv*4}}:null)
+  );
+
   // lookup helpers
   D.item = (id) =>
     D.crops.find((x) => x.id === id) || D.products.find((x) => x.id === id) || D.dishes.find((x) => x.id === id) || { id, name: id, icon: '❓', sell: 1 };
