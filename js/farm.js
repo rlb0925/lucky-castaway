@@ -297,6 +297,33 @@
     items.push({ d: depthOf(avatar) + 0.3, f: () => { const p = Farm.toScreen(avatar.x, avatar.y); G.drawPerson(ctx, p.x, p.y, 0.52 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, hat: true })); } });
     items.sort((a, b) => a.d - b.d).forEach((it) => it.f());
 
+    // Keep coconut clusters readable even when a nearby villager or building
+    // overlaps the palm's upper canopy during isometric depth sorting.
+    palms.forEach((pl) => {
+      if (!insideIsland(pl.i, pl.j, s.level)) return;
+      const base = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y);
+      const scale = 0.43 * z * pl.s;
+      const sway = Math.sin(t * 1.25 + base.x * 0.02) * 5;
+      const cx = base.x + (pl.lean * 150 + sway) * scale;
+      const cy = base.y - 160 * scale;
+      ctx.save();
+      ctx.lineWidth = Math.max(1, 1.4 * scale);
+      ctx.strokeStyle = '#553015';
+      ctx.fillStyle = '#9a602c';
+      [[-6, 8], [7, 10], [1, 20]].forEach(([dx, dy]) => {
+        ctx.beginPath();
+        ctx.arc(cx + dx * scale, cy + dy * scale, Math.max(3.8 * z * pl.s, 3), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#c58a4b';
+        ctx.beginPath();
+        ctx.arc(cx + (dx - 1.5) * scale, cy + (dy - 1.8) * scale, Math.max(1.2 * z * pl.s, 1), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#9a602c';
+      });
+      ctx.restore();
+    });
+
     // speech bubbles
     Farm.bubbles.forEach((b) => {
       const p = Farm.toScreen(b.who.x, b.who.y);
