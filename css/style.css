@@ -80,7 +80,9 @@ button { font-family: inherit; cursor: pointer; border: 0; color: inherit; }
 #toolchip button { background: #ef4444; color: #fff; border-radius: 50%; width: 26px; height: 26px; margin-left: 6px; font-weight: 800; }
 
 /* ---------- action bar + tabs ---------- */
-#actions { position: fixed; left: 0; right: 0; bottom: calc(74px + var(--sab)); display: flex; justify-content: center; gap: 8px; padding: 0 8px 8px; flex-wrap: nowrap; overflow-x: auto; }
+#actions { position: fixed; z-index: 20; left: 0; right: 0; bottom: calc(74px + var(--sab)); display: flex; justify-content: center; align-items: flex-end; gap: 8px; padding: 0 8px 8px; flex-wrap: wrap; overflow: visible; pointer-events: none; }
+#actions .act { pointer-events: auto; }
+#actions .act:first-child { background: #fff7d6; border: 2px solid #d97706; box-shadow: 0 4px 0 #b45309, 0 6px 12px rgba(0,0,0,.2); }
 .act { background: #fff; border-radius: 16px; padding: 4px 12px; font-weight: 800; font-size: 13px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 4px 0 #94a3b8, 0 6px 12px rgba(0,0,0,.2); min-width: 64px; flex: none; }
 .act .ai { font-size: 22px; line-height: 1.1; }
 .act:active { transform: translateY(3px); box-shadow: 0 1px 0 #94a3b8; }
