@@ -21,16 +21,29 @@
   <canvas id="game"></canvas>
 
   <!-- TITLE -->
-  <div id="screen-title" class="screen">
-    <div class="logo">
-      <div class="logo-top">🍀 Lucky</div>
-      <div class="logo-main">Castaway</div>
-      <div class="logo-sub">🌾 Farm · ☕ Café · 🐠 Lagoon</div>
+  <div id="screen-title" class="screen title-screen">
+    <div class="title-atmosphere" aria-hidden="true">
+      <span class="title-sun"></span><span class="title-cloud cloud-one"></span><span class="title-cloud cloud-two"></span>
+      <span class="title-palm palm-left">🌴</span><span class="title-palm palm-right">🌴</span>
+      <span class="title-bird bird-one">⌁</span><span class="title-bird bird-two">⌁</span>
     </div>
-    <div class="title-buttons">
-      <button class="btn primary big" id="btn-continue">▶ Continue</button>
-      <button class="btn big" id="btn-new">✨ New Game</button>
+    <div class="title-content">
+      <div class="title-kicker"><span></span> A LITTLE ISLAND, A BIG ADVENTURE <span></span></div>
+      <div class="logo">
+        <div class="logo-top">LUCKY</div>
+        <div class="logo-main">Castaway</div>
+      </div>
+      <p class="title-tagline">Find your own island kind of happy.</p>
+      <div class="title-features">
+        <span><i>🌱</i> Grow</span><span><i>☕</i> Create</span><span><i>🐠</i> Explore</span>
+      </div>
+      <div class="title-buttons">
+        <button class="btn primary big" id="btn-continue">▶ Continue Island</button>
+        <button class="btn big" id="btn-new">✦ Begin a New Story</button>
+      </div>
+      <div class="title-footnote">A cozy tropical life is waiting for you <span>✧</span></div>
     </div>
+    <div class="title-bottom-glow" aria-hidden="true"></div>
   </div>
 
   <!-- CHARACTER CREATION -->
