@@ -50,7 +50,7 @@
     { id: 'papayaTree', name: 'Papaya Tree', icon: '🍈', product: 'papaya', level: 11, cost: 1200, feed: {}, time: 300, yield: 3, xp: 10, type: 'fruitTree', tile: [2, 11] },
     { id: 'dragonTree', name: 'Dragon Fruit Trellis', icon: '🍉', product: 'dragonfruit', level: 12, cost: 1650, feed: {}, time: 360, yield: 3, xp: 12, type: 'fruitTree', tile: [4, 16] },
     { id: 'mangroveNursery', name: 'Mangrove Sanctuary', icon: '🦀', product: 'shell', level: 13, cost: 2400, feed: {}, time: 300, yield: 3, xp: 14, type: 'habitat', tile: [17, 12] },
-    { id: 'orchidGarden', name: 'Orchid Garden', icon: '🌺', product: 'orchid', level: 15, cost: 3200, feed: {}, time: 360, yield: 3, xp: 16, type: 'habitat', tile: [11, 2] },
+    { id: 'orchidGarden', name: 'Orchid Garden', icon: '🌺', product: 'orchid', level: 15, cost: 3200, feed: {}, time: 360, yield: 3, xp: 16, type: 'habitat', tile: [8, 0] },
   ];
 
   // Non-crop items (from producers)
