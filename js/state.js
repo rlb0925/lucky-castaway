@@ -17,6 +17,8 @@
       level: 1,
       inv: { wheat: 3 },
       plots: [],
+      islandExpansions: 0,
+      farmUpgrades: { irrigation: 0, compost: 0 },
       producers: {},
       cafe: { built: false, stoves: [{ dish: null, t: 0 }], tables: 2, counter: {}, waiter: false },
       aqua: { built: false, cap: 0, fish: [], decor: [] },
@@ -43,6 +45,10 @@
       const fresh = G.newState(s.player);
       for (const k in fresh) if (s[k] === undefined) s[k] = fresh[k];
       s.settings = Object.assign({ mute: false, voice: false }, s.settings || {});
+      s.islandExpansions = Math.max(0, Math.min(2, Number(s.islandExpansions) || 0));
+      s.farmUpgrades = Object.assign({ irrigation: 0, compost: 0 }, s.farmUpgrades || {});
+      s.farmUpgrades.irrigation = Math.max(0, Math.min(3, Number(s.farmUpgrades.irrigation) || 0));
+      s.farmUpgrades.compost = Math.max(0, Math.min(3, Number(s.farmUpgrades.compost) || 0));
       D.producers.forEach((p) => { if (!s.producers[p.id]) s.producers[p.id] = { owned: false, t: 0, running: false }; });
       while (s.plots.length < D.maxPlots) s.plots.push({ owned: false, crop: null, t: 0 });
       return s;

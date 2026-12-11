@@ -4,7 +4,7 @@
   const D = G.DATA;
   const TW = 64, TH = 32, N = 20, SHIFT = 4, ISLAND_CX = 9.5, ISLAND_CY = 9.5;
   const iso = (i, j) => ({ x: ((i - SHIFT - (j - SHIFT)) * TW) / 2, y: ((i - SHIFT + j - SHIFT) * TH) / 2 });
-  const islandRadius = (level) => 9.25 + Math.min(1.5, Math.floor(Math.max(0, level - 1) / 3) * 0.5);
+  const islandRadius = (level) => Math.min(10.75, 9.25 + Math.min(1.5, Math.floor(Math.max(0, level - 1) / 3) * 0.5) + ((G.state && G.state.islandExpansions) || 0) * 0.5);
   const insideIsland = (i, j, level) => Math.hypot(i - ISLAND_CX, j - ISLAND_CY) <= islandRadius(level);
 
   const Farm = (G.Farm = {
@@ -26,10 +26,15 @@
   const occ = {}; // "i,j" -> object
   const key = (i, j) => i + ',' + j;
 
-  // plots: a 5x4 field, unlocked from the middle out
+  // Original 5x4 field remains in the same index order for existing saves.
+  // New ten-bed terraces are appended so crop ownership never shifts.
   const plotTiles = [];
   for (let i = 5; i <= 9; i++) for (let j = 4; j <= 7; j++) plotTiles.push([i, j]);
   plotTiles.sort((a, b) => Math.hypot(a[0] - 7, a[1] - 5.5) - Math.hypot(b[0] - 7, b[1] - 5.5));
+  for (let i = 5; i <= 9; i++) for (let j = 8; j <= 9; j++) plotTiles.push([i, j]);
+  for (let i = 5; i <= 9; i++) plotTiles.push([i, 10]);
+  for (let i = 6; i <= 9; i++) plotTiles.push([i, 11]);
+  plotTiles.push([10, 9]);
   plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
   const structureZones = [
@@ -411,6 +416,12 @@
       ctx.fillStyle = '#65401f'; diamond(ctx, p.x, p.y + 3 * z, hw * 0.9, hh * 0.9); ctx.fill();
       ctx.fillStyle = plot.crop ? '#8b5a2b' : '#a87543'; diamond(ctx, p.x, p.y, hw * 0.86, hh * 0.86); ctx.fill();
       ctx.strokeStyle = 'rgba(245,205,143,.48)'; ctx.lineWidth = Math.max(1,z); for(let r=-1;r<=1;r++){ctx.beginPath();ctx.moveTo(p.x-hw*.48,p.y+r*hh*.22);ctx.lineTo(p.x+hw*.48,p.y+r*hh*.22);ctx.stroke();}
+      // Tiny compost flecks and raised damp edges make each bed feel hand-worked.
+      ctx.fillStyle='rgba(54,32,17,.24)';
+      for(let fleck=0;fleck<5;fleck++){const fx=p.x+Math.sin(idx*8.1+fleck*4.7)*hw*.48,fy=p.y+Math.cos(idx*3.7+fleck*2.9)*hh*.32;ctx.beginPath();ctx.ellipse(fx,fy,1.2*z,.7*z,.2,0,Math.PI*2);ctx.fill();}
+      ctx.strokeStyle='rgba(244,210,155,.42)';ctx.lineWidth=Math.max(.8,z);
+      ctx.beginPath();ctx.moveTo(p.x-hw*.74,p.y+hh*.08);ctx.quadraticCurveTo(p.x,p.y+hh*.72,p.x+hw*.74,p.y+hh*.08);ctx.stroke();
+
       ctx.strokeStyle = 'rgba(60,30,10,.35)'; ctx.lineWidth = Math.max(1, z * 1.5);
       for (let f = -2; f <= 2; f++) { const o = f * 0.17; ctx.beginPath(); ctx.moveTo(p.x - hw * 0.43 + o * hw, p.y - hh * 0.43 - o * hh); ctx.lineTo(p.x + hw * 0.43 + o * hw, p.y + hh * 0.43 - o * hh); ctx.stroke(); }
     });
@@ -613,9 +624,11 @@
     const plot = G.state.plots[idx];
     const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
     if (!plot.owned) {
-      G.drawEmoji(ctx, (i * 3 + j) % 3 ? '🌿' : '🌳', p.x, p.y - 10 * z, 28 * z);
+      const expansionNeeded = idx < 30 ? 1 : 2;
+      const expansionLocked = idx >= 20 && G.state.islandExpansions < expansionNeeded;
+      G.drawEmoji(ctx, idx >= 20 ? (expansionLocked ? '🌱' : '🌿') : ((i * 3 + j) % 3 ? '🌿' : '🌳'), p.x, p.y - 10 * z, 28 * z);
       const next = G.state.plots.filter((x) => x.owned).length;
-      if (idx === next) label(ctx, `🪓 ${D.plotCost(next)}`, p.x, p.y - 30 * z, z);
+      if (idx === next) label(ctx, expansionLocked ? '🔒 New Land' : `🪓 ${D.plotCost(next)}`, p.x, p.y - 30 * z, z);
       return;
     }
     if (!plot.crop) return;
@@ -628,13 +641,29 @@
       if (Math.sin(t * 3 + idx * 2) > 0.7) G.drawEmoji(ctx, '✨', p.x + 14 * z, p.y - 22 * z, 14 * z);
     } else {
       const size = 0.35 + prog * 0.65;
-      ctx.fillStyle = '#2f9e44';
-      [[-12, -2], [10, -4], [0, 6], [-2, -8]].forEach(([dx, dy], k) => {
-        const x = p.x + dx * z, y = p.y + dy * z;
-        const sway = Math.sin(t * 2 + k + idx) * 1.5 * z;
-        ctx.beginPath(); ctx.ellipse(x - 3 * z * size + sway, y - 6 * z * size, 3 * z * size, 7 * z * size, -0.5, 0, 7); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(x + 3 * z * size + sway, y - 6 * z * size, 3 * z * size, 7 * z * size, 0.5, 0, 7); ctx.fill();
+      const palettes = {
+        wheat: ['#789c3e','#b4a94f'], carrot: ['#4f963f','#7cbf50'], tomato: ['#287d3c','#63a94d'],
+        potato: ['#4c873b','#8dbb58'], coconut: ['#287849','#63a56a'], corn: ['#4b8b36','#a4bd4d'],
+        strawberry: ['#2e8747','#68b85a'], cacao: ['#276b43','#5d9b55'], pumpkin: ['#4b8d3b','#91b84b'],
+        pineapple: ['#387b37','#a5b94c'], grapes: ['#367c43','#76a94d'], banana: ['#397b3d','#8dbb4d'],
+        papaya: ['#267a3d','#75b84c'], dragonfruit: ['#317d45','#82b957'], lime: ['#347f3e','#9ac65a'],
+        passionfruit: ['#347b43','#8ebc5b']
+      };
+      const palette = palettes[plot.crop] || ['#2f8d45','#75b957'];
+      [[-12,-2],[10,-4],[0,6],[-2,-8]].forEach(([dx,dy],k)=>{
+        const x=p.x+dx*z,y=p.y+dy*z,sway=Math.sin(t*2+k+idx)*1.5*z;
+        const leafScale=size*(k===3?.78:1);
+        ctx.fillStyle=palette[k%2];
+        ctx.beginPath();ctx.ellipse(x-3*z*leafScale+sway,y-6*z*leafScale,3.2*z*leafScale,7.5*z*leafScale,-.5,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.ellipse(x+3*z*leafScale+sway,y-6*z*leafScale,3.2*z*leafScale,7.5*z*leafScale,.5,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(223,247,190,.35)';ctx.lineWidth=Math.max(.65,z*.65);
+        ctx.beginPath();ctx.moveTo(x+sway,y-1*z*leafScale);ctx.lineTo(x+sway,y-10*z*leafScale);ctx.stroke();
       });
+      if(prog>.48 && ['tomato','strawberry','pumpkin','papaya','dragonfruit'].includes(plot.crop)){
+        const fruitColor={tomato:'#e75a45',strawberry:'#e94b67',pumpkin:'#e88b35',papaya:'#f5a04a',dragonfruit:'#ed719b'}[plot.crop];
+        ctx.fillStyle=fruitColor;ctx.beginPath();ctx.arc(p.x+3*z,p.y-15*z,3.2*z*size,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#4e9a49';ctx.beginPath();ctx.ellipse(p.x+3*z,p.y-19*z,2*z,1*z,-.5,0,Math.PI*2);ctx.fill();
+      }
       if (prog > 0.6) G.drawEmoji(ctx, c.icon, p.x, p.y - 10 * z, 12 * z, { alpha: 0.85 });
       G.bar(ctx, p.x, p.y - 26 * z, 34 * z, Math.max(5, 6 * z), prog);
     }
@@ -660,6 +689,17 @@
       for(let n=0;n<3;n++){const a=n*2.1+k*.8;ctx.fillStyle='rgba(190,245,150,.38)';ctx.beginPath();ctx.ellipse(lx+Math.cos(a)*r*.5*z,ly+Math.sin(a)*r*.48*z,2.4*z,1.2*z,a,0,Math.PI*2);ctx.fill();}
     });
     // Small branch forks and individual leaf tips break the perfectly round canopy edge.
+    // Overlapping, offset foliage layers create a less spherical, more grown-in silhouette.
+    [[-29,-68,9],[-17,-95,8],[4,-103,10],[25,-87,9],[30,-63,8],[-2,-55,8]].forEach(([dx,dy,r],k)=>{
+      const lx=p.x+dx*z+sway*(k%2?1:-.6),ly=p.y+dy*z;
+      ctx.fillStyle=['#1d713b','#2b8744','#438f45','#347d3e','#5a9f4b','#236b39'][k];
+      ctx.beginPath();ctx.ellipse(lx,ly,r*z,r*.64*z,(k-2)*.16,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(204,245,164,.22)';ctx.lineWidth=.8*z;ctx.beginPath();ctx.moveTo(lx-r*.55*z,ly);ctx.lineTo(lx+r*.55*z,ly-r*.12*z);ctx.stroke();
+    });
+    if(fruitIcon==='🥭'||fruitIcon==='🍈'){
+      for(let blossom=0;blossom<4;blossom++){const bx=p.x+(-18+blossom*12)*z+sway,by=p.y+(-91+(blossom%2)*12)*z;ctx.fillStyle='rgba(255,235,190,.85)';for(let pet=0;pet<5;pet++){const a=pet*Math.PI*2/5;ctx.beginPath();ctx.arc(bx+Math.cos(a)*2.2*z,by+Math.sin(a)*2.2*z,1.5*z,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#e9b84d';ctx.beginPath();ctx.arc(bx,by,1*z,0,Math.PI*2);ctx.fill();}
+    }
+
     ctx.strokeStyle='#6e9d4e';ctx.lineWidth=1.6*z;ctx.lineCap='round';
     [[-27,-67,-35,-79],[-23,-82,-29,-94],[24,-65,32,-77],[18,-87,26,-97],[0,-98,5,-108]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(p.x+x1*z+sway,p.y+y1*z);ctx.quadraticCurveTo(p.x+(x1+x2)*.5*z+sway,p.y+(y1+y2)*.5*z-2*z,p.x+x2*z+sway,p.y+y2*z);ctx.stroke();});
     [[-34,-79],[-29,-94],[32,-77],[26,-97],[5,-108]].forEach(([lx,ly],i)=>{ctx.fillStyle=['#58ad5a','#77c36a','#3f984b'][i%3];ctx.beginPath();ctx.ellipse(p.x+lx*z+sway,p.y+ly*z,4.2*z,2.1*z,-.6,0,Math.PI*2);ctx.fill();});
@@ -796,7 +836,7 @@
     for(let q=-1;q<=1;q++){const vx=p.x+q*29*z,vy=p.y-58*z+Math.sin(t*1.4+q)*1.5*z;ctx.strokeStyle='#397a43';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(vx,vy);ctx.quadraticCurveTo(vx-5*z,vy+11*z,vx+2*z,vy+17*z);ctx.stroke();for(let n=0;n<3;n++){ctx.fillStyle=n%2?'#65a94f':'#83bd62';ctx.beginPath();ctx.ellipse(vx+(n-1)*4*z,vy+(n+1)*4*z,4*z,2*z,(n-1)*.5,0,Math.PI*2);ctx.fill();}}
     for(let q=-2;q<=2;q++){const lx=p.x+q*22*z,ly=p.y-61*z+Math.sin(t*2.2+q)*2*z;ctx.strokeStyle='#80502d';ctx.lineWidth=1.3*z;ctx.beginPath();ctx.moveTo(lx,ly-4*z);ctx.lineTo(lx,ly+2*z);ctx.stroke();ctx.fillStyle='rgba(255,214,125,.22)';ctx.beginPath();ctx.arc(lx,ly+5*z,8*z,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffe49a';ctx.beginPath();ctx.arc(lx,ly+5*z,2.2*z,0,Math.PI*2);ctx.fill();}
     // Separate bistro tables with visible legs, chairs, drinks and warm tabletop highlights.
-    for(const [dx,dy] of [[-29,2],[29,8]]){ctx.fillStyle='rgba(60,40,20,.18)';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z+12*z,17*z,5*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#80502d';ctx.fillRect(p.x+dx*z-2*z,p.y+dy*z-1*z,4*z,14*z);ctx.fillStyle='#6e4025';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z,14*z,7*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d8a66b';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z-2*z,14*z,6*z,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,241,204,.7)';ctx.lineWidth=1*z;ctx.stroke();G.drawEmoji(ctx,'🍹',p.x+dx*z,p.y+dy*z-6*z,10*z);for(const side of [-1,1]){const cx=p.x+(dx+side*18)*z,cy=p.y+(dy+10)*z;ctx.fillStyle='#8b5738';G.rr(ctx,cx-5*z,cy-4*z,10*z,9*z,3*z);ctx.fill();ctx.strokeStyle='#d5a16a';ctx.lineWidth=1*z;ctx.stroke();}}
+    for(const [dx,dy] of [[-29,2],[29,8]]){ctx.fillStyle='rgba(60,40,20,.18)';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z+12*z,17*z,5*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#80502d';ctx.fillRect(p.x+dx*z-2*z,p.y+dy*z-1*z,4*z,14*z);ctx.fillStyle='#6e4025';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z,14*z,7*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d8a66b';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z-2*z,14*z,6*z,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,241,204,.7)';ctx.lineWidth=1*z;ctx.stroke();G.drawEmoji(ctx,'🍹',p.x+dx*z,p.y+dy*z-6*z,10*z);for(const side of [-1,1]){const cx=p.x+(dx+side*18)*z,cy=p.y+(dy+10)*z;ctx.fillStyle='#68412b';G.rr(ctx,cx-6*z,cy-13*z,12*z,13*z,3*z);ctx.fill();ctx.fillStyle='#a86f43';G.rr(ctx,cx-5*z,cy-12*z,10*z,10*z,2*z);ctx.fill();ctx.fillStyle='#e8c99a';G.rr(ctx,cx-4*z,cy-3*z,8*z,6*z,2*z);ctx.fill();ctx.strokeStyle='rgba(91,54,29,.5)';ctx.lineWidth=.8*z;for(let sl=-1;sl<=1;sl++){ctx.beginPath();ctx.moveTo(cx+sl*2.5*z,cy-10*z);ctx.lineTo(cx+sl*2.5*z,cy-5*z);ctx.stroke();}}}
     // Flower beds frame the courtyard without crowding the center.
     for(const q of [-1,1]){const bx=p.x+q*67*z,by=p.y+5*z;ctx.fillStyle='#397a43';ctx.beginPath();ctx.ellipse(bx,by+5*z,13*z,8*z,0,0,Math.PI*2);ctx.fill();for(let n=0;n<3;n++){const sway=Math.sin(t*1.5+n+q)*1.5*z;G.drawEmoji(ctx,['🌺','🌼','🌸'][n],bx+(n-1)*7*z+sway,by-(n%2)*5*z,11*z);}G.drawEmoji(ctx,'🌿',bx-q*5*z,by-19*z,17*z,{rot:Math.sin(t*1.2+q)*.04});}
 
@@ -853,6 +893,18 @@
       ctx.strokeStyle=k%2?'rgba(105,65,35,.55)':'rgba(255,239,197,.65)';
       ctx.lineWidth=1.6*z;ctx.beginPath();ctx.moveTo(pt.x-8*z,pt.y-6*z);ctx.lineTo(pt.x+8*z,pt.y+6*z);ctx.stroke();
     }
+    // Fine weathering, board seams and rope texture make the jetty feel salt-worn.
+    ctx.save();
+    for(let grain=0;grain<9;grain++){
+      const q=.12+grain*.095,pt=point(q);
+      ctx.strokeStyle=grain%2?'rgba(89,54,31,.28)':'rgba(255,235,193,.34)';
+      ctx.lineWidth=.8*z;
+      ctx.beginPath();ctx.moveTo(pt.x-6*z,pt.y-7*z);ctx.quadraticCurveTo(pt.x,pt.y-9*z,pt.x+7*z,pt.y-6*z);ctx.stroke();
+    }
+    const rope=point(.14,-.8);
+    ctx.strokeStyle='#b99a69';ctx.lineWidth=2.2*z;
+    for(let coil=0;coil<3;coil++){ctx.beginPath();ctx.ellipse(rope.x,rope.y+coil*2*z,5*z-coil*.7*z,2.2*z-coil*.25*z,-.25,0,Math.PI*2);ctx.stroke();}
+    ctx.restore();
     // Piles and low handrails on both sides, with upright posts.
     for(const side of [-1,1]){
       const a=point(0,side),b=point(1,side);
@@ -865,6 +917,15 @@
         ctx.strokeStyle='#8b572e';ctx.lineWidth=3*z;
         ctx.beginPath();ctx.moveTo(pt.x,pt.y-12*z);ctx.lineTo(pt.x,pt.y+2*z);ctx.stroke();
         ctx.fillStyle='#e4b477';ctx.beginPath();ctx.arc(pt.x,pt.y-13*z,2.3*z,0,Math.PI*2);ctx.fill();
+      }
+    }
+    // Short sea-grass strands cling to the shaded timber piles at the waterline.
+    for(const side of [-1,1]){
+      const pt=point(.42,side*.82);
+      ctx.strokeStyle='rgba(58,126,91,.72)';ctx.lineWidth=1.5*z;
+      for(let blade=0;blade<3;blade++){
+        ctx.beginPath();ctx.moveTo(pt.x+blade*2*z,pt.y+15*z);
+        ctx.quadraticCurveTo(pt.x+(blade-1)*4*z,pt.y+7*z,pt.x+(blade-1)*5*z+Math.sin(t*1.4+blade)*2*z,pt.y+2*z);ctx.stroke();
       }
     }
     // Wider end platform with framed edges.
@@ -1059,6 +1120,10 @@
   function tapPlot(idx, sx, sy) {
     const s = G.state, plot = s.plots[idx], now = G.now();
     if (!plot.owned) {
+      if (idx >= 20 && s.islandExpansions < (idx < 30 ? 1 : 2)) {
+        const region = D.landExpansions[idx < 30 ? 0 : 1];
+        return G.ui.toast(`Unlock ${region.name} from the Land action at level ${region.level}.`);
+      }
       const owned = s.plots.filter((x) => x.owned).length;
       const cost = D.plotCost(owned);
       return G.ui.confirm('Clear Land', `<div class="big-emoji">🪓🌿</div>Clear these bushes to make a new farm plot?`, `Clear for ${G.fmt(cost)} 🪙`, () => {
@@ -1073,11 +1138,12 @@
     const c = D.crop(plot.crop);
     if (now >= plot.t) {
       plot.crop = null; plot.watered = false;
-      G.addItem(c.id, c.yield);
-      G.track('harvest', c.id, c.yield);
+      const harvestYield = c.yield + (s.farmUpgrades ? s.farmUpgrades.compost : 0);
+      G.addItem(c.id, harvestYield);
+      G.track('harvest', c.id, harvestYield);
       G.sfx('harvest');
       G.fx.burst(sx, sy - 10, c.icon, 4, 18);
-      G.fx.float(sx, sy - 30, `+${c.yield} ${c.icon}`, '#fff');
+      G.fx.float(sx, sy - 30, `+${harvestYield} ${c.icon}`, '#fff');
       G.fx.float(sx + 30, sy - 10, `+${c.xp} XP`, '#a5f3fc', 14);
       G.addXP(c.xp);
       return;
@@ -1096,7 +1162,9 @@
     const c = D.crop(id), plot = G.state.plots[idx];
     if (!c || G.state.level < c.level) return;
     if (!G.spendCoins(c.cost)) { Farm.setTool(null); return; }
-    plot.crop = id; plot.t = G.now() + c.time * 1000;
+    const irrigation = G.state.farmUpgrades ? G.state.farmUpgrades.irrigation : 0;
+    const growSeconds = c.time * (1 - irrigation * 0.10);
+    plot.crop = id; plot.t = G.now() + growSeconds * 1000;
     G.sfx('plant');
     G.fx.float(sx, sy - 20, `-${c.cost} 🪙`, '#fde047', 14);
   }
@@ -1169,8 +1237,61 @@
     if (!n) G.ui.toast('No empty plots (or not enough coins)');
   };
 
+  Farm.expandLand = () => {
+    const s = G.state, next = D.landExpansions[s.islandExpansions];
+    const cards = D.landExpansions.map((land, idx) => {
+      const owned = s.islandExpansions > idx;
+      const available = s.islandExpansions === idx;
+      const locked = s.level < land.level;
+      return `<div class="card ${owned ? '' : locked || !available ? 'locked' : ''}">
+        <div class="ic">${owned ? '🌾' : idx === 0 ? '🌿' : '🌴'}</div>
+        <div class="nm">${land.name}</div>
+        <div class="meta">${land.description}</div>
+        <div class="meta">+${land.plots} crop beds · ${owned ? 'Opened' : locked ? '🔒 Level ' + land.level : '🪙 ' + G.fmt(land.cost)}</div>
+        ${owned ? '<div class="lock">✓ Unlocked</div>' : locked ? '' : !available ? '<div class="lock">Unlock the previous field first</div>' : '<button class="btn land-buy" data-land="' + idx + '">Open land · ' + G.fmt(land.cost) + ' 🪙</button>'}
+      </div>`;
+    }).join('');
+    G.ui.modal({ title: '🌴 Develop the Island', body: `<p class="muted">Grow your island carefully. Each new terrace opens ten permanent crop beds and more room to cultivate.</p><div class="cards">${cards}</div>`,
+      onMount: (el) => el.querySelectorAll('.land-buy').forEach((b) => b.onclick = () => {
+        const idx = Number(b.dataset.land), land = D.landExpansions[idx];
+        if (s.islandExpansions !== idx || s.level < land.level) return G.ui.toast('Reach the required level and unlock the previous field first.');
+        if (!G.spendCoins(land.cost)) return;
+        s.islandExpansions++;
+        G.save(); G.sfx('build'); G.ui.close(); G.ui.refresh();
+        G.ui.toast(`${land.name} opened! Ten new crop beds are ready to clear. 🌱`);
+      })
+    });
+  };
+
+  Farm.upgradeFarm = () => {
+    const s = G.state;
+    const cards = D.farmUpgrades.map((def) => {
+      const level = s.farmUpgrades[def.id] || 0, maxed = level >= def.max;
+      const cost = def.costs[level];
+      return '<div class="card">' +
+        '<div class="ic">' + def.icon + '</div><div class="nm">' + def.name + '</div>' +
+        '<div class="meta">' + def.description + '</div>' +
+        '<div class="meta">Level ' + level + '/' + def.max + '</div>' +
+        (maxed ? '<div class="lock">✓ Fully upgraded</div>' : '<button class="btn farm-upgrade" data-upgrade="' + def.id + '">Upgrade · ' + G.fmt(cost) + ' 🪙</button>') +
+        '</div>';
+    }).join('');
+    G.ui.modal({ title: '🛠️ Farm Improvements', body: '<p class="muted">Invest in the land. These permanent improvements apply to new crops and future harvests.</p><div class="cards">' + cards + '</div>',
+      onMount: (el) => el.querySelectorAll('.farm-upgrade').forEach((b) => b.onclick = () => {
+        const def = D.farmUpgrades.find((x) => x.id === b.dataset.upgrade);
+        const level = s.farmUpgrades[def.id] || 0;
+        if (level >= def.max) return;
+        if (!G.spendCoins(def.costs[level])) return;
+        s.farmUpgrades[def.id] = level + 1;
+        G.save(); G.sfx('build'); G.ui.close(); G.ui.refresh();
+        G.ui.toast(def.name + ' upgraded to level ' + (level + 1) + '! ✨');
+      })
+    });
+  };
+
   Farm.actions = () => [
     { icon: '🌱', label: 'Seeds', f: () => G.ui.seedPicker((id) => Farm.setTool({ type: 'seed', id }), true) },
+    { icon: '🌴', label: 'Develop Land', f: () => Farm.expandLand() },
+    { icon: '🛠️', label: 'Upgrades', f: () => Farm.upgradeFarm() },
     { icon: '🧺', label: 'Harvest All', level: 3, f: () => Farm.harvestAll() },
     { icon: '🎯', label: 'Center', f: () => Farm.fit(G.main.w, G.main.h) },
   ];
