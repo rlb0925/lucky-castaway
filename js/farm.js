@@ -54,6 +54,11 @@
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (insideIsland(i,j,99) && kind[i][j] !== 'water' && !occ[key(i, j)]) walkable.push([i, j]);
   const currentLevel = () => (G.state && G.state.level) || 1;
   const openWalkable = () => walkable.filter(([i,j]) => insideIsland(i,j,currentLevel()) && !nearStructure(i,j));
+  const nearbyWalkable = (wx,wy) => {
+    const ci=(wy/(TH/2)+wx/(TW/2))/2+SHIFT, cj=(wy/(TH/2)-wx/(TW/2))/2+SHIFT;
+    const nearby=openWalkable().filter(([i,j])=>Math.hypot(i-ci,j-cj)<=3.2);
+    return nearby.length?nearby:openWalkable();
+  };
 
   // people walking around the farm
   const avatar = { ...iso(7, 8.2), tx: null, ty: null, walk: 0, look: 1 };
@@ -105,7 +110,7 @@
       const dx = v.tx - v.x, dy = v.ty - v.y, d = Math.hypot(dx, dy);
       if (d < 2) {
         v.walk = 0; v.wait -= dt;
-        if (v.wait <= 0) { const [i, j] = G.choice(openWalkable()); const p = iso(i, j); v.tx = p.x; v.ty = p.y; v.wait = G.rand(2, 6); }
+        if (v.wait <= 0) { const [i, j] = G.choice(nearbyWalkable(v.x,v.y)); const p = iso(i, j); v.tx = p.x; v.ty = p.y; v.wait = G.rand(2, 6); }
       } else { const sp = Math.min(d, 40 * dt); v.x += (dx / d) * sp; v.y += (dy / d) * sp; v.walk += dt * 1.5; v.look = dx >= 0 ? 1 : -1; }
     });
     Farm.bubbles = Farm.bubbles.filter((b) => (b.t -= dt) > 0);
@@ -419,7 +424,7 @@
     ctx.fillStyle='#d9c18c';ctx.beginPath();ctx.ellipse(p.x-2*z,p.y+15*z,39*z,6*z,0,0,Math.PI*2);ctx.fill();
     // Slim pergola posts and airy overhead beams.
     ctx.strokeStyle='#8b633e';ctx.lineWidth=3.5*z;ctx.lineCap='round';
-    for(const q of [-1,1]){ctx.beginPath();ctx.moveTo(p.x+q*48*z,p.y-5*z);ctx.lineTo(p.x+q*57*z,p.y-52*z);ctx.stroke();}
+    for(const q of [-1,1]){ctx.beginPath();ctx.moveTo(p.x+q*48*z,p.y-5*z);ctx.lineTo(p.x+q*48*z,p.y-52*z);ctx.stroke();}
     ctx.beginPath();ctx.moveTo(p.x-50*z,p.y-52*z);ctx.quadraticCurveTo(p.x,p.y-59*z,p.x+50*z,p.y-52*z);ctx.stroke();
     ctx.strokeStyle='#c99b63';ctx.lineWidth=2*z;
     for(let q=-2;q<=2;q++){ctx.beginPath();ctx.moveTo(p.x+q*22*z,p.y-54*z);ctx.lineTo(p.x+q*18*z,p.y-36*z);ctx.stroke();}
@@ -434,7 +439,7 @@
     // Flower beds, tropical foliage and warm hanging lanterns.
     for(const q of [-1,1]){
       ctx.fillStyle='#3f8a49';ctx.beginPath();ctx.ellipse(p.x+q*64*z,p.y+8*z,12*z,7*z,0,0,Math.PI*2);ctx.fill();
-      G.drawEmoji(ctx,'🌺',p.x+q*77*z,p.y+1*z,14*z);
+      G.drawEmoji(ctx,'🌺',p.x+q*64*z,p.y+1*z,14*z);
       G.drawEmoji(ctx,'🌿',p.x+q*54*z,p.y-22*z,17*z);
     }
     for(let q=-1;q<=1;q++){const lx=p.x+q*35*z;const ly=p.y-51*z+Math.sin(t*2+q)*2*z;ctx.fillStyle='rgba(255,226,150,.25)';ctx.beginPath();ctx.arc(lx,ly,8*z,0,Math.PI*2);ctx.fill();G.drawEmoji(ctx,'🏮',lx,ly,11*z);}
