@@ -32,23 +32,28 @@
   plotTiles.sort((a, b) => Math.hypot(a[0] - 7, a[1] - 5.5) - Math.hypot(b[0] - 7, b[1] - 5.5));
   plotTiles.forEach(([i, j], idx) => (occ[key(i, j)] = { type: 'plot', idx, i, j }));
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
+  const structureZones = [
+    ...D.producers.map(p => ({i:p.tile[0],j:p.tile[1],r:2.25})),
+    {i:14,j:5,r:2.8}, {i:4,j:13,r:2.8},
+  ];
+  const nearStructure = (i,j) => structureZones.some(o => Math.hypot(i-o.i,j-o.j) < o.r);
   const buildings = [
-    { type: 'bld', id: 'cafe', i: 12, j: 9 },
-    { type: 'bld', id: 'aqua', i: 4, j: 10 },
+    { type: 'bld', id: 'cafe', i: 14, j: 5 },
+    { type: 'bld', id: 'aqua', i: 4, j: 13 },
   ];
   buildings.forEach((b) => (occ[key(b.i, b.j)] = b));
   // palms on free sand
   const rnd = G.seeded(42);
   const palms = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    if (kind[i][j] === 'sand' && !occ[key(i, j)] && rnd() < 0.35) { const p = { type: 'palm', i, j, s: 0.8 + rnd() * 0.4, lean: (rnd() - 0.5) * 0.6 }; palms.push(p); occ[key(i, j)] = p; }
+    if (kind[i][j] === 'sand' && !occ[key(i, j)] && !nearStructure(i,j) && rnd() < 0.20) { const p = { type: 'palm', i, j, s: 0.8 + rnd() * 0.4, lean: (rnd() - 0.5) * 0.6 }; palms.push(p); occ[key(i, j)] = p; }
   }
   const beachTiles = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (kind[i][j] === 'sand') beachTiles.push([i, j]);
   const walkable = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (insideIsland(i,j,99) && kind[i][j] !== 'water' && !occ[key(i, j)]) walkable.push([i, j]);
   const currentLevel = () => (G.state && G.state.level) || 1;
-  const openWalkable = () => walkable.filter(([i,j]) => insideIsland(i,j,currentLevel()));
+  const openWalkable = () => walkable.filter(([i,j]) => insideIsland(i,j,currentLevel()) && !nearStructure(i,j));
 
   // people walking around the farm
   const avatar = { ...iso(7, 8.2), tx: null, ty: null, walk: 0, look: 1 };
@@ -407,30 +412,30 @@
   function drawGardenRestaurant(ctx,p,z,t,alpha=1){
     ctx.save();ctx.globalAlpha*=alpha;
     // A light, landscaped garden courtyard with distinct dining islands, not a solid brown platform.
-    ctx.fillStyle='rgba(35,70,30,.16)';ctx.beginPath();ctx.ellipse(p.x,p.y+15*z,94*z,43*z,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#72a94f';ctx.beginPath();ctx.ellipse(p.x,p.y+5*z,91*z,39*z,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#f4dfad';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,78*z,30*z,-.06,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(35,70,30,.16)';ctx.beginPath();ctx.ellipse(p.x,p.y+12*z,78*z,35*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#72a94f';ctx.beginPath();ctx.ellipse(p.x,p.y+4*z,75*z,31*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f4dfad';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,64*z,25*z,-.06,0,Math.PI*2);ctx.fill();
     // Separate pale stepping-stone path and small timber deck beneath the bar counter.
-    ctx.fillStyle='#d9c18c';ctx.beginPath();ctx.ellipse(p.x-2*z,p.y+18*z,48*z,8*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#d9c18c';ctx.beginPath();ctx.ellipse(p.x-2*z,p.y+15*z,39*z,6*z,0,0,Math.PI*2);ctx.fill();
     // Slim pergola posts and airy overhead beams.
     ctx.strokeStyle='#8b633e';ctx.lineWidth=3.5*z;ctx.lineCap='round';
-    for(const q of [-1,1]){ctx.beginPath();ctx.moveTo(p.x+q*57*z,p.y-5*z);ctx.lineTo(p.x+q*57*z,p.y-52*z);ctx.stroke();}
-    ctx.beginPath();ctx.moveTo(p.x-59*z,p.y-52*z);ctx.quadraticCurveTo(p.x,p.y-59*z,p.x+59*z,p.y-52*z);ctx.stroke();
+    for(const q of [-1,1]){ctx.beginPath();ctx.moveTo(p.x+q*48*z,p.y-5*z);ctx.lineTo(p.x+q*57*z,p.y-52*z);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(p.x-50*z,p.y-52*z);ctx.quadraticCurveTo(p.x,p.y-59*z,p.x+50*z,p.y-52*z);ctx.stroke();
     ctx.strokeStyle='#c99b63';ctx.lineWidth=2*z;
     for(let q=-2;q<=2;q++){ctx.beginPath();ctx.moveTo(p.x+q*22*z,p.y-54*z);ctx.lineTo(p.x+q*18*z,p.y-36*z);ctx.stroke();}
     // Two separate round café tables with visible tops and bases.
-    for(const [dx,dy] of [[-35,0],[34,7]]){
+    for(const [dx,dy] of [[-27,0],[27,6]]){
       ctx.fillStyle='#76502f';ctx.fillRect(p.x+dx*z-2*z,p.y+dy*z,4*z,12*z);
-      ctx.fillStyle='#fff9e9';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z,15*z,7*z,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff9e9';ctx.beginPath();ctx.ellipse(p.x+dx*z,p.y+dy*z,12*z,6*z,0,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle='#c9a878';ctx.lineWidth=1.5*z;ctx.stroke();
       G.drawEmoji(ctx,'🥤',p.x+dx*z,p.y+dy*z-5*z,9*z);
-      for(const side of [-1,1]){ctx.fillStyle='#b77b4d';ctx.beginPath();ctx.ellipse(p.x+(dx+side*19)*z,p.y+(dy+9)*z,5*z,3*z,0,0,Math.PI*2);ctx.fill();}
+      for(const side of [-1,1]){ctx.fillStyle='#b77b4d';ctx.beginPath();ctx.ellipse(p.x+(dx+side*16)*z,p.y+(dy+9)*z,5*z,3*z,0,0,Math.PI*2);ctx.fill();}
     }
     // Flower beds, tropical foliage and warm hanging lanterns.
     for(const q of [-1,1]){
-      ctx.fillStyle='#3f8a49';ctx.beginPath();ctx.ellipse(p.x+q*77*z,p.y+8*z,12*z,7*z,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#3f8a49';ctx.beginPath();ctx.ellipse(p.x+q*64*z,p.y+8*z,12*z,7*z,0,0,Math.PI*2);ctx.fill();
       G.drawEmoji(ctx,'🌺',p.x+q*77*z,p.y+1*z,14*z);
-      G.drawEmoji(ctx,'🌿',p.x+q*65*z,p.y-22*z,17*z);
+      G.drawEmoji(ctx,'🌿',p.x+q*54*z,p.y-22*z,17*z);
     }
     for(let q=-1;q<=1;q++){const lx=p.x+q*35*z;const ly=p.y-51*z+Math.sin(t*2+q)*2*z;ctx.fillStyle='rgba(255,226,150,.25)';ctx.beginPath();ctx.arc(lx,ly,8*z,0,Math.PI*2);ctx.fill();G.drawEmoji(ctx,'🏮',lx,ly,11*z);}
     ctx.restore();return 68*z;
@@ -461,7 +466,7 @@
   // make the enclosure read as a real fenced pen at the game's isometric angle.
   function drawAnimalPen(ctx,p,z,t,type,alpha=1){
     ctx.save();ctx.globalAlpha*=alpha;
-    const rx=54*z,ry=29*z;
+    const rx=43*z,ry=23*z;
     ctx.fillStyle='#7caa55';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,rx,ry,0,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#8b5a2b';ctx.lineWidth=4*z;ctx.beginPath();ctx.ellipse(p.x,p.y,rx,ry,0,Math.PI,Math.PI*2);ctx.stroke();
     ctx.strokeStyle='#c58a4c';ctx.lineWidth=3*z;
@@ -524,7 +529,7 @@
     tall.sort((a, b) => b.i + b.j - (a.i + a.j));
     for (const o of tall) {
       const p = Farm.toScreen(iso(o.i, o.j).x, iso(o.i, o.j).y);
-      if (Math.abs(sx - p.x) < 26 * z && sy < p.y + 14 * z && sy > p.y - 62 * z) { walkTo(o.i, o.j); return o.f(); }
+      if (Math.abs(sx - p.x) < 42 * z && sy < p.y + 24 * z && sy > p.y - 76 * z) { return o.f(); }
     }
     // tiles
     const wpt = Farm.toWorld(sx, sy);
@@ -532,7 +537,7 @@
     const i = Math.round(fi), j = Math.round(fj);
     const o = occ[key(i, j)];
     if (o && o.type === 'plot') { walkTo(i, j); return tapPlot(o.idx, sx, sy); }
-    if (i >= 0 && j >= 0 && i < N && j < N && kind[i][j] !== 'water' && insideIsland(i,j,s.level) && !o) walkTo(i, j);
+    if (i >= 0 && j >= 0 && i < N && j < N && kind[i][j] !== 'water' && insideIsland(i,j,s.level) && !o && !nearStructure(i,j)) walkTo(i, j);
   };
 
   function walkTo(i, j) { const p = iso(i + 0.45, j + 0.45); avatar.tx = p.x; avatar.ty = p.y; }
