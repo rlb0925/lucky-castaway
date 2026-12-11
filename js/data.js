@@ -113,10 +113,10 @@
 
   // ---------- PEOPLE ----------
   D.villagers = {
-    chief: { name: 'Chief Malaya', icon: '👴', skin: '#a0663a', shirt: '#16a34a', hair: '#e5e7eb' },
-    lola: { name: 'Lola Rosa', icon: '👵', skin: '#c68642', shirt: '#f97316', hair: '#d1d5db' },
-    tomas: { name: 'Tomas the Fisherman', icon: '🧔', skin: '#8d5524', shirt: '#0284c7', hair: '#111827' },
-    kiko: { name: 'Little Kiko', icon: '👦', skin: '#c68642', shirt: '#facc15', hair: '#111827' },
+    chief: { name: 'Chief Malaya', gender: 'male', icon: '👴', skin: '#a0663a', shirt: '#16a34a', hair: '#e5e7eb' },
+    lola: { name: 'Lola Rosa', gender: 'female', icon: '👵', skin: '#c68642', shirt: '#f97316', hair: '#d1d5db' },
+    tomas: { name: 'Tomas the Fisherman', gender: 'male', icon: '🧔', skin: '#8d5524', shirt: '#0284c7', hair: '#111827' },
+    kiko: { name: 'Little Kiko', gender: 'male', icon: '👦', skin: '#c68642', shirt: '#facc15', hair: '#111827' },
   };
 
   // ---------- QUESTS ----------
