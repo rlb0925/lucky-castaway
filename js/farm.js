@@ -670,28 +670,40 @@
     return 23*z;
   }
   function drawChicken(ctx,x,y,z,t,seed){
-    const bob=Math.sin(t*7+seed*2)*1.4*z,peck=Math.max(0,Math.sin(t*3+seed))*2*z;
+    const phase=t*7+seed*2,bob=Math.sin(phase)*1.4*z,peck=Math.max(0,Math.sin(t*3+seed))*3*z;
+    const wing=Math.sin(t*5+seed*3)*.42,step=Math.sin(t*8+seed)*1.4;
     ctx.save();ctx.translate(x,y+bob);ctx.scale(z,z);
-    // full plump body, wing, tail and two visible feet
+    ctx.fillStyle='rgba(42,36,20,.16)';ctx.beginPath();ctx.ellipse(0,10,12,3,0,0,Math.PI*2);ctx.fill();
+    // Rounded full body with a separately animated wing and tail feathers.
     ctx.fillStyle='#fff8e9';ctx.beginPath();ctx.ellipse(0,0,10,7,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#eadfc9';ctx.beginPath();ctx.ellipse(-1,1,5,4,-.25,0,Math.PI*2);ctx.fill();
+    ctx.save();ctx.translate(-2,-1);ctx.rotate(wing);ctx.fillStyle='#f1e5d2';ctx.beginPath();ctx.ellipse(-2,0,5,3.5,-.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d9cbb6';ctx.lineWidth=.7;ctx.stroke();ctx.restore();
+    ctx.fillStyle='#fff8e9';ctx.beginPath();ctx.moveTo(-9,-2);ctx.lineTo(-15,-7+Math.sin(t*4+seed)*2);ctx.lineTo(-10,3);ctx.closePath();ctx.fill();
     ctx.fillStyle='#fff8e9';ctx.beginPath();ctx.arc(5,-7-peck,5.5,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fca5a5';ctx.beginPath();ctx.arc(3,-13-peck,2,0,Math.PI*2);ctx.arc(7,-13-peck,2,0,Math.PI*2);ctx.arc(5,-15-peck,2,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.moveTo(10,-7-peck);ctx.lineTo(15,-5-peck);ctx.lineTo(10,-3-peck);ctx.closePath();ctx.fill();
     ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(7,-9-peck,1,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#d97706';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-3,6);ctx.lineTo(-3,10);ctx.lineTo(-6,11);ctx.moveTo(3,6);ctx.lineTo(3,10);ctx.lineTo(6,11);ctx.stroke();
+    ctx.strokeStyle='#d97706';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-3,6);ctx.lineTo(-3,10+step*.35);ctx.lineTo(-6,11+step*.35);ctx.moveTo(3,6);ctx.lineTo(3,10-step*.35);ctx.lineTo(6,11-step*.35);ctx.stroke();
     ctx.restore();
   }
   function drawCow(ctx,x,y,z,t){
-    const bob=Math.sin(t*2.1)*1.2*z, tail=Math.sin(t*4.2)*5*z;
+    const bob=Math.sin(t*2.1)*1.2*z,tail=Math.sin(t*4.2)*5*z,chew=Math.abs(Math.sin(t*2.8))*1.4;
+    const blink=Math.sin(t*.8+1.3)>.96;
     ctx.save();ctx.translate(x,y+bob);ctx.scale(z,z);
+    ctx.fillStyle='rgba(42,36,20,.16)';ctx.beginPath();ctx.ellipse(0,13,20,4,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(0,0,17,10,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#374151';ctx.beginPath();ctx.ellipse(-7,-2,5,5,-.4,0,Math.PI*2);ctx.ellipse(8,3,4,5,.5,0,Math.PI*2);ctx.fill();
+    // Four little legs alternate as the cow shifts its weight.
+    ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2.4;ctx.beginPath();
+    for(let leg=0;leg<4;leg++){const lx=-11+leg*7,phase=Math.sin(t*3.2+leg*Math.PI)*1.5;ctx.moveTo(lx,6);ctx.lineTo(lx+phase,13);}
+    ctx.stroke();
+    ctx.save();ctx.translate(Math.sin(t*1.7)*.8,-Math.max(0,Math.sin(t*2.2))*1.3);
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(11,-8,8,7,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#f3c4b8';ctx.beginPath();ctx.ellipse(14,-5,5,3,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f3c4b8';ctx.beginPath();ctx.ellipse(14,-5,5,3+chew*.25,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.moveTo(6,-13);ctx.lineTo(2,-18);ctx.lineTo(10,-15);ctx.moveTo(16,-13);ctx.lineTo(21,-18);ctx.lineTo(19,-11);ctx.fill();
-    ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(13,-9,1.2,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,7);ctx.lineTo(-9,13);ctx.moveTo(7,7);ctx.lineTo(7,13);ctx.moveTo(-16,-2);ctx.quadraticCurveTo(-23+tail*.25,-8,-19+tail,-12+tail*.35);ctx.stroke();
+    ctx.fillStyle='#1f2937';ctx.beginPath();if(blink){ctx.moveTo(12,-10);ctx.lineTo(14,-10);ctx.strokeStyle='#1f2937';ctx.lineWidth=1.5;ctx.stroke();}else ctx.arc(13,-9,1.2,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-16,-2);ctx.quadraticCurveTo(-23+tail*.25,-8,-19+tail,-12+tail*.35);ctx.stroke();
     ctx.restore();
   }
 
