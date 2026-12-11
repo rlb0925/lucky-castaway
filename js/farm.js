@@ -248,9 +248,9 @@
       const bx=((t*(13+b*2.4)+b*137)%(w+60))-30;
       const by=h*(.28+(b%3)*.13)+Math.sin(t*1.8+b*2.1)*18;
       const flap=Math.sin(t*15+b)*4, hue=['#fb7185','#facc15','#a78bfa','#67e8f9','#f9a8d4','#fdba74'][b];
-      ctx.translate(bx,by);ctx.fillStyle=hue;ctx.globalAlpha=.82;
+      ctx.save();ctx.translate(bx,by);ctx.fillStyle=hue;ctx.globalAlpha=.82;
       ctx.beginPath();ctx.ellipse(-3-flap*.35,0,4,2.5,-.5,0,Math.PI*2);ctx.ellipse(3+flap*.35,0,4,2.5,.5,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#6b4936';ctx.fillRect(-.7,-2,1.4,4);ctx.setTransform(1,0,0,1,0,0);
+      ctx.fillStyle='#6b4936';ctx.fillRect(-.7,-2,1.4,4);ctx.restore();
     }
     for(let q=0;q<10;q++){
       const sx=(q*113+t*(5+q%3)*2)%(w+10),sy=h*(.22+(q%4)*.15)+Math.sin(t*1.6+q)*12;
