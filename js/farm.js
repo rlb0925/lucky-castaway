@@ -44,6 +44,8 @@
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     if (kind[i][j] === 'sand' && !occ[key(i, j)] && rnd() < 0.35) { const p = { type: 'palm', i, j, s: 0.8 + rnd() * 0.4, lean: (rnd() - 0.5) * 0.6 }; palms.push(p); occ[key(i, j)] = p; }
   }
+  const beachTiles = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (kind[i][j] === 'sand') beachTiles.push([i, j]);
   const walkable = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (kind[i][j] !== 'water' && !occ[key(i, j)]) walkable.push([i, j]);
 
@@ -221,16 +223,17 @@
         ctx.restore();
       }
     }
-    // tiny shore crabs scuttle along the warm sand
-    for (let c = 0; c < 3; c++) {
-      const cx = w * (0.18 + c * 0.31) + Math.sin(t * 0.65 + c * 2) * 18;
-      const cy = h * (0.69 + (c % 2) * 0.055) + Math.cos(t * 0.9 + c) * 3;
-      const bob = Math.sin(t * 8 + c) * 1.2;
-      ctx.save(); ctx.translate(cx, cy + bob); ctx.scale(z, z);
+    // tiny shore crabs scuttle between shells on the actual beach tiles
+    for (let c = 0; c < Math.min(3, beachTiles.length); c++) {
+      const [ci, cj] = beachTiles[(c * 3 + 1) % beachTiles.length];
+      const p = Farm.toScreen(iso(ci + 0.18, cj + 0.18).x, iso(ci + 0.18, cj + 0.18).y);
+      const cx = p.x + Math.sin(t * 0.9 + c * 2) * 4 * z;
+      const cy = p.y - 3 * z + Math.cos(t * 1.2 + c) * 1.5 * z;
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(z, z);
       ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-      for (let leg = -1; leg <= 1; leg += 2) {
+      for (let side of [-1, 1]) {
         for (let q = 0; q < 2; q++) {
-          ctx.beginPath(); ctx.moveTo(leg * 5, q * 3); ctx.lineTo(leg * (10 + q * 2), q * 4 - 3); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(side * 5, q * 3); ctx.lineTo(side * (10 + q * 2), q * 4 - 3); ctx.stroke();
         }
       }
       ctx.fillStyle = '#ef6548'; ctx.beginPath(); ctx.ellipse(0, 0, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
