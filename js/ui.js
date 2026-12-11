@@ -241,7 +241,8 @@
     if (g.t === 'buyFish') return `Buy ${n} fish 🐠`;
     if (g.t === 'level') return `Reach level ${n} ⭐`;
     if (g.t === 'fishcoins') return `Collect ${n} 🪙 from fish`;
-    if (g.t === 'sell') return `Sell ${n} items`;
+    if (g.t === 'sell') return `Sell ${n} ${g.id ? D.item(g.id).icon+' '+D.item(g.id).name : 'items'}`;
+    if (g.t === 'water') return `Water ${n} growing crops 💧`;
     if (g.t === 'buy') {
       const names = { plot: 'Clear a farm plot 🪓', cafe: 'Rebuild the Café ☕', aqua: 'Restore the Lagoon 🌊', stove: 'Buy a new stove 🔥', table: 'Buy a new table 🪑', decor: 'Buy lagoon decorations 🍄', tank: 'Expand the lagoon 🌊', waiter: 'Hire a waiter 🤵' };
       const p = D.prod(g.id);
@@ -268,6 +269,7 @@
   };
   ui.questIntro = (q) => {
     const v = D.villagers[q.giver];
+    G.speak(q.text,{pitch:q.giver==='kiko'?1.22:q.giver==='chief'?.84:1.04});
     ui.modal({
       queue: true, center: true, title: '📜 New Task',
       body: `<div class="center-text"><div class="big-emoji bob">${v.icon}</div><b>${v.name}</b><div class="speech">“${q.text}”</div><div class="qt">${q.title}</div>${q.goals.map((g) => `<div class="goal-mini">• ${goalText(g)}</div>`).join('')}</div>`,
@@ -319,6 +321,8 @@
       body: `<div class="settings">
         <label>Name <input id="set-name" maxlength="14" value="${G.esc(s.player.name)}"></label>
         <button class="btn" id="set-sound">${s.settings.mute ? '🔇 Sound: OFF' : '🔊 Sound: ON'}</button>
+        <button class="btn" id="set-voice">${s.settings.voice ? '🗣️ Character Voices: ON' : '🔕 Character Voices: OFF'}</button>
+        <p class="hint">Character voices use your device's built-in speech engine. Available voices and accents vary by browser and phone.</p>
         <button class="btn" id="set-intro">🎬 Replay the story</button>
         <button class="btn" id="set-export">💾 Copy save code</button>
         <button class="btn" id="set-import">📥 Load save code</button>
@@ -332,6 +336,12 @@
           $('set-sound').textContent = s.settings.mute ? '🔇 Sound: OFF' : '🔊 Sound: ON';
           G.setMusicEnabled(!s.settings.mute);
           if (!s.settings.mute) G.unlockAudio();
+        };
+        $('set-voice').onclick = () => {
+          s.settings.voice = !s.settings.voice;
+          $('set-voice').textContent = s.settings.voice ? '🗣️ Character Voices: ON' : '🔕 Character Voices: OFF';
+          if (s.settings.voice) { G.unlockAudio(); G.speak('Hello! Welcome back to our island!'); }
+          G.save();
         };
         $('set-intro').onclick = () => { ui.close(); G.Story.play(G.Story.intro(), () => G.main.enterGame()); };
         $('set-export').onclick = () => {
