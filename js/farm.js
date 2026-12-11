@@ -2,8 +2,10 @@
 (function () {
   const G = window.G;
   const D = G.DATA;
-  const TW = 64, TH = 32, N = 12;
-  const iso = (i, j) => ({ x: ((i - j) * TW) / 2, y: ((i + j) * TH) / 2 });
+  const TW = 64, TH = 32, N = 20, SHIFT = 4, ISLAND_CX = 9.5, ISLAND_CY = 9.5;
+  const iso = (i, j) => ({ x: ((i - SHIFT - (j - SHIFT)) * TW) / 2, y: ((i - SHIFT + j - SHIFT) * TH) / 2 });
+  const islandRadius = (level) => 8.55 + Math.min(2.15, Math.floor(Math.max(0, level - 1) / 3) * 0.72);
+  const insideIsland = (i, j, level) => Math.hypot(i - ISLAND_CX, j - ISLAND_CY) <= islandRadius(level);
 
   const Farm = (G.Farm = {
     cam: { x: 0, y: 176, zoom: 1 },
@@ -17,8 +19,8 @@
   for (let i = 0; i < N; i++) {
     kind[i] = [];
     for (let j = 0; j < N; j++) {
-      const d = Math.hypot(i - 5.5, j - 5.5) + Math.sin(i * 1.7 + j * 0.9) * 0.25;
-      kind[i][j] = d > 5.3 ? 'water' : d > 4.2 ? 'sand' : 'grass';
+      const d = Math.hypot(i - ISLAND_CX, j - ISLAND_CY) + Math.sin(i * 1.7 + j * 0.9) * 0.34 + Math.sin(i * .63 - j * .82) * .22;
+      kind[i][j] = d > 10.75 ? 'water' : d > 9.15 ? 'sand' : 'grass';
     }
   }
   const occ = {}; // "i,j" -> object
@@ -44,7 +46,7 @@
   const beachTiles = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (kind[i][j] === 'sand') beachTiles.push([i, j]);
   const walkable = [];
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (kind[i][j] !== 'water' && !occ[key(i, j)]) walkable.push([i, j]);
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (insideIsland(i,j,1) && kind[i][j] !== 'water' && !occ[key(i, j)]) walkable.push([i, j]);
 
   // people walking around the farm
   const avatar = { ...iso(5, 7.6), tx: null, ty: null, walk: 0, look: 1 };
@@ -59,7 +61,7 @@
 
   // ---------- camera ----------
   Farm.fit = (w, h) => {
-    const z = Math.min(w / (N * TW * 0.68), (h - 160) / (N * TH * 0.95));
+    const z = Math.min(w / (N * TW * 0.70), (h - 160) / (N * TH * 0.92));
     Farm.cam.zoom = G.clamp(z, 0.35, 2.2);
     Farm.cam.x = 0; Farm.cam.y = 176 - 10;
   };
@@ -168,7 +170,7 @@
     const hw = (TW / 2) * z, hh = (TH / 2) * z;
     // island slab + foam
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-      if (kind[i][j] === 'water') continue;
+      if (kind[i][j] === 'water' || !insideIsland(i,j,G.state.level)) continue;
       const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
       if (kind[i][j] === 'sand') {
         ctx.fillStyle = `rgba(255,255,255,${0.25 + Math.sin(t * 2 + i + j) * 0.12})`;
@@ -178,7 +180,7 @@
       ctx.beginPath(); ctx.moveTo(p.x - hw, p.y); ctx.lineTo(p.x, p.y + hh); ctx.lineTo(p.x + hw, p.y); ctx.lineTo(p.x + hw, p.y + 10 * z); ctx.lineTo(p.x, p.y + hh + 10 * z); ctx.lineTo(p.x - hw, p.y + 10 * z); ctx.fill();
     }
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-      const k = kind[i][j]; if (k === 'water') continue;
+      const k = kind[i][j]; if (k === 'water' || !insideIsland(i,j,G.state.level)) continue;
       const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
       ctx.fillStyle = k === 'sand' ? ((i + j) % 2 ? '#f3d98b' : '#eed183') : ((i + j) % 2 ? '#6cc24a' : '#64b843');
       diamond(ctx, p.x, p.y, hw + 0.6, hh + 0.6); ctx.fill();
@@ -197,7 +199,7 @@
 
     // lush tropical island details: beach foam, flowering groundcover and winding sand paths
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-      if (kind[i][j] === 'water') continue;
+      if (kind[i][j] === 'water' || !insideIsland(i,j,G.state.level)) continue;
       const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
       const seed = (i * 17 + j * 31) % 11;
       if (kind[i][j] === 'sand') {
@@ -261,7 +263,7 @@
     D.producers.forEach((p) => items.push({ d: p.tile[0] + p.tile[1] + 0.1, f: () => drawProducer(ctx, p, z, t, now) }));
     buildings.forEach((b) => items.push({ d: b.i + b.j + 0.1, f: () => drawBuilding(ctx, b, z, t) }));
     palms.forEach((pl) => items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); G.drawPalm(ctx, p.x, p.y, 0.32 * z * pl.s, t, pl.lean); } }));
-    const depthOf = (o) => o.y / (TH / 2); // = i + j
+    const depthOf = (o) => o.y / (TH / 2) + SHIFT * 2; // preserve depth sorting after island expansion
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
     items.push({ d: depthOf(avatar) + 0.3, f: () => { const p = Farm.toScreen(avatar.x, avatar.y); G.drawPerson(ctx, p.x, p.y, 0.42 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, t, hat: true })); } });
     items.sort((a, b) => a.d - b.d).forEach((it) => it.f());
@@ -332,11 +334,11 @@
       ? drawAnimalPen(ctx, p, z, t, def.id, alpha)
       : hut(ctx, p.x, p.y, z, def.wall, def.roof, 1, alpha);
     if (st.owned && def.id === 'coop') {
-      drawChicken(ctx,p.x-12*z,p.y-2*z,z,t,0);
-      drawChicken(ctx,p.x+12*z,p.y+2*z,z,t,1);
-      drawChicken(ctx,p.x+2*z,p.y-9*z,z,t,2);
+      drawChicken(ctx,p.x-24*z,p.y-3*z,1.22*z,t,0);
+      drawChicken(ctx,p.x+22*z,p.y+5*z,1.18*z,t,1);
+      drawChicken(ctx,p.x+2*z,p.y-15*z,1.12*z,t,2);
     } else if (st.owned && def.id === 'barn') {
-      drawCow(ctx,p.x+2*z,p.y-2*z,z,t);
+      drawCow(ctx,p.x+2*z,p.y-4*z,1.22*z,t);
     } else if (st.owned && def.id === 'dock') {
       G.drawEmoji(ctx, '🎣', p.x + 14 * z, p.y - 8 * z, 16 * z);
     }
@@ -362,9 +364,9 @@
 
     if (b.id === 'cafe') {
       const built = s.cafe.built, unlocked = s.level >= D.areas.cafe.level;
-      const H = hut(ctx, p.x, p.y, z, built ? '#fde68a' : '#9ca3af', built ? '#e11d48' : '#6b7280', 1.35, built ? 1 : 0.7);
-      G.drawEmoji(ctx, built ? '☕' : '🚧', p.x, p.y - H - 6 * z + (built ? Math.sin(t * 3) * 2 * z : 0), 22 * z);
-      label(ctx, built ? 'Café' : unlocked ? 'Rebuild Café' : `🔒 Café Lv ${D.areas.cafe.level}`, p.x, p.y + 22 * z, z);
+      const H = drawGardenRestaurant(ctx,p,z,t,built?1:.58);
+      G.drawEmoji(ctx,built?'🍹':'🚧',p.x,p.y-H-8*z+(built?Math.sin(t*3)*3*z:0),22*z);
+      label(ctx,built?'Garden Resto & Bar':unlocked?'Build Garden Resto':`🔒 Resto Lv ${D.areas.cafe.level}`,p.x,p.y+27*z,z);
     }
     if (b.id === 'aqua') {
       const built = s.aqua.built, unlocked = s.level >= D.areas.aqua.level;
@@ -389,11 +391,35 @@
   }
 
 
+  function drawGardenRestaurant(ctx,p,z,t,alpha=1){
+    ctx.save();ctx.globalAlpha*=alpha;
+    // Wide landscaped patio, open to the sky, with timber pergola posts instead of a house.
+    ctx.fillStyle='rgba(40,55,28,.22)';ctx.beginPath();ctx.ellipse(p.x,p.y+13*z,72*z,35*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#c99558';ctx.beginPath();ctx.ellipse(p.x,p.y,68*z,31*z,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#7c4a2a';ctx.lineWidth=5*z;
+    for(const q of [-1,1]){ctx.beginPath();ctx.moveTo(p.x+q*52*z,p.y-5*z);ctx.lineTo(p.x+q*52*z,p.y-49*z);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(p.x-54*z,p.y-49*z);ctx.lineTo(p.x+54*z,p.y-49*z);ctx.stroke();
+    ctx.strokeStyle='#d6a66b';ctx.lineWidth=3*z;
+    for(let q=-2;q<=2;q++){ctx.beginPath();ctx.moveTo(p.x+q*20*z,p.y-49*z);ctx.lineTo(p.x+q*24*z,p.y-29*z);ctx.stroke();}
+    // Flower beds and tiny round bistro tables.
+    for(const q of [-1,1]){
+      ctx.fillStyle='#477c3c';ctx.beginPath();ctx.ellipse(p.x+q*58*z,p.y+5*z,12*z,7*z,0,0,Math.PI*2);ctx.fill();
+      G.drawEmoji(ctx,'🌺',p.x+q*58*z,p.y-1*z,13*z);
+    }
+    ctx.fillStyle='#704323';ctx.beginPath();ctx.ellipse(p.x-18*z,p.y-3*z,15*z,7*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#d6a66b';ctx.beginPath();ctx.ellipse(p.x-18*z,p.y-5*z,15*z,6*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#704323';ctx.beginPath();ctx.ellipse(p.x+22*z,p.y+8*z,13*z,6*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#d6a66b';ctx.beginPath();ctx.ellipse(p.x+22*z,p.y+6*z,13*z,5*z,0,0,Math.PI*2);ctx.fill();
+    G.drawEmoji(ctx,'🌿',p.x-36*z,p.y-31*z,18*z);
+    G.drawEmoji(ctx,'🏮',p.x+37*z,p.y-43*z+Math.sin(t*2)*2*z,13*z);
+    ctx.restore();return 55*z;
+  }
+
   // Open-air animal paddocks replace decorative houses. Individual rails and posts
   // make the enclosure read as a real fenced pen at the game's isometric angle.
   function drawAnimalPen(ctx,p,z,t,type,alpha=1){
     ctx.save();ctx.globalAlpha*=alpha;
-    const rx=39*z,ry=20*z;
+    const rx=54*z,ry=29*z;
     ctx.fillStyle='#7caa55';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,rx,ry,0,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#8b5a2b';ctx.lineWidth=4*z;ctx.beginPath();ctx.ellipse(p.x,p.y,rx,ry,0,Math.PI,Math.PI*2);ctx.stroke();
     ctx.strokeStyle='#c58a4c';ctx.lineWidth=3*z;
