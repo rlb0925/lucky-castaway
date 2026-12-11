@@ -9,8 +9,9 @@
     const gender=o.gender||'male',skin=o.skin||G.SKINS[1],hair=o.hair||G.HAIRS[0];
     const shirt=o.shirt||(gender==='female'?'#ec4899':'#3b82f6'),pants=o.pants||'#40516a';
     const t=o.t||0,phase=t+(o.seed||0),walk=o.walk||0,step=Math.sin(walk*Math.PI*2);
-    const moving=walk>0,bob=moving?-Math.abs(step)*1.8:Math.sin(phase*3)*.55;
-    const blink=Math.sin(phase*1.1+(o.seed||0))>.988;
+    const moving=walk>0,bob=moving?-Math.abs(step)*2.3:Math.sin(phase*2.4)*.9;
+    const blinkPhase=((phase*.72)%6+6)%6;
+    const blink=blinkPhase>5.82;
     ctx.save();ctx.translate(x,y+bob);ctx.scale(s*(o.look||1),s);if(o.rot)ctx.rotate(o.rot);
     ctx.lineCap='round';ctx.lineJoin='round';
     const line=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
@@ -46,10 +47,12 @@
     ctx.fillStyle=skin;G.rr(ctx,-4,-58,8,8,2.5);ctx.fill();
     if(o.apron){ctx.fillStyle='#fff7e8';G.rr(ctx,-8,-44,16,18,3);ctx.fill();ctx.strokeStyle='#d7ad79';ctx.lineWidth=1;G.rr(ctx,-8,-44,16,18,3);ctx.stroke();ctx.fillStyle='#e8b86f';G.rr(ctx,-3,-32,6,4,1);ctx.fill();}
     if(o.tie){ctx.fillStyle='#dc4b4b';ctx.beginPath();ctx.moveTo(0,-48);ctx.lineTo(3,-43);ctx.lineTo(0,-32);ctx.lineTo(-3,-43);ctx.closePath();ctx.fill();}
-    const swing=moving?step*.68:Math.sin(phase*2.1)*.2;
+    const swing=moving?step*.82:Math.sin(phase*2.1)*.28;
+    const breathe=1+Math.sin(phase*1.7)*.012;
     // Gentle breathing and a tiny idle lean keep characters from looking frozen.
-    ctx.translate(0, moving ? 0 : Math.sin(phase * 1.6) * .35);
-    ctx.rotate(moving ? step * .018 : Math.sin(phase * 1.15) * .012);
+    ctx.translate(0, moving ? 0 : Math.sin(phase * 1.6) * .65);
+    ctx.scale(1,breathe);
+    ctx.rotate(moving ? step * .026 : Math.sin(phase * 1.15) * .018);
     const arm=(sx,side,a)=>{
       const ex=sx+side*Math.sin(a)*10,ey=-44+Math.cos(a)*10;
       const hx=ex+side*Math.sin(a+.45)*7,hy=ey+Math.cos(a+.45)*7;
