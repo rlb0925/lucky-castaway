@@ -218,6 +218,49 @@
       ctx.stroke();
     }
     ctx.restore();
+    // A small outrigger canoe glides across the distant water, bobbing gently
+    // behind the island so it never obscures crops, villagers, or the dock.
+    {
+      const boatX = ((t * 17) % (w + 180)) - 90;
+      const boatY = h * 0.69 + Math.sin(t * 1.35) * 3;
+      ctx.save(); ctx.translate(boatX, boatY); ctx.scale(0.82, 0.82);
+      ctx.globalAlpha = 0.88;
+      ctx.strokeStyle = 'rgba(225,250,255,.42)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 8, 37 + Math.sin(t * 2) * 2, 5, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#754324'; ctx.beginPath(); ctx.moveTo(-31, 0); ctx.quadraticCurveTo(-22, 13, 25, 8); ctx.lineTo(34, -1); ctx.quadraticCurveTo(0, 5, -31, 0); ctx.fill();
+      ctx.fillStyle = '#d6a45f'; ctx.beginPath(); ctx.moveTo(-8, -2); ctx.lineTo(-5, -29); ctx.lineTo(13, -3); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#6b472c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, -3); ctx.lineTo(-5, -31); ctx.stroke();
+      ctx.fillStyle = '#f7e7c3'; ctx.beginPath(); ctx.moveTo(-4, -27); ctx.lineTo(10, -5); ctx.lineTo(-4, -5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#b87942'; ctx.beginPath(); ctx.ellipse(-37, 2, 13, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    // A playful dolphin occasionally breaks the distant surface, then slips back
+    // into the sea. Its splash is drawn in this background layer, behind the island.
+    {
+      const cycle = (t + 4.5) % 12;
+      if (cycle < 1.35) {
+        const u = cycle / 1.35;
+        const dx = w * (0.18 + u * 0.64);
+        const baseY = h * 0.58;
+        const lift = Math.sin(u * Math.PI) * 38;
+        ctx.save(); ctx.translate(dx, baseY - lift); ctx.rotate((u - 0.5) * 0.5);
+        ctx.globalAlpha = 0.78 * Math.sin(Math.min(1, u * 5, (1 - u) * 5) * Math.PI / 2);
+        ctx.fillStyle = '#7dd3e8';
+        ctx.beginPath(); ctx.ellipse(0, 0, 19, 8, -0.12, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(12, -1); ctx.lineTo(25, -9); ctx.lineTo(21, 2); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-3, -6); ctx.lineTo(3, -15); ctx.lineTo(8, -5); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e0f7fa'; ctx.beginPath(); ctx.ellipse(1, 3, 11, 3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.save(); ctx.globalAlpha = 0.38 * (1 - u); ctx.strokeStyle = '#e0fbff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(dx, baseY + 3, 20 + u * 14, 4, 0, 0, Math.PI * 2); ctx.stroke();
+        for (let q = 0; q < 5; q++) {
+          const a = q / 5 * Math.PI * 2;
+          ctx.beginPath(); ctx.arc(dx + Math.cos(a) * (13 + u * 12), baseY - 2 - Math.sin(u * Math.PI) * 5, 1.5, 0, Math.PI * 2); ctx.fillStyle = '#e0fbff'; ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
     // Clip the tile ground to a softly irregular coastline so the island reads as one
     // continuous landform rather than a square pile of blocks.
     const coast = Farm.toScreen(iso(ISLAND_CX,ISLAND_CY).x,iso(ISLAND_CX,ISLAND_CY).y);
@@ -341,7 +384,7 @@
     plotTiles.forEach(([i, j], idx) => items.push({ d: i + j, f: () => drawPlot(ctx, idx, i, j, z, t, now) }));
     D.producers.forEach((p) => items.push({ d: p.tile[0] + p.tile[1] + 0.1, f: () => drawProducer(ctx, p, z, t, now) }));
     buildings.forEach((b) => items.push({ d: b.i + b.j + 0.1, f: () => drawBuilding(ctx, b, z, t) }));
-    palms.forEach((pl) => { if (insideIsland(pl.i,pl.j,s.level)) items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); G.drawPalm(ctx, p.x, p.y, 0.43 * z * pl.s, t, pl.lean); } }); });
+    palms.forEach((pl) => { if (insideIsland(pl.i,pl.j,s.level)) items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); ctx.save(); ctx.fillStyle = 'rgba(30,55,25,.18)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 3*z, 17*z*pl.s, 6*z*pl.s, 0, 0, Math.PI*2); ctx.fill(); ctx.restore(); G.drawPalm(ctx, p.x, p.y, 0.43 * z * pl.s, t, pl.lean); } }); });
     const depthOf = (o) => o.y / (TH / 2) + SHIFT * 2; // preserve depth sorting after island expansion
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
     items.push({ d: depthOf(avatar) + 0.3, f: () => {
@@ -437,15 +480,18 @@
     ctx.beginPath();ctx.moveTo(p.x-5*z,p.y+2*z);ctx.quadraticCurveTo(p.x-3*z,p.y-35*z,p.x+1*z,p.y-57*z);
     ctx.lineTo(p.x+9*z,p.y-57*z);ctx.quadraticCurveTo(p.x+5*z,p.y-28*z,p.x+8*z,p.y+2*z);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='#9a6738';ctx.beginPath();ctx.ellipse(p.x+2*z,p.y+1*z,13*z,4*z,0,0,Math.PI*2);ctx.fill();
-    const sway=Math.sin(t*1.2+p.x*.02)*1.5*z;
+    const sway=Math.sin(t*1.2+p.x*.02)*2.4*z;
+    // Layered leaf highlights and a soft canopy shadow give fruit trees more volume.
+    ctx.fillStyle='rgba(35,70,30,.16)';ctx.beginPath();ctx.ellipse(p.x+1*z,p.y-59*z,27*z,8*z,0,0,Math.PI*2);ctx.fill();
     [[-17,-61,23],[9,-69,27],[-2,-88,22]].forEach(([dx,dy,r],k)=>{
       ctx.fillStyle=['#238b45','#2fae4c','#3aaf55'][k];
       ctx.beginPath();ctx.arc(p.x+dx*z+sway,p.y+dy*z,r*z,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle='rgba(20,94,45,.55)';ctx.lineWidth=1.5*z;ctx.stroke();
     });
     if(fruitReady){
-      [[-20,-65],[-2,-82],[17,-67],[5,-53]].forEach(([dx,dy])=>{
-        G.drawEmoji(ctx,fruitIcon,p.x+dx*z+sway,p.y+dy*z,13*z);
+      [[-20,-65],[-2,-82],[17,-67],[5,-53]].forEach(([dx,dy],k)=>{
+        const bob=Math.sin(t*3.2+k*1.7)*1.5*z;
+        G.drawEmoji(ctx,fruitIcon,p.x+dx*z+sway,p.y+dy*z+bob,13*z);
       });
     }else{
       [[-13,-72],[12,-76]].forEach(([dx,dy])=>{
