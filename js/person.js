@@ -103,33 +103,83 @@
     ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(-20,-79,4,5,0,0,Math.PI*2);ctx.ellipse(20,-79,4,5,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.ellipse(-8,-91,5,8,-.3,0,Math.PI*2);ctx.fill();
     ctx.restore();
-    // Hair silhouette: afro, locs, braids, bun, bob, undercut, swept fringe.
-    const hs=o.hairStyle||'swept';ctx.fillStyle=hair;
-    if(hs==='afro'||hs==='coily'){
-      for(let i=0;i<18;i++){const a=i/18*Math.PI*2;ctx.beginPath();ctx.arc(Math.cos(a)*14,-96+Math.sin(a)*8,6.2,0,Math.PI*2);ctx.fill();}
-      ctx.beginPath();ctx.ellipse(0,-99,17,10,0,Math.PI,Math.PI*2);ctx.fill();
+    // Natural hair system: a continuous scalp cap first, then connected locks and strand detail.
+    const hs=o.hairStyle||'swept', hairBase=o.hair||'#2b1d14', hairHi=o.hairHighlight||'rgba(255,220,170,.28)';
+    ctx.fillStyle=hairBase;
+    const scalp=()=>{
+      ctx.beginPath();ctx.moveTo(-20,-77);
+      ctx.bezierCurveTo(-24,-88,-25,-99,-17,-105);
+      ctx.bezierCurveTo(-10,-113,10,-113,18,-104);
+      ctx.bezierCurveTo(25,-96,23,-86,19,-77);
+      ctx.bezierCurveTo(15,-88,9,-92,2,-91);
+      ctx.bezierCurveTo(-7,-90,-13,-84,-20,-77);ctx.closePath();ctx.fill();
+    };
+    const strand=(pts,width=1.25,alpha=hairHi)=>{
+      ctx.save();ctx.strokeStyle=alpha;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();
+      ctx.moveTo(pts[0],pts[1]);ctx.bezierCurveTo(pts[2],pts[3],pts[4],pts[5],pts[6],pts[7]);ctx.stroke();ctx.restore();
+    };
+    const waveLock=(side,x,drop,amp=3)=>{
+      ctx.beginPath();ctx.moveTo(side*17,-95);
+      ctx.bezierCurveTo(side*(24+amp),-86,side*(13-amp),-78,side*(20+amp),-68);
+      ctx.bezierCurveTo(side*(25+amp),-59,side*(13-amp),-52,side*x,-47+drop);
+      ctx.quadraticCurveTo(side*(x+3),-42+drop,side*(x+1),-38+drop);
+      ctx.bezierCurveTo(side*(x-6),-45+drop,side*(x+7),-55,side*(x-1),-63);
+      ctx.bezierCurveTo(side*(x-8),-74,side*(x+8),-82,side*17,-95);ctx.closePath();ctx.fill();
+      strand([side*18,-88,side*22,-79,side*(x+2),-65,side*(x+1),-49+drop],1.1);
+    };
+    if(hs==='bald'){
+      // Smooth scalp stays visible; only natural temple wisps and sideburns remain.
+      ctx.fillStyle=hairBase;ctx.beginPath();
+      ctx.ellipse(-18,-82,3.2,8,-.1,0,Math.PI*2);ctx.ellipse(18,-82,3.2,8,.1,0,Math.PI*2);ctx.fill();
+      strand([-19,-85,-17,-80,-18,-76,-18,-73],1.2);
     }else{
-      ctx.beginPath();ctx.moveTo(-19,-78);ctx.quadraticCurveTo(-26,-102,-9,-106);ctx.quadraticCurveTo(9,-113,19,-96);ctx.quadraticCurveTo(23,-86,18,-78);ctx.quadraticCurveTo(8,-92,0,-88);ctx.quadraticCurveTo(-9,-80,-19,-78);ctx.closePath();ctx.fill();
-      if(hs==='braids'||hs==='locs'){
-        for(const side of [-1,1]){ctx.strokeStyle=hair;ctx.lineWidth=hs==='locs'?4.5:3.2;for(let j=0;j<4;j++){ctx.beginPath();ctx.moveTo(side*(13+j*.5),-94+j*3);ctx.quadraticCurveTo(side*(22+j),-81+j*3,side*(17+j*.6),-61+j*2);ctx.stroke();}}
-        if(hs==='braids'){ctx.fillStyle=o.braidTie||'#f4c95d';for(const side of [-1,1])for(let j=0;j<3;j++){ctx.beginPath();ctx.arc(side*(17+j*.6),-73+j*5,1.7,0,Math.PI*2);ctx.fill();}ctx.fillStyle=hair;}
-      }else if(hs==='bun'){
-        ctx.beginPath();ctx.arc(12,-107,9,0,Math.PI*2);ctx.ellipse(-17,-83,5,13,-.1,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle=o.bow||'#d9a441';ctx.beginPath();ctx.arc(12,-107,3,0,Math.PI*2);ctx.fill();ctx.fillStyle=hair;
-      }else if(hs==='bob'){
-        ctx.beginPath();ctx.ellipse(0,-91,21,16,0,Math.PI,Math.PI*2);ctx.ellipse(-18,-80,5,13,0,0,Math.PI*2);ctx.ellipse(18,-80,5,13,0,0,Math.PI*2);ctx.fill();
-      }else if(hs==='wavy'){
-        for(let j=0;j<4;j++){ctx.beginPath();ctx.arc(-13+j*8,-101+(j%2)*3,7,0,Math.PI*2);ctx.fill();}
-        ctx.beginPath();ctx.ellipse(-17,-83,5,14,0,0,Math.PI*2);ctx.ellipse(17,-83,5,14,0,0,Math.PI*2);ctx.fill();
-      }else if(hs==='undercut'){
-        ctx.fillRect(-19,-91,5,13);ctx.beginPath();ctx.ellipse(2,-105,15,6,-.2,Math.PI,Math.PI*2);ctx.fill();
-      }else if(hs==='messy'){
-        ctx.beginPath();ctx.moveTo(-18,-95);ctx.lineTo(-20,-108);ctx.lineTo(-8,-102);ctx.lineTo(-2,-112);ctx.lineTo(5,-103);ctx.lineTo(15,-109);ctx.lineTo(18,-91);ctx.fill();
-      }else if(hs==='sidepart'){
-        ctx.beginPath();ctx.ellipse(-6,-105,12,5,-.2,0,Math.PI*2);ctx.ellipse(10,-100,8,4,.2,0,Math.PI*2);ctx.fill();
-      }else{
-        ctx.beginPath();ctx.ellipse(-7,-103,10,5,-.2,0,Math.PI*2);ctx.ellipse(8,-101,9,5,.2,0,Math.PI*2);ctx.fill();
+      if(['longWavy','longStraight','longCurly','braids','locs'].includes(hs)){
+        ctx.fillStyle=hairBase;
+        if(hs==='longStraight'){
+          ctx.beginPath();ctx.moveTo(-19,-95);ctx.quadraticCurveTo(-25,-82,-20,-66);ctx.lineTo(-17,-42);ctx.quadraticCurveTo(-12,-38,-10,-45);ctx.lineTo(-12,-76);ctx.lineTo(12,-76);ctx.lineTo(10,-45);ctx.quadraticCurveTo(13,-38,18,-43);ctx.lineTo(21,-67);ctx.quadraticCurveTo(25,-85,18,-97);ctx.fill();
+        }else if(hs==='longCurly'){
+          for(const side of [-1,1]){for(let j=0;j<6;j++){const yy=-88+j*8;ctx.beginPath();ctx.arc(side*(18+(j%2)*2),yy,5.1,0,Math.PI*2);ctx.fill();}}
+        }else if(hs==='braids'||hs==='locs'){
+          for(const side of [-1,1]){
+            ctx.beginPath();ctx.moveTo(side*15,-94);ctx.bezierCurveTo(side*25,-82,side*12,-72,side*20,-61);ctx.bezierCurveTo(side*25,-51,side*15,-43,side*18,-35);ctx.lineWidth=hs==='locs'?6:4.8;ctx.strokeStyle=hairBase;ctx.lineCap='round';ctx.stroke();
+            for(let j=0;j<5;j++){const yy=-83+j*9;ctx.beginPath();ctx.ellipse(side*(19+(j%2)*2),yy,3.4,4.8,side*.15,0,Math.PI*2);ctx.fill();}
+            if(hs==='braids'){ctx.fillStyle=o.braidTie||'#e5b95d';ctx.beginPath();ctx.arc(side*18,-37,2.8,0,Math.PI*2);ctx.fill();ctx.fillStyle=hairBase;}
+          }
+        }else{waveLock(-1,17,0,4);waveLock(1,17,0,4);}
       }
+      scalp();
+      if(hs==='afro'||hs==='coily'||hs==='shortCurly'||hs==='curly'){
+        const count=hs==='afro'?25:hs==='coily'?22:hs==='shortCurly'?15:18;
+        const radius=hs==='afro'?22:hs==='shortCurly'?18:20;
+        for(let i=0;i<count;i++){const a=Math.PI+(i/(count-1))*Math.PI;const xx=Math.cos(a)*radius,yy=-96+Math.sin(a)*(hs==='afro'?13:10);ctx.beginPath();ctx.arc(xx,yy,hs==='afro'?5.3:4.2,0,Math.PI*2);ctx.fill();}
+        ctx.beginPath();ctx.ellipse(0,-101,hs==='afro'?22:19,hs==='afro'?13:10,0,Math.PI,Math.PI*2);ctx.fill();
+      }else if(hs==='longWavy'){
+        waveLock(-1,18,0,4);waveLock(1,18,0,4);
+        strand([-11,-105,-3,-110,7,-106,12,-101],1.4);
+      }else if(hs==='longStraight'){
+        strand([-14,-104,-6,-108,6,-108,14,-102],1.3);
+        strand([-18,-85,-20,-70,-17,-56,-17,-44],1.1);
+        strand([18,-85,20,-70,17,-56,17,-44],1.1);
+      }else if(hs==='bun'){
+        ctx.beginPath();ctx.ellipse(12,-109,9,8,.2,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.moveTo(-19,-88);ctx.quadraticCurveTo(-24,-78,-19,-66);ctx.quadraticCurveTo(-14,-63,-13,-72);ctx.lineTo(-14,-91);ctx.fill();
+        strand([-8,-105,-2,-109,6,-108,11,-105],1.2);
+        ctx.fillStyle=o.bow||'#d9a441';ctx.beginPath();ctx.arc(12,-109,3,0,Math.PI*2);ctx.fill();ctx.fillStyle=hairBase;
+      }else if(hs==='bob'){
+        ctx.beginPath();ctx.moveTo(-19,-91);ctx.quadraticCurveTo(-25,-78,-20,-67);ctx.quadraticCurveTo(-16,-62,-13,-72);ctx.lineTo(-13,-90);ctx.moveTo(19,-91);ctx.quadraticCurveTo(25,-78,20,-67);ctx.quadraticCurveTo(16,-62,13,-72);ctx.lineTo(13,-90);ctx.fill();
+        strand([-13,-104,-4,-108,6,-106,13,-101],1.2);
+      }else if(hs==='short'||hs==='shortStraight'||hs==='sidepart'||hs==='swept'||hs==='messy'||hs==='undercut'){
+        if(hs==='undercut'){ctx.fillRect(-20,-91,5,14);}
+        ctx.beginPath();
+        if(hs==='messy'){ctx.moveTo(-19,-94);ctx.lineTo(-18,-108);ctx.lineTo(-8,-103);ctx.lineTo(-2,-112);ctx.lineTo(5,-104);ctx.lineTo(15,-108);ctx.lineTo(19,-92);ctx.quadraticCurveTo(8,-98,0,-91);ctx.quadraticCurveTo(-10,-86,-19,-94);}
+        else if(hs==='sidepart'){ctx.moveTo(-19,-92);ctx.quadraticCurveTo(-20,-108,-5,-109);ctx.quadraticCurveTo(10,-112,19,-98);ctx.quadraticCurveTo(8,-102,1,-98);ctx.quadraticCurveTo(-8,-94,-19,-92);}
+        else{ctx.moveTo(-19,-92);ctx.quadraticCurveTo(-20,-108,-5,-109);ctx.quadraticCurveTo(10,-111,19,-98);ctx.quadraticCurveTo(8,-96,0,-94);ctx.quadraticCurveTo(-10,-91,-19,-92);}
+        ctx.closePath();ctx.fill();
+        strand([-13,-103,-6,-108,4,-107,11,-102],1.2);
+      }
+      // Soft edge wisps and highlights prevent the hard helmet/wig outline.
+      ctx.strokeStyle=hairHi;ctx.lineWidth=1.15;ctx.lineCap='round';
+      if(!['afro','coily','shortCurly','curly'].includes(hs)){ctx.beginPath();ctx.moveTo(-15,-99);ctx.quadraticCurveTo(-7,-108,3,-106);ctx.stroke();}
     }
     if(o.hairAccessory){ctx.fillStyle=o.hairAccessory;ctx.beginPath();ctx.arc(-12,-99,3.5,0,Math.PI*2);ctx.arc(-7,-102,3,0,Math.PI*2);ctx.fill();}
     if(o.hat){ctx.fillStyle=o.hatColor||'#d7aa65';ctx.beginPath();ctx.ellipse(0,-101,23,5,0,0,Math.PI*2);ctx.fill();G.rr(ctx,-13,-114,26,14,5);ctx.fill();ctx.fillStyle=o.hatBand||'#f8e7bd';ctx.fillRect(-12,-105,24,3);}
