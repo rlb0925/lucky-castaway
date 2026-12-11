@@ -165,16 +165,44 @@
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, '#20b8c4'); g.addColorStop(.42, '#0796ad'); g.addColorStop(1, '#075b78');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(220,255,250,.16)'; ctx.lineWidth = 1.6;
-    for (let k = 0; k < 34; k++) {
+    // Layered long-form swells create a continuous moving sea instead of scattered dashes.
+    ctx.save();
+    for(let band=0;band<9;band++){
+      const baseY=h*(.12+band*.095), amp=3+(band%3)*2.2, wavelength= Math.max(90,w*.34+(band%4)*27);
+      const drift=t*(9+band*1.7)*(band%2?1:-1);
+      ctx.beginPath();
+      for(let x=-wavelength;x<=w+wavelength;x+=12){
+        const phase=(x+drift+band*53)/wavelength*Math.PI*2;
+        const yy=baseY+Math.sin(phase)*amp+Math.sin(phase*.48+t*.45+band)*amp*.42;
+        if(x===-wavelength)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);
+      }
+      ctx.strokeStyle=band%3===0?'rgba(218,255,246,.18)':'rgba(7,74,103,.10)';
+      ctx.lineWidth=band%3===0?2.2:1.4;ctx.globalAlpha=.55+.18*Math.sin(t*.55+band);ctx.stroke();
+    }
+    // Broad travelling wave crests roll diagonally across the surface.
+    for(let wave=0;wave<7;wave++){
+      const phase=t*(.42+wave*.035)+wave*1.73;
+      const x=((phase*105)%(w+220))-110;
+      const y=h*(.16+(wave%5)*.145)+Math.sin(phase*.7)*8;
+      const len=34+(wave%3)*18;
+      ctx.globalAlpha=.12+.09*(.5+.5*Math.sin(phase*2));
+      ctx.strokeStyle='#e6fffa';ctx.lineWidth=2.4+(wave%2);
+      ctx.beginPath();ctx.moveTo(x-len,y);
+      ctx.bezierCurveTo(x-len*.45,y-5-Math.sin(phase)*2,x+len*.25,y+4,x+len,y-1);ctx.stroke();
+      ctx.globalAlpha*=.55;ctx.beginPath();ctx.moveTo(x-len*.45,y+4);ctx.quadraticCurveTo(x,y+1,x+len*.55,y+3);ctx.stroke();
+    }
+    // Small surface ripples drift at different speeds to suggest overlapping currents.
+    for (let k = 0; k < 38; k++) {
       const yy = ((k * 47 + t * (7 + k % 4)) % (h + 40)) - 20;
       const xx = ((k * 211 + t * (5 + k % 3)) % (w + 50)) - 25;
-      const len = 18 + (k % 4) * 8;
-      ctx.globalAlpha = 0.55 + 0.25 * Math.sin(t * 1.7 + k);
-      ctx.beginPath(); ctx.moveTo(xx, yy);
-      ctx.quadraticCurveTo(xx + len * .5, yy - 4 - Math.sin(t + k) * 2, xx + len, yy);
-      ctx.stroke();
+      const len = 12 + (k % 5) * 7, swell=Math.sin(t*1.3+k*1.7);
+      ctx.globalAlpha = .18 + .15 * (.5 + .5 * swell);
+      ctx.strokeStyle = k%4===0?'rgba(238,255,250,.45)':'rgba(6,75,103,.20)';
+      ctx.lineWidth = k%4===0?1.5:1;
+      ctx.beginPath();ctx.moveTo(xx,yy);
+      ctx.quadraticCurveTo(xx+len*.5,yy-2-swell*1.7,xx+len,yy);ctx.stroke();
     }
+    ctx.restore();
     ctx.globalAlpha = 1;
     // Sunlit glints and soft drifting cloud reflections animate the open water.
     for (let q = 0; q < 18; q++) {
@@ -789,8 +817,12 @@
     ctx.save();ctx.translate(x,y+bob);ctx.scale(z,z);
     ctx.fillStyle='rgba(42,36,20,.16)';ctx.beginPath();ctx.ellipse(0,10,12,3,0,0,Math.PI*2);ctx.fill();
     // Rounded full body with a separately animated wing and tail feathers.
-    ctx.fillStyle='#fff8e9';ctx.beginPath();ctx.ellipse(0,0,10,7,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#eadfc9';ctx.beginPath();ctx.ellipse(-1,1,5,4,-.25,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff8e9';ctx.beginPath();ctx.ellipse(0,0,10.5,7.4,-.08,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f1e8d9';ctx.beginPath();ctx.ellipse(-1,1,6,4.6,-.25,0,Math.PI*2);ctx.fill();
+    // Fine feather scallops and a warm neck shadow soften the body silhouette.
+    ctx.strokeStyle='rgba(188,169,139,.62)';ctx.lineWidth=.65;
+    for(let feather=0;feather<3;feather++){ctx.beginPath();ctx.arc(-4+feather*3,1,3.2,Math.PI*.12,Math.PI*.86);ctx.stroke();}
+    ctx.fillStyle='rgba(228,206,178,.55)';ctx.beginPath();ctx.ellipse(5,-3,3.5,4,-.35,0,Math.PI*2);ctx.fill();
     ctx.save();ctx.translate(-2,-1);ctx.rotate(wing);ctx.fillStyle='#f1e5d2';ctx.beginPath();ctx.ellipse(-2,0,5,3.5,-.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d9cbb6';ctx.lineWidth=.7;ctx.stroke();ctx.restore();
     ctx.fillStyle='#fff8e9';ctx.beginPath();ctx.moveTo(-9,-2);ctx.lineTo(-15,-7+Math.sin(t*4+seed)*2);ctx.lineTo(-10,3);ctx.closePath();ctx.fill();
     ctx.fillStyle='#fff8e9';ctx.beginPath();ctx.arc(5,-7-peck,5.5,0,Math.PI*2);ctx.fill();
@@ -805,17 +837,25 @@
     const blink=Math.sin(t*.8+1.3)>.96;
     ctx.save();ctx.translate(x,y+bob);ctx.scale(z,z);
     ctx.fillStyle='rgba(42,36,20,.16)';ctx.beginPath();ctx.ellipse(0,13,20,4,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(0,0,17,10,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#374151';ctx.beginPath();ctx.ellipse(-7,-2,5,5,-.4,0,Math.PI*2);ctx.ellipse(8,3,4,5,.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(0,0,18,10.5,-.03,0,Math.PI*2);ctx.fill();
+    // Irregular coat patches and soft belly shading make the cow read less like a flat icon.
+    ctx.fillStyle='#343b45';ctx.beginPath();ctx.ellipse(-8,-2,5.4,5.8,-.42,0,Math.PI*2);ctx.ellipse(8,3,4.5,5.4,.5,0,Math.PI*2);ctx.ellipse(1,-7,3.1,2.2,.25,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(210,190,163,.35)';ctx.beginPath();ctx.ellipse(0,6,12,3.2,0,0,Math.PI*2);ctx.fill();
     // Four little legs alternate as the cow shifts its weight.
-    ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2.4;ctx.beginPath();
-    for(let leg=0;leg<4;leg++){const lx=-11+leg*7,phase=Math.sin(t*3.2+leg*Math.PI)*1.5;ctx.moveTo(lx,6);ctx.lineTo(lx+phase,13);}
+    ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.beginPath();
+    for(let leg=0;leg<4;leg++){const lx=-12+leg*8,phase=Math.sin(t*2.4+leg*Math.PI)*1.05;ctx.moveTo(lx,6);ctx.lineTo(lx+phase,12.5);}
     ctx.stroke();
+    ctx.fillStyle='#574233';for(let leg=0;leg<4;leg++){const lx=-12+leg*8,phase=Math.sin(t*2.4+leg*Math.PI)*1.05;ctx.beginPath();ctx.ellipse(lx+phase,13,2.1,1.3,0,0,Math.PI*2);ctx.fill();}
     ctx.save();ctx.translate(Math.sin(t*1.7)*.8,-Math.max(0,Math.sin(t*2.2))*1.3);
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(11,-8,8,7,0,0,Math.PI*2);ctx.fill();
+    // Soft ears and a little forelock add a more animal-like head silhouette.
+    ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.ellipse(4,-13,4.5,2.4,-.55,0,Math.PI*2);ctx.ellipse(19,-13,4.5,2.4,.55,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#d99b91';ctx.beginPath();ctx.ellipse(4,-13,2.2,1.1,-.55,0,Math.PI*2);ctx.ellipse(19,-13,2.2,1.1,.55,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#f3c4b8';ctx.beginPath();ctx.ellipse(14,-5,5,3+chew*.25,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.moveTo(6,-13);ctx.lineTo(2,-18);ctx.lineTo(10,-15);ctx.moveTo(16,-13);ctx.lineTo(21,-18);ctx.lineTo(19,-11);ctx.fill();
     ctx.fillStyle='#1f2937';ctx.beginPath();if(blink){ctx.moveTo(12,-10);ctx.lineTo(14,-10);ctx.strokeStyle='#1f2937';ctx.lineWidth=1.5;ctx.stroke();}else ctx.arc(13,-9,1.2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(12.6,-9.5,.42,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#a76d68';ctx.beginPath();ctx.arc(12,-5, .7,0,Math.PI*2);ctx.arc(16,-5,.7,0,Math.PI*2);ctx.fill();
     ctx.restore();
     ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-16,-2);ctx.quadraticCurveTo(-23+tail*.25,-8,-19+tail,-12+tail*.35);ctx.stroke();
     ctx.restore();
