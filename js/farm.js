@@ -554,6 +554,10 @@
       ctx.beginPath();ctx.moveTo(lx-r*.42*z,ly+2*z);ctx.quadraticCurveTo(lx,ly-r*.5*z,lx+r*.45*z,ly-r*.2*z);ctx.stroke();
       for(let n=0;n<3;n++){const a=n*2.1+k*.8;ctx.fillStyle='rgba(190,245,150,.38)';ctx.beginPath();ctx.ellipse(lx+Math.cos(a)*r*.5*z,ly+Math.sin(a)*r*.48*z,2.4*z,1.2*z,a,0,Math.PI*2);ctx.fill();}
     });
+    // Small branch forks and individual leaf tips break the perfectly round canopy edge.
+    ctx.strokeStyle='#6e9d4e';ctx.lineWidth=1.6*z;ctx.lineCap='round';
+    [[-27,-67,-35,-79],[-23,-82,-29,-94],[24,-65,32,-77],[18,-87,26,-97],[0,-98,5,-108]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(p.x+x1*z+sway,p.y+y1*z);ctx.quadraticCurveTo(p.x+(x1+x2)*.5*z+sway,p.y+(y1+y2)*.5*z-2*z,p.x+x2*z+sway,p.y+y2*z);ctx.stroke();});
+    [[-34,-79],[-29,-94],[32,-77],[26,-97],[5,-108]].forEach(([lx,ly],i)=>{ctx.fillStyle=['#58ad5a','#77c36a','#3f984b'][i%3];ctx.beginPath();ctx.ellipse(p.x+lx*z+sway,p.y+ly*z,4.2*z,2.1*z,-.6,0,Math.PI*2);ctx.fill();});
     if(fruitReady){
       [[-20,-65],[-2,-82],[17,-67],[5,-53]].forEach(([dx,dy],k)=>{
         const bob=Math.sin(t*3.2+k*1.7)*1.5*z;

@@ -1,1 +1,103 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#087f78"><meta name="description" content="Explore Lucky Castaway, a cozy tropical island game. Farm, cook at the beach café and care for colorful lagoon fish."><title>Lucky Castaway | Your Island Escape</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><header class="topbar"><a class="brand" href="#home"><span>🍀</span> Lucky Castaway</a><nav><a href="#world">The Island</a><a href="#play">Play</a><a href="#install">Get the Game</a></nav><a class="nav-play" href="#play">Play free ↗</a></header><main id="home"><section class="hero"><div class="hero-copy"><div class="eyebrow">☀️ YOUR LITTLE PIECE OF PARADISE</div><h1>A fresh start.<br><em>An island to call home.</em></h1><p>Grow your farm, welcome hungry guests to your beach café, and fill a sparkling lagoon with happy fish. Your tropical story starts here.</p><div class="hero-actions"><a class="primary" href="#play">🌴 Play Lucky Castaway</a><a class="secondary" href="#world">Explore the island ↓</a></div><div class="tiny-note">Free to play · Cozy island adventure · Works on phones and computers</div></div><div class="hero-art" aria-label="Illustrated tropical island"><div class="sun"></div><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div><div class="sea"></div><div class="island"><div class="sand"></div><div class="grass"></div><div class="path"></div><div class="hut"><span></span><i></i></div><div class="palm p1"><i></i><i></i><i></i><i></i><i></i><b></b></div><div class="palm p2"><i></i><i></i><i></i><i></i><i></i><b></b></div><div class="farm"><span>🌱</span><span>🌻</span><span>🍓</span></div><div class="boat">⛵</div></div><div class="spark s1">✦</div><div class="spark s2">✧</div></div></section><section class="features" id="world"><div class="section-heading"><span>MAKE YOURSELF AT HOME</span><h2>One island. So many little adventures.</h2><p>Take your time, build something lovely, and see what the tide brings in.</p></div><div class="feature-grid"><article class="feature"><div class="feature-art">🌴 <span>🌻</span> 🍓</div><div class="feature-text"><small>GROW & GATHER</small><h3>Your island farm</h3><p>Plant crops, harvest fresh ingredients, and bring the island back to life.</p></div></article><article class="feature cafe"><div class="feature-art">☀️ <span>☕</span> 🍰</div><div class="feature-text"><small>COOK & CONNECT</small><h3>The beach café</h3><p>Serve delicious dishes in a breezy garden café beside the sea.</p></div></article><article class="feature lagoon"><div class="feature-art">🐠 <span>🪸</span> 🐟</div><div class="feature-text"><small>DIVE INTO CALM</small><h3>The blue lagoon</h3><p>Raise colorful fish, decorate their home, and collect rewards.</p></div></article></div></section><section class="play-section" id="play"><div class="play-heading"><div><span>THE ISLAND IS WAITING</span><h2>Come on in and play.</h2><p>Jump straight into the game. Your adventure is one tap away.</p></div><a class="primary" href="../" target="_blank" rel="noopener">Open game in a new tab ↗</a></div><div class="game-frame"><iframe src="../" title="Play Lucky Castaway" loading="lazy" allow="fullscreen; autoplay"></iframe></div><p class="frame-tip">Tip: On a phone, rotate to landscape for a roomier view. If the game does not load inside this frame, use “Open game in a new tab”.</p></section><section class="install-section" id="install"><div class="install-card"><div class="install-emoji">📲</div><div><span>TAKE YOUR ISLAND WITH YOU</span><h2>Play on your phone.</h2><p>Install Lucky Castaway from your browser for an app-like experience. No app store account needed.</p><div class="install-actions"><button id="install-btn" class="primary" hidden>＋ Install Lucky Castaway</button><a class="secondary" href="../" target="_blank" rel="noopener">Open the game to install</a></div><p class="install-help" id="install-help">On iPhone: open the game in Safari, tap Share, then “Add to Home Screen”. On Android: open the game in Chrome and choose “Install app” or “Add to Home screen” from the menu.</p></div></div></section></main><footer><a class="brand" href="#home">🍀 Lucky Castaway</a><span>Made for sunny days and second chances.</span><a href="#home">Back to top ↑</a></footer><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103d3a">
+<meta name="description" content="Escape to Lucky Castaway, a cozy tropical island life sim. Grow a little farm, run a seaside café, meet islanders and bring a hidden lagoon to life.">
+<title>Lucky Castaway | Find Your Little Island</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#home" aria-label="Lucky Castaway home"><span class="brand-mark">LC</span><span>lucky <b>castaway</b></span></a>
+  <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+  <nav class="main-nav" id="main-nav"><a href="#island">The island</a><a href="#adventures">Little adventures</a><a href="#play">Play</a></nav>
+  <a class="header-cta" href="#play">Play for free <span>↗</span></a>
+</header>
+<main id="home">
+<section class="hero">
+  <div class="hero-copy">
+    <div class="kicker"><span class="kicker-dot"></span> YOUR NEXT CHAPTER ISLAND-SIDE</div>
+    <h1>Somewhere the<br><em>good days grow.</em></h1>
+    <p class="hero-lede">Leave the rush behind. Build a tiny farm, serve up seaside comfort food, make friends with the locals and turn a forgotten island into your own little paradise.</p>
+    <div class="hero-actions"><a class="button button-primary" href="#play">Start your island life <span>→</span></a><a class="text-link" href="#island">Take a little look <span>↓</span></a></div>
+    <div class="hero-proof"><span class="proof-avatars"><i>🌺</i><i>🐚</i><i>🌴</i></span><span>A cozy world made for slow days and big dreams.</span></div>
+  </div>
+  <div class="hero-visual" role="img" aria-label="A sunny tropical island with a palm-lined shore, little beach café, gardens and turquoise lagoon">
+    <div class="visual-tag tag-top"><span>☀</span> A LITTLE PARADISE</div>
+    <svg class="island-art" viewBox="0 0 760 610" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9bded5"/><stop offset="1" stop-color="#e0f2d3"/></linearGradient>
+        <linearGradient id="water" x2="0" y2="1"><stop stop-color="#39c5c0"/><stop offset="1" stop-color="#087f91"/></linearGradient>
+        <linearGradient id="sand" x2="0" y2="1"><stop stop-color="#f9e7b7"/><stop offset="1" stop-color="#dfb979"/></linearGradient>
+        <linearGradient id="grass" x2=".3" y2="1"><stop stop-color="#a8d777"/><stop offset=".55" stop-color="#64a95c"/><stop offset="1" stop-color="#34794c"/></linearGradient>
+        <linearGradient id="trunk" x2="1"><stop stop-color="#80502e"/><stop offset=".48" stop-color="#c58a50"/><stop offset="1" stop-color="#744329"/></linearGradient>
+        <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="9"/></filter>
+      </defs>
+      <rect width="760" height="610" fill="url(#sky)"/>
+      <circle cx="603" cy="104" r="54" fill="#ffe39a" opacity=".95"/><circle cx="603" cy="104" r="75" fill="#ffe39a" opacity=".22"/>
+      <g fill="#fff9e8" opacity=".88"><path d="M94 126c3-20 30-28 44-12 14-26 54-18 57 11 21 0 29 29 6 34H97c-25-2-25-29-3-33Z"/><path d="M440 73c3-14 23-20 33-9 12-19 41-14 43 8 16 0 22 21 4 25h-70c-18-1-18-21-10-24Z" opacity=".65"/></g>
+      <path d="M0 360c112-34 176-18 270 0s187 28 280-4 142-29 210-3v257H0Z" fill="url(#water)"/>
+      <g fill="none" stroke="#b8f1e9" stroke-linecap="round" opacity=".55"><path d="M24 419q48-14 94 0m70 47q54-13 104 0m280-55q45-12 87 0m-22 88q44-10 83 1M96 546q55-12 110 0m386-3q46-12 88 0" stroke-width="4"/><path d="M40 452q22-7 43 0m487-1q25-8 51 0" stroke-width="2"/></g>
+      <ellipse cx="365" cy="475" rx="306" ry="91" fill="#104f4b" opacity=".22" filter="url(#shadow)"/>
+      <path d="M45 398c20-107 145-174 295-178 153-5 307 48 365 155 37 68-2 143-89 170-135 43-397 26-516-20-58-23-75-72-55-127Z" fill="url(#sand)" stroke="#fff0c8" stroke-width="12"/>
+      <path d="M91 382c29-91 147-139 258-142 139-3 269 44 316 128 30 53-12 99-85 119-128 35-350 20-454-21-43-17-53-48-35-84Z" fill="url(#grass)"/>
+      <path d="M338 268c-5 55 32 72 15 118-9 25-31 48-22 83 2 12 12 23 25 29 16-28 7-58 20-83 20-40-10-66-1-107 6-26 25-42 22-70Z" fill="#d5a76c" opacity=".92"/>
+      <path d="M344 279q15 20 38 13m-49 108q17 13 35 8m-18 59q14 8 25 5" fill="none" stroke="#f7dca2" stroke-width="5" stroke-linecap="round"/>
+      <!-- open-air café -->
+      <g transform="translate(352 274)">
+        <ellipse cx="0" cy="65" rx="94" ry="23" fill="#285f40" opacity=".22"/>
+        <path d="M-70 9 0-43 71 9Z" fill="#a75c42" stroke="#78402f" stroke-width="5"/>
+        <path d="M-57 7 0-34 58 7" fill="none" stroke="#d58a5b" stroke-width="5"/>
+        <rect x="-57" y="8" width="114" height="59" rx="7" fill="#d99a60" stroke="#875337" stroke-width="5"/>
+        <path d="M-39 13v49m78-49v49" stroke="#f4d4a1" stroke-width="5"/>
+        <rect x="-12" y="31" width="25" height="36" rx="4" fill="#70462f"/>
+        <path d="M-48 21h18v17h-18zm78 0h18v17H30z" fill="#aee6dc" stroke="#754a34" stroke-width="4"/>
+        <path d="M-80 9h160" stroke="#75452f" stroke-width="7" stroke-linecap="round"/>
+        <path d="M-52-2q52-18 104 0" fill="none" stroke="#f6cf8c" stroke-width="4"/>
+      </g>
+      <!-- palm trees -->
+      <g class="palm-svg" transform="translate(157 324)"><path d="M0 0q-7-91 30-174" fill="none" stroke="url(#trunk)" stroke-width="18" stroke-linecap="round"/><path d="M-5-7q-4-88 31-163" fill="none" stroke="#e0ae6c" stroke-width="3" opacity=".65"/><g fill="none" stroke-linecap="round" stroke-width="15"><path d="M29-174q-77-67-128-30" stroke="#347d49"/><path d="M29-174q-68-89-91-102" stroke="#4d9951"/><path d="M29-174q-12-91 30-116" stroke="#2f7847"/><path d="M29-174q50-89 112-70" stroke="#3b8849"/><path d="M29-174q88-48 128 1" stroke="#5aa453"/><path d="M29-174q74 6 91 65" stroke="#2f7544"/></g><g fill="#74b85c"><path d="M-83-203l-14-3 23 12-18 3 34 1Z"/><path d="M-37-272l-10-15 18 16 1-18 8 28Z"/><path d="M39-287l-1-18 8 22 9-17-4 31Z"/><path d="M117-249l14-10-9 19 18-4-26 14Z"/><path d="M142-179l19-1-20 9 17 8-29-5Z"/></g><g fill="#8a572e"><circle cx="25" cy="-157" r="9"/><circle cx="39" cy="-155" r="9"/><circle cx="32" cy="-143" r="9"/></g></g>
+      <g class="palm-svg palm-two" transform="translate(593 345) scale(.78)"><path d="M0 0q16-96-19-172" fill="none" stroke="url(#trunk)" stroke-width="17" stroke-linecap="round"/><g fill="none" stroke-linecap="round" stroke-width="15"><path d="M-19-172q-73-63-125-18" stroke="#347d49"/><path d="M-19-172q-48-93-76-100" stroke="#4d9951"/><path d="M-19-172q8-92 55-112" stroke="#2f7847"/><path d="M-19-172q65-80 124-52" stroke="#3b8849"/><path d="M-19-172q91-30 125 27" stroke="#5aa453"/><path d="M-19-172q76 23 77 83" stroke="#2f7544"/></g><g fill="#8a572e"><circle cx="-23" cy="-153" r="9"/><circle cx="-8" cy="-151" r="9"/><circle cx="-16" cy="-140" r="9"/></g></g>
+      <!-- garden beds and flowering plants -->
+      <g fill="#367e4b"><ellipse cx="246" cy="377" rx="31" ry="15"/><ellipse cx="465" cy="391" rx="39" ry="17"/><ellipse cx="518" cy="344" rx="25" ry="12"/></g>
+      <g><path d="M235 379q-12-27-2-38m7 37q8-29 22-32m-17 34q-4-26-17-29" stroke="#2e7948" stroke-width="4" fill="none"/><g fill="#f6a2bd"><circle cx="231" cy="337" r="6"/><circle cx="242" cy="340" r="6"/><circle cx="252" cy="337" r="6"/></g><circle cx="242" cy="338" r="4" fill="#f8d36d"/></g>
+      <g><path d="M475 391q-6-29 3-43m6 42q8-26 22-30m-21 30q-6-24-18-27" stroke="#2e7948" stroke-width="4" fill="none"/><g fill="#ffd16c"><circle cx="475" cy="347" r="6"/><circle cx="486" cy="350" r="6"/><circle cx="497" cy="347" r="6"/></g><circle cx="486" cy="348" r="4" fill="#9b6b36"/></g>
+      <!-- tiny sailboat -->
+      <g transform="translate(648 472)"><path d="M-45 0q42 14 91 0l-14 19h-62Z" fill="#f5e6c7" stroke="#835b43" stroke-width="3"/><path d="M0-65v65" stroke="#805434" stroke-width="4"/><path d="M-3-60l-31 48h31Z" fill="#fff7e5"/><path d="M4-53l29 41H4Z" fill="#f2a17e"/></g>
+      <g fill="#fff" opacity=".8"><circle cx="89" cy="300" r="3"/><circle cx="668" cy="275" r="4"/><circle cx="551" cy="208" r="2"/></g>
+    </svg>
+    <div class="visual-tag tag-bottom"><span>🌱</span> GROW AT YOUR OWN PACE</div>
+    <div class="floating-note"><b>Today's island mood</b><span>☀ Sunny with a chance of coconuts</span></div>
+  </div>
+  <div class="hero-wave"></div>
+</section>
+<section class="island-intro" id="island">
+  <div class="intro-stamp">A SMALL ISLAND<br><b>A BIG HEART</b></div>
+  <div><span class="eyebrow">WELCOME TO YOUR HIDEAWAY</span><h2>It starts with a little patch of sand.</h2><p>There are crops to grow, neighbors to meet, recipes to master and a lagoon waiting to sparkle again. No timers on your happiness. Just one lovely thing at a time.</p></div>
+  <div class="intro-stats"><div><b>🌾</b><span>Grow</span></div><div><b>☕</b><span>Make</span></div><div><b>🐠</b><span>Discover</span></div></div>
+</section>
+<section class="adventures" id="adventures">
+  <div class="section-head"><span class="eyebrow">MAKE THE ISLAND YOURS</span><h2>Little things. Lovely days.</h2><p>Pick up where the sunshine takes you.</p></div>
+  <div class="adventure-grid">
+    <article class="adventure-card farm-card"><div class="card-scene"><span class="scene-sun">☀</span><span class="crop crop-one">🥕</span><span class="crop crop-two">🌻</span><span class="crop crop-three">🍓</span><span class="scene-ground"></span></div><div class="card-copy"><span>01 / GROW & GATHER</span><h3>Your own little farm</h3><p>Plant seeds, water your crops, gather fruit and turn a wild patch into a thriving garden.</p></div></article>
+    <article class="adventure-card cafe-card"><div class="card-scene"><span class="cafe-roof"></span><span class="cafe-counter">☕</span><span class="cafe-flower">🌺</span><span class="cafe-table">🍰</span><span class="scene-ground"></span></div><div class="card-copy"><span>02 / COOK & CONNECT</span><h3>A café by the sea</h3><p>Cook island favorites, welcome hungry guests and make your garden café the place to be.</p></div></article>
+    <article class="adventure-card lagoon-card"><div class="card-scene"><span class="lagoon-fish fish-one">🐠</span><span class="lagoon-fish fish-two">🐟</span><span class="lagoon-bubble">○</span><span class="lagoon-bubble bubble-two">○</span><span class="scene-ground"></span></div><div class="card-copy"><span>03 / CARE & DISCOVER</span><h3>A lagoon full of life</h3><p>Raise colorful fish, decorate their watery home and watch your little underwater world bloom.</p></div></article>
+  </div>
+</section>
+<section class="play-cta" id="play">
+  <div class="play-copy"><span class="eyebrow">YOUR ISLAND IS WAITING</span><h2>Ready to make<br><em>some memories?</em></h2><p>Jump straight into Lucky Castaway. Your next chapter is just one click away.</p><div class="play-actions"><a class="button button-light" href="../" target="_blank" rel="noopener">Play the game <span>↗</span></a><span class="play-note">Free to play · Saves on your device</span></div></div>
+  <div class="play-preview"><div class="preview-top"><span></span><span></span><span></span><b>LUCKY CASTAWAY</b></div><iframe src="../" title="Lucky Castaway game preview" loading="lazy" allow="fullscreen; autoplay"></iframe></div>
+</section>
+<section class="install" id="install"><div class="install-icon">↗</div><div class="install-copy"><span class="eyebrow">TAKE THE SUNSHINE WITH YOU</span><h2>Your island, wherever you go.</h2><p>Add Lucky Castaway to your phone's home screen for an app-like experience. No app store needed.</p><p class="install-help" id="install-help">On iPhone, open the game in Safari, tap Share, then “Add to Home Screen”. On Android, open it in Chrome and choose “Install app” or “Add to Home screen”.</p></div><div class="install-actions"><button id="install-btn" class="button button-primary" hidden>Install the game <span>＋</span></button><a href="../" class="text-link" target="_blank" rel="noopener">Open game <span>↗</span></a></div></section>
+</main>
+<footer class="footer"><a class="brand" href="#home"><span class="brand-mark">LC</span><span>lucky <b>castaway</b></span></a><span>Made for sunny days and second chances.</span><a href="#home">Back to the sunshine ↑</a></footer>
+<script src="app.js"></script>
+</body>
+</html>
