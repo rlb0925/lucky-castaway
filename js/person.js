@@ -67,15 +67,21 @@
     // Compact the head slightly: still unmistakably chibi, but with more mature proportions.
     ctx.save();
     ctx.translate(0,-79);ctx.scale(.96,.96);ctx.translate(0,79);
-    const faceShade=ctx.createLinearGradient(-12,-101,12,-58);faceShade.addColorStop(0,'rgba(255,255,255,.22)');faceShade.addColorStop(.48,skin);faceShade.addColorStop(1,'rgba(115,65,48,.12)');
-    ctx.fillStyle=faceShade;ctx.beginPath();
+    // Opaque base skin first. Never let a translucent gradient define the face itself.
+    ctx.fillStyle=skin;ctx.beginPath();
     ctx.moveTo(-18,-76);ctx.bezierCurveTo(-22,-89,-16,-101,0,-102);
     ctx.bezierCurveTo(16,-102,22,-90,18,-76);
     ctx.bezierCurveTo(16,-64,9,-57,0,-57);
     ctx.bezierCurveTo(-10,-57,-16,-65,-18,-76);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='rgba(112,75,64,.55)';ctx.lineWidth=1.1;ctx.stroke();
-    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-17,-77,3.5,0,Math.PI*2);ctx.arc(17,-77,3.5,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.ellipse(-8,-89,5,7,-.4,0,Math.PI*2);ctx.fill();
+    // Subtle opaque shading is clipped to the face silhouette.
+    ctx.save();ctx.clip();
+    const faceShade=ctx.createLinearGradient(-8,-102,12,-58);
+    faceShade.addColorStop(0,'#fff0d8');faceShade.addColorStop(.28,skin);faceShade.addColorStop(.78,skin);faceShade.addColorStop(1,'#a96e52');
+    ctx.fillStyle=faceShade;ctx.fillRect(-23,-106,46,54);
+    ctx.fillStyle='rgba(255,255,255,.13)';ctx.beginPath();ctx.ellipse(-8,-89,5,7,-.4,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle='rgba(91,55,42,.72)';ctx.lineWidth=1.35;ctx.stroke();
+    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-17,-77,3.8,0,Math.PI*2);ctx.arc(17,-77,3.8,0,Math.PI*2);ctx.fill();
     // Hair cap, side locks and fringe frame rather than swallow the face.
     if(!o.bald){
       ctx.fillStyle=hair;ctx.beginPath();ctx.moveTo(-18,-79);

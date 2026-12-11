@@ -791,7 +791,7 @@
     const mood = v.emoteT > 0 ? ({heart:'love',sparkle:'excited',thought:'curious',wave:'happy'})[v.emote] : idleMoods[Math.floor((t*.12+v.wait*.37+v.id.length)%idleMoods.length)];
     ctx.save();ctx.fillStyle='rgba(20,42,30,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+2*z,12*z,4*z,0,0,Math.PI*2);ctx.fill();ctx.restore();
     G.drawPerson(ctx, p.x, p.y, scale, {
-      gender: v.id === 'lola' ? 'female' : 'male', skin: d.skin, shirt: d.shirt, hair: d.hair,
+      gender: d.gender || 'male', skin: d.skin, shirt: d.shirt, hair: d.hair,
       hairStyle: ({chief:'sidepart',lola:'bun',tomas:'wavy',kiko:'messy'})[v.id],
       eyeColor: ({chief:'#4b342a',lola:'#68452f',tomas:'#263d58',kiko:'#493047'})[v.id],
       walk: v.walk, look: v.look, t, seed: v.id.length * 1.7, mood,
@@ -827,7 +827,7 @@
         Farm.bubbles = Farm.bubbles.filter((b) => b.who !== v);
         const line=G.choice(villagerLines[v.id]);
         Farm.bubbles.push({ who: v, text: line, t: 3 });
-        G.speak(line,{pitch:v.id==='kiko'?1.25:v.id==='chief'?.82:1.02});
+        G.speak(line,{gender:d.gender||'male',rate:v.id==='kiko'?.96:.90});
         return;
       }
     }

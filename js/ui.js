@@ -269,7 +269,7 @@
   };
   ui.questIntro = (q) => {
     const v = D.villagers[q.giver];
-    G.speak(q.text,{pitch:q.giver==='kiko'?1.22:q.giver==='chief'?.84:1.04});
+    G.speak(q.text,{gender:v.gender||'male',rate:q.giver==='kiko'?.96:.90});
     ui.modal({
       queue: true, center: true, title: '📜 New Task',
       body: `<div class="center-text"><div class="big-emoji bob">${v.icon}</div><b>${v.name}</b><div class="speech">“${q.text}”</div><div class="qt">${q.title}</div>${q.goals.map((g) => `<div class="goal-mini">• ${goalText(g)}</div>`).join('')}</div>`,
