@@ -45,7 +45,7 @@
       const fresh = G.newState(s.player);
       for (const k in fresh) if (s[k] === undefined) s[k] = fresh[k];
       s.settings = Object.assign({ mute: false, voice: false }, s.settings || {});
-      s.player = Object.assign({hairStyle:'swept',faceShape:'round',eyeStyle:'soft',eyeColor:'#493047',mouthStyle:'smile',outfit:'casual',outfitColor:s.player.gender==='female'?'#ec4899':'#3b82f6',unlockedCosmetics:['hair_swept','face_round','eyes_soft','iris_brown','mouth_smile','outfit_casual']},s.player||{});
+      s.player = Object.assign({hairStyle:'swept',faceShape:'round',eyeStyle:'soft',eyeColor:'#493047',mouthStyle:'smile',outfit:'casual',outfitColor:s.player.gender==='female'?'#ec4899':'#3b82f6',unlockedCosmetics:['hair_swept','hair_dark','face_round','eyes_soft','iris_brown','mouth_smile','outfit_casual','color_blue','color_pink']},s.player||{});
       s.player.unlockedCosmetics = Array.isArray(s.player.unlockedCosmetics) ? s.player.unlockedCosmetics : ['hair_swept','face_round','eyes_soft','iris_brown','mouth_smile','outfit_casual'];
       s.islandExpansions = Math.max(0, Math.min(4, Number(s.islandExpansions) || 0));
       s.farmUpgrades = Object.assign({ irrigation: 0, compost: 0 }, s.farmUpgrades || {});
