@@ -18,6 +18,7 @@
     t: 0,
     tool: null, // {type:'seed', id}
     bubbles: [],
+    actionPrompt: null,
   });
 
   // ---------- map setup ----------
@@ -278,6 +279,7 @@
       } else { const targetSpeed = Math.min(48, d * 1.8); v.speed += (targetSpeed - v.speed) * Math.min(1, dt * 3.5); const sp = Math.min(d, v.speed * dt); v.x += (dx / d) * sp; v.y += (dy / d) * sp; v.walk += dt * (1.35 + v.speed * .012); v.look = dx >= 0 ? 1 : -1; v.facing = 'front'; }
     });
     Farm.bubbles = Farm.bubbles.filter((b) => (b.t -= dt) > 0);
+    if(Farm.actionPrompt&&((Farm.actionPrompt.t-=dt)<=0))Farm.actionPrompt=null;
   };
 
   // ---------- drawing ----------
@@ -844,6 +846,19 @@
 
     // All vessels stay in the ocean background layer. Never draw a boat
     // over the island foreground: this keeps it offshore at every zoom level.
+    // Context action button stays attached to the selected world character or object.
+    if (Farm.actionPrompt && Farm.actionPrompt.t > 0) {
+      const a=Farm.actionPrompt, p=Farm.toScreen(a.x,a.y), lift=(a.lift||82)*z;
+      const bx=p.x, by=p.y-lift+Math.sin(t*4)*2*z;
+      ctx.save();ctx.font='800 '+(12*Math.max(.82,z))+'px system-ui';const bw=Math.max(82,ctx.measureText(a.label).width+30)*Math.max(.82,z),bh=30*Math.max(.82,z);
+      ctx.shadowColor='rgba(20,40,30,.28)';ctx.shadowBlur=9*z;ctx.shadowOffsetY=3*z;
+      G.rr(ctx,bx-bw/2,by-bh/2,bw,bh,bh/2);ctx.fillStyle='#fffdf4';ctx.fill();ctx.shadowColor='transparent';
+      ctx.strokeStyle='#e8b85c';ctx.lineWidth=2*z;ctx.stroke();
+      ctx.fillStyle='#315b3a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.label,bx,by);
+      ctx.beginPath();ctx.moveTo(bx-5*z,by+bh/2-1*z);ctx.lineTo(bx,by+bh/2+6*z);ctx.lineTo(bx+5*z,by+bh/2-1*z);ctx.closePath();ctx.fillStyle='#fffdf4';ctx.fill();ctx.restore();
+      a.hit={x:bx,y:by,w:bw,h:bh};
+    }
+
     // speech bubbles
     Farm.bubbles.forEach((b) => {
       const p = Farm.toScreen(b.who.x, b.who.y);
@@ -1630,6 +1645,12 @@
   // ---------- input ----------
   Farm.onTap = (sx, sy) => {
     const z = Farm.cam.zoom, s = G.state;
+    // A tap on the floating action chip runs the action attached to that exact target.
+    const prompt=Farm.actionPrompt;
+    if(prompt&&prompt.t>0&&prompt.hit&&Math.abs(sx-prompt.hit.x)<=prompt.hit.w/2+5&&Math.abs(sy-prompt.hit.y)<=prompt.hit.h/2+7){
+      const run=prompt.run;Farm.actionPrompt=null;if(run)run();return;
+    }
+    Farm.actionPrompt=null;
     if (G.Garden && G.Garden.editing) return G.Garden.tap(sx,sy);
     // Resolve a plot tap before tall NPC/building hitboxes can intercept it.
     const wpt = Farm.toWorld(sx, sy);
@@ -1651,10 +1672,11 @@
       const p = Farm.toScreen(v.x, v.y), footY=p.y+(TH/2+2.5)*z;
       if (Math.abs(sx - p.x) < 22 * z + 6 && sy < footY + 5 && sy > footY - 78 * z) {
         G.sfx('pop');
-        Farm.bubbles = Farm.bubbles.filter((b) => b.who !== v);
         const line=G.choice(villagerLines[v.id]);
-        Farm.bubbles.push({ who: v, text: line, t: 3 });
-        G.speak(line,{gender:V[v.id].gender||'male',rate:v.id==='kiko'?.96:.90});
+        Farm.actionPrompt={x:v.x,y:v.y,label:'Talk to '+V[v.id].name,t:5,lift:91,run:()=>{
+          Farm.bubbles=Farm.bubbles.filter((b)=>b.who!==v);Farm.bubbles.push({who:v,text:line,t:3});
+          G.speak(line,{gender:V[v.id].gender||'male',rate:v.id==='kiko'?.96:.90});
+        }};
         return;
       }
     }
@@ -1665,7 +1687,10 @@
       const p = Farm.toScreen(iso(o.i, o.j).x, iso(o.i, o.j).y);
       const isFruitTree = D.prod(o.id) && D.prod(o.id).type === 'fruitTree';
       const hitWidth = isFruitTree ? 48 : o.id === 'dock' ? 260 : 42, hitTop = isFruitTree ? 104 : o.id === 'dock' ? 154 : 76;
-      if (Math.abs(sx - p.x) < hitWidth * z && sy < p.y + 24 * z && sy > p.y - hitTop * z) { return o.f(); }
+      if (Math.abs(sx - p.x) < hitWidth * z && sy < p.y + 24 * z && sy > p.y - hitTop * z) {
+        if(isFruitTree){const st=s.producers[o.id],def=D.prod(o.id);const label=!st.owned?'Build':!st.running?'Start':'Collect';Farm.actionPrompt={x:iso(o.i,o.j).x,y:iso(o.i,o.j).y,label:label+' '+def.name,t:5,lift:Math.max(88,hitTop*.72),run:o.f};return;}
+        return o.f();
+      }
     }
     // tiles
     const i = Math.round(fi), j = Math.round(fj);
