@@ -61,10 +61,13 @@ jobs:
           fs.writeFileSync(varsPath, vars);
           const appPath = 'android/app/build.gradle';
           let app = fs.readFileSync(appPath, 'utf8');
-          app = app.replace(/versionCode\s+1\b/, 'versionCode 2');
-          app = app.replace(/versionName\s+["'][^"']+["']/, 'versionName "1.0.1"');
+          app = app.replace(/versionCode\s+\d+/, 'versionCode 3');
+          app = app.replace(/versionName\s+["'][^"']+["']/, 'versionName "1.0.2"');
+          app = app.replace(/targetSdkVersion\s+\d+/, 'targetSdkVersion 34');
+          app = app.replace(/minSdkVersion\s+\d+/, 'minSdkVersion 23');
           fs.writeFileSync(appPath, app);
-          console.log('Configured minSdk 23, targetSdk 34, versionCode 2.');
+          if (!/versionCode 3/.test(app) || !/versionName "1.0.2"/.test(app)) throw new Error('Android version settings were not applied');
+          console.log('Configured minSdk 23, targetSdk 34, versionCode 3, versionName 1.0.2.');
           NODE
 
       - name: Generate native launcher icons
