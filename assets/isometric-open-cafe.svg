@@ -43,4 +43,15 @@
 <!-- lantern posts only, no overhead beams -->
 <g stroke="#6c482f" stroke-width="5"><path d="M84 206v-50m352 50v-50"/></g>
 <g fill="#ffe2a1" stroke="#a06c3d" stroke-width="2"><rect x="77" y="146" width="14" height="17" rx="3"/><rect x="429" y="146" width="14" height="17" rx="3"/></g>
+<g id="side-food-counter" stroke="#5a3825" stroke-width="3" stroke-linejoin="round">
+ <path d="m382 207 57-28 49 25-58 30Z" fill="#74472e"/>
+ <path d="m382 207 58 27v17l-58-27Z" fill="#9b613b"/>
+ <path d="m440 234 48-30v17l-48 30Z" fill="#74472e"/>
+ <path d="m386 203 53-26 44 22-54 27Z" fill="#e7ddc5"/>
+ <path d="m393 201 45-22 37 19-46 23Z" fill="#f5efdf" stroke="#9a8768" stroke-width="1.5"/>
+ <ellipse cx="411" cy="199" rx="10" ry="5" fill="#fff" stroke="#c5b69a" stroke-width="1"/>
+ <ellipse cx="440" cy="207" rx="10" ry="5" fill="#fff" stroke="#c5b69a" stroke-width="1"/>
+ <ellipse cx="463" cy="194" rx="9" ry="5" fill="#fff" stroke="#c5b69a" stroke-width="1"/>
+ <circle cx="409" cy="197" r="3" fill="#e86b50" stroke="none"/><circle cx="440" cy="205" r="3" fill="#8ab85c" stroke="none"/><circle cx="462" cy="192" r="3" fill="#e7b45d" stroke="none"/>
+</g>
 </svg>
