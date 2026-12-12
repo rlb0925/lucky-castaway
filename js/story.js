@@ -399,7 +399,8 @@
         // Water is drawn behind the yacht and passenger, never across their body.
         waves(ctx,s.t,360,'#0ea5e9',5,.8);waves(ctx,s.t+1,430,'#0284c7',6,1.05);
         const by=380+Math.sin(s.t*1.6)*5,br=Math.sin(s.t*1.2)*.025;
-        // Keep the full yacht, mast and sail inside the responsive story frame.\n        yacht(ctx,400,by,br,1.12);
+        // Keep the full yacht, mast and sail inside the responsive story frame.
+        yacht(ctx,400,by,br,1.12);
         ctx.save();ctx.translate(400,by-42);ctx.rotate(br);
         P(ctx,-10,-50,1.08,G.playerLook({mood:'cool',glasses:true,t:s.t,armL:2.9,armR:2.9,seed:3.4}));
         G.drawEmoji(ctx,'🍹',30,-70,26);ctx.restore();
@@ -434,7 +435,8 @@
         const bx = 330 + k * 160, by = 390 + Math.sin(s.t * 3) * 22 - k * 30;
         const br = crashed ? 0.5 * k : Math.sin(s.t * 2.4) * 0.25;
         ctx.save(); ctx.translate(bx, by); ctx.rotate(br);
-        // Already translated to the yacht's animated position above.\n        yacht(ctx, 0, 0, br, 1, crashed);
+        // Already translated to the yacht's animated position above.
+        yacht(ctx, 0, 0, br, 1, crashed);
         if (!crashed || k < 0.8) P(ctx, -10, -52, 1, G.playerLook({ mood: 'shock', t: s.t, armL: 2.6 + Math.sin(s.t * 12) * 0.4, armR: 2.6 - Math.sin(s.t * 12) * 0.4 }));
         ctx.restore();
         waves(ctx, s.t * 2.2 + 1, 420, '#1d4ed8', 30, 1.9, 80);
