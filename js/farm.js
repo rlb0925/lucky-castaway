@@ -41,12 +41,12 @@
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
   const structureZones = [
     ...D.producers.map(p => ({i:p.tile[0],j:p.tile[1],r:2.25})),
-    {i:16,j:4,r:3.0}, {i:18,j:18,r:3.0},
+    {i:16,j:4,r:3.0}, {i:17,j:17,r:3.0},
   ];
   const nearStructure = (i,j) => structureZones.some(o => Math.hypot(i-o.i,j-o.j) < o.r);
   const buildings = [
     { type: 'bld', id: 'cafe', i: 16, j: 4 },
-    { type: 'bld', id: 'aqua', i: 18, j: 18 },
+    { type: 'bld', id: 'aqua', i: 17, j: 17 },
   ];
   buildings.forEach((b) => (occ[key(b.i, b.j)] = b));
   // palms on free sand
@@ -147,6 +147,12 @@
     ctx.drawImage(groundWashCanvas, 0, 0, w, h);
   }
 
+  Farm.worldTile = (wx,wy) => { const i=(wy/(TH/2)+wx/(TW/2))/2+SHIFT,j=(wy/(TH/2)-wx/(TW/2))/2+SHIFT;return {i:Math.round(i),j:Math.round(j)}; };
+  Farm.canPlaceDecoration = (i,j,ignoreIndex) => {
+    if(i<0||j<0||i>=N||j>=N||!insideIsland(i,j,currentLevel())||kind[i][j]==='water'||nearStructure(i,j)||plotSet.has(key(i,j)))return false;
+    if(!walkable.some(([x,y])=>x===i&&y===j))return false;
+    return !G.state.islandDecorations.some((d,n)=>n!==ignoreIndex&&d.i===i&&d.j===j);
+  };
   Farm.pan = (dx, dy) => {
     const c = Farm.cam;
     c.x = G.clamp(c.x - dx / c.zoom, -N * TW * 0.5, N * TW * 0.5);
@@ -583,6 +589,7 @@
     D.producers.forEach((p) => items.push({ d: p.tile[0] + p.tile[1] + 0.1, f: () => drawProducer(ctx, p, z, t, now) }));
     buildings.forEach((b) => items.push({ d: b.i + b.j + 0.1, f: () => drawBuilding(ctx, b, z, t) }));
     palms.forEach((pl) => { if (insideIsland(pl.i,pl.j,s.level)) items.push({ d: pl.i + pl.j + 0.2, f: () => { const p = Farm.toScreen(iso(pl.i, pl.j).x, iso(pl.i, pl.j).y); ctx.save(); ctx.fillStyle = 'rgba(30,55,25,.18)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 3*z, 17*z*pl.s, 6*z*pl.s, 0, 0, Math.PI*2); ctx.fill(); ctx.restore(); G.drawPalm(ctx, p.x, p.y, 0.43 * z * pl.s, t, pl.lean); } }); });
+    if (G.Garden) G.state.islandDecorations.forEach((item, idx) => items.push({ d:item.i+item.j+0.25, f:()=>G.Garden.drawItem(ctx,item,idx,z,t) }));
     const depthOf = (o) => o.y / (TH / 2) + SHIFT * 2; // preserve depth sorting after island expansion
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
     items.push({ d: depthOf(avatar) + 0.3, f: () => {
@@ -623,6 +630,8 @@
       });
       ctx.restore();
     });
+
+    if (G.Garden) G.Garden.drawOverlay(ctx,z);
 
     // A closer outrigger passes across the open foreground water, fully visible
     // in front of the shoreline instead of disappearing behind the island.
@@ -886,83 +895,61 @@
     }
     if (b.id === 'aqua') {
       const built = s.aqua.built, unlocked = s.level >= D.areas.aqua.level;
-      // A broad natural freshwater basin with a narrow inlet joining the surrounding sea.
+      // A compact natural spring pond set into the island's southern shoreline.
       ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);
-      const basin=(k=1)=>{
-        ctx.beginPath();ctx.moveTo(-174*k,-5*k);
-        ctx.bezierCurveTo(-166*k,-62*k,-112*k,-96*k,-48*k,-88*k);
-        ctx.bezierCurveTo(12*k,-105*k,91*k,-78*k,126*k,-39*k);
-        ctx.bezierCurveTo(153*k,-10*k,139*k,34*k,103*k,58*k);
-        ctx.bezierCurveTo(59*k,91*k,-22*k,91*k,-79*k,73*k);
-        ctx.bezierCurveTo(-139*k,63*k,-186*k,35*k,-174*k,-5*k);ctx.closePath();
+      const pool=(k)=>{
+        ctx.beginPath();ctx.moveTo(-119*k,-2*k);
+        ctx.bezierCurveTo(-111*k,-38*k,-76*k,-59*k,-35*k,-54*k);
+        ctx.bezierCurveTo(3*k,-68*k,58*k,-48*k,91*k,-20*k);
+        ctx.bezierCurveTo(119*k,3*k,104*k,35*k,72*k,48*k);
+        ctx.bezierCurveTo(33*k,65*k,-19*k,55*k,-52*k,47*k);
+        ctx.bezierCurveTo(-92*k,49*k,-130*k,26*k,-119*k,-2*k);ctx.closePath();
       };
-      // Soft shadow and continuous planted bank. No sand shelf.
-      ctx.fillStyle='rgba(25,48,32,.25)';ctx.beginPath();ctx.ellipse(-8,23,207,112,-.06,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#477a45';basin(1.13);ctx.fill();
-      ctx.fillStyle='#659653';basin(1.055);ctx.fill();
-      ctx.strokeStyle='rgba(39,78,43,.8)';ctx.lineWidth=3;basin(1.055);ctx.stroke();
       if(built){
-        // Open tidal channel connects the pond to the ocean on the right.
-        const inlet=ctx.createLinearGradient(112,-30,260,4);
-        inlet.addColorStop(0,'#3daaa2');inlet.addColorStop(.55,'#168b9b');inlet.addColorStop(1,'#087b91');
-        ctx.fillStyle=inlet;ctx.beginPath();ctx.moveTo(92,-40);
-        ctx.bezierCurveTo(137,-57,177,-65,218,-54);ctx.bezierCurveTo(245,-47,259,-31,270,-18);
-        ctx.lineTo(270,35);ctx.bezierCurveTo(239,19,216,10,187,16);
-        ctx.bezierCurveTo(151,24,123,20,91,12);ctx.closePath();ctx.fill();
-        const water=ctx.createLinearGradient(-105,-80,120,90);
-        water.addColorStop(0,'#9bdfc8');water.addColorStop(.28,'#61c5b5');
-        water.addColorStop(.68,'#258f91');water.addColorStop(1,'#155f70');
-        ctx.fillStyle=water;basin(.91);ctx.fill();
-        ctx.save();basin(.91);ctx.clip();
-        const depth=ctx.createRadialGradient(-34,-38,10,10,5,190);
-        depth.addColorStop(0,'rgba(222,250,215,.2)');depth.addColorStop(1,'rgba(4,48,64,.32)');
-        ctx.fillStyle=depth;ctx.fillRect(-210,-125,420,250);
-        for(let q=0;q<6;q++){
-          const rx=-112+q*43+Math.sin(t*.34+q)*7,ry=-32+Math.sin(t*.48+q*1.6)*27;
-          ctx.strokeStyle='rgba(229,255,242,'+(.23-q*.018)+')';ctx.lineWidth=1.5;
-          ctx.beginPath();ctx.ellipse(rx,ry,19+(q%2)*8,3,.06,0,Math.PI*2);ctx.stroke();
+        // Narrow tidal runnel flows out from the pond and joins the southern sea.
+        const channel=ctx.createLinearGradient(5,34,32,112);
+        channel.addColorStop(0,'#3caeaa');channel.addColorStop(.45,'#238f99');channel.addColorStop(1,'#087d96');
+        ctx.fillStyle=channel;ctx.beginPath();ctx.moveTo(4,35);
+        ctx.bezierCurveTo(18,49,29,61,33,77);ctx.bezierCurveTo(39,91,51,101,63,112);
+        ctx.lineTo(28,119);ctx.bezierCurveTo(15,103,7,91,2,76);
+        ctx.bezierCurveTo(-5,58,-13,49,-22,39);ctx.closePath();ctx.fill();
+        ctx.fillStyle='rgba(28,48,30,.24)';ctx.beginPath();ctx.ellipse(-7,10,145,77,-.08,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#527f48';pool(1.12);ctx.fill();
+        ctx.fillStyle='#6b9855';pool(1.035);ctx.fill();
+        const water=ctx.createLinearGradient(-90,-55,82,62);
+        water.addColorStop(0,'#a5dfc8');water.addColorStop(.32,'#6bc8b6');water.addColorStop(.72,'#328f91');water.addColorStop(1,'#1c697a');
+        ctx.fillStyle=water;pool(.88);ctx.fill();
+        ctx.save();pool(.88);ctx.clip();
+        const deep=ctx.createRadialGradient(-35,-25,8,0,0,145);
+        deep.addColorStop(0,'rgba(228,250,220,.14)');deep.addColorStop(1,'rgba(7,54,67,.28)');
+        ctx.fillStyle=deep;ctx.fillRect(-150,-85,300,180);
+        for(let q=0;q<3;q++){
+          const x=-68+q*57+Math.sin(t*.3+q)*5,y=-17+Math.sin(t*.43+q*1.7)*18;
+          ctx.strokeStyle='rgba(239,255,243,.25)';ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(x,y,15+q*3,2.5,.04,0,Math.PI*2);ctx.stroke();
         }
-        G.drawEmoji(ctx,'🐠',-65+Math.sin(t*.36)*49,-18+Math.cos(t*.52)*19,19,{flip:Math.cos(t*.36)>0});
-        G.drawEmoji(ctx,'🐟',55-Math.sin(t*.3)*39,27+Math.cos(t*.47)*14,17,{flip:Math.cos(t*.3)<0});
-        G.drawEmoji(ctx,'🐟',8+Math.sin(t*.25+2)*75,-48+Math.cos(t*.36+2)*10,14,{flip:Math.cos(t*.25+2)>0});
-        [[-126,-38],[-91,48],[86,-52],[111,18],[-28,67]].forEach(([x,y],i)=>{
-          const sway=Math.sin(t*.55+i*1.8)*1.5;ctx.save();ctx.translate(x+sway,y);
-          ctx.fillStyle='rgba(8,54,48,.2)';ctx.beginPath();ctx.ellipse(2,4,13,6,.1,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle=['#43834b','#347747','#5c9955'][i%3];ctx.beginPath();ctx.ellipse(0,0,13,7,-.18,0,Math.PI*2);ctx.fill();
-          ctx.strokeStyle='rgba(209,237,177,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(9,-2);ctx.stroke();
-          if(i===2){ctx.fillStyle='#f4bfd2';for(let n=0;n<5;n++){const a=n*Math.PI*2/5;ctx.beginPath();ctx.arc(Math.cos(a)*4,Math.sin(a)*4,2.2,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#f6ca62';ctx.beginPath();ctx.arc(0,0,1.8,0,Math.PI*2);ctx.fill();}
-          ctx.restore();
-        });
+        G.drawEmoji(ctx,'🐠',-39+Math.sin(t*.32)*30,-8+Math.cos(t*.48)*12,17,{flip:Math.cos(t*.32)>0});
+        G.drawEmoji(ctx,'🐟',39-Math.sin(t*.27)*23,18+Math.cos(t*.4)*9,14,{flip:Math.cos(t*.27)<0});
+        ctx.fillStyle='#4c8e51';ctx.beginPath();ctx.ellipse(-82,19,10,5,-.22,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(220,240,190,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-82,19);ctx.lineTo(-75,17);ctx.stroke();
+        ctx.fillStyle='#f4b9cb';for(let q=0;q<5;q++){const a=q*Math.PI*2/5;ctx.beginPath();ctx.arc(67+Math.cos(a)*3,7+Math.sin(a)*3,2,0,Math.PI*2);ctx.fill();}
+        ctx.fillStyle='#f4cc67';ctx.beginPath();ctx.arc(67,7,1.8,0,Math.PI*2);ctx.fill();
         ctx.restore();
-        // Natural river stones replace the old sandy strip.
-        [[-181,-5,13],[-163,-54,10],[-128,-91,12],[-71,-105,9],[-5,-106,12],[62,-92,10],[125,-59,13],[151,-7,11],[133,52,12],[81,91,10],[20,101,13],[-47,91,9],[-112,72,12],[-168,39,10]].forEach(([x,y,r],i)=>{
-          ctx.fillStyle='rgba(27,51,34,.22)';ctx.beginPath();ctx.ellipse(x+2,y+3,r*1.2,r*.65,.12,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle=['#8d9a83','#a6a48e','#788d7b'][i%3];ctx.beginPath();ctx.ellipse(x,y,r*1.15,r*.68,(i%4)*.18,0,Math.PI*2);ctx.fill();
-          ctx.strokeStyle='rgba(232,237,210,.42)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x-1,y-1,r*.72,Math.PI*1.05,Math.PI*1.8);ctx.stroke();
-          if(i%3===0){ctx.fillStyle='rgba(65,119,62,.75)';ctx.beginPath();ctx.ellipse(x-r*.35,y-r*.3,r*.42,r*.2,-.2,0,Math.PI*2);ctx.fill();}
+        // Sparse, uneven stones and planting. Leave most of the water's edge visible.
+        [[-112,-7,9],[-91,-48,7],[82,-38,8],[103,16,9],[47,58,8],[-66,55,7]].forEach(([x,y,r],i)=>{
+          ctx.fillStyle='rgba(31,48,34,.2)';ctx.beginPath();ctx.ellipse(x+1,y+2,r*1.2,r*.65,.1,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle=['#899789','#a09f8b','#748a7d'][i%3];ctx.beginPath();ctx.ellipse(x,y,r*1.1,r*.68,(i%3)*.16,0,Math.PI*2);ctx.fill();
+          ctx.strokeStyle='rgba(235,239,218,.36)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x-1,y-1,r*.65,Math.PI*1.05,Math.PI*1.75);ctx.stroke();
         });
-        // Layered ferns, broad tropical leaves and flowering shrubs.
-        const plants=[[-190,-45],[-150,-86],[-96,-112],[-35,-118],[34,-111],[100,-83],[164,-30],[154,43],[112,91],[45,116],[-35,116],[-104,98],[-177,65]];
-        plants.forEach(([x,y],i)=>{
-          const sway=Math.sin(t*.7+i*1.4)*2.2;ctx.save();ctx.translate(x,y);
-          for(let leaf=0;leaf<4;leaf++){
-            const a=-Math.PI*.85+leaf*.48;ctx.strokeStyle=i%2?'#397347':'#4f8748';ctx.lineWidth=2.3;ctx.lineCap='round';
-            ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.cos(a)*7+sway,Math.sin(a)*7-5,Math.cos(a)*14+sway,Math.sin(a)*15-7);ctx.stroke();
-            ctx.fillStyle=leaf%2?'#5f9c55':'#78a85d';ctx.beginPath();ctx.ellipse(Math.cos(a)*11+sway,Math.sin(a)*12-6,5,2.2,a,0,Math.PI*2);ctx.fill();
-          }
-          if(i%3===1){ctx.fillStyle='#f0a9bd';ctx.beginPath();ctx.arc(4,-5,3,0,Math.PI*2);ctx.arc(9,-7,2.5,0,Math.PI*2);ctx.fill();}
+        [[-132,-37],[-70,-72],[31,-70],[119,-8],[86,55],[-116,42]].forEach(([x,y],i)=>{
+          ctx.save();ctx.translate(x,y);const sway=Math.sin(t*.6+i)*1.4;
+          for(let leaf=0;leaf<3;leaf++){const a=-1.8+leaf*.48;ctx.strokeStyle=i%2?'#397448':'#4f8248';ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.cos(a)*7+sway,Math.sin(a)*7,Math.cos(a)*14+sway,Math.sin(a)*14-5);ctx.stroke();}
+          if(i===1||i===4){ctx.fillStyle=i===1?'#f0b1c2':'#f2c66e';ctx.beginPath();ctx.arc(4,-5,2.5,0,Math.PI*2);ctx.arc(8,-7,2,0,Math.PI*2);ctx.fill();}
           ctx.restore();
         });
-        for(let reed=0;reed<7;reed++){
-          const x=-142+reed*43,y=reed%2?-67:67;ctx.strokeStyle='#477d4b';ctx.lineWidth=2;ctx.lineCap='round';
-          for(let blade=0;blade<3;blade++){const sway=Math.sin(t*.9+reed+blade)*3;ctx.beginPath();ctx.moveTo(x,y+5);ctx.quadraticCurveTo(x+sway,y-5,x+sway*1.5,y-18-blade*4);ctx.stroke();}
-        }
-        const hop=Math.pow(Math.max(0,Math.sin(t*.7+1.2)),8)*6;
-        ctx.fillStyle='#4e9253';ctx.beginPath();ctx.ellipse(137,64-hop,6,3.5,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#b2d77d';ctx.beginPath();ctx.arc(134,61-hop,2,0,Math.PI*2);ctx.arc(140,61-hop,2,0,Math.PI*2);ctx.fill();
-      }else{G.drawEmoji(ctx,'🚧',0,-4,22);}
+        for(let q=0;q<3;q++){const x=15+q*17,y=58+q*12;ctx.strokeStyle='#477c4b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+3,y-8,x+Math.sin(t+q)*2,y-17);ctx.stroke();}
+      }else{ctx.fillStyle='#527f48';pool(1.12);ctx.fill();G.drawEmoji(ctx,'🚧',0,0,22);}
       ctx.restore();
-      label(ctx,built?'Fish Pond':'Restore Fish Pond',p.x,p.y+132*z,z);
+      label(ctx,built?'Fish Pond':'Restore Fish Pond',p.x,p.y+91*z,z);
     }
   }
 
@@ -1224,6 +1211,7 @@
   // ---------- input ----------
   Farm.onTap = (sx, sy) => {
     const z = Farm.cam.zoom, s = G.state;
+    if (G.Garden && G.Garden.editing) return G.Garden.tap(sx,sy);
     // Resolve a plot tap before tall NPC/building hitboxes can intercept it.
     const wpt = Farm.toWorld(sx, sy);
     const fi = (wpt.y / (TH / 2) + wpt.x / (TW / 2)) / 2 + SHIFT;
@@ -1436,6 +1424,7 @@
     { icon: '🌱', label: 'Seeds', f: () => G.ui.seedPicker((id) => Farm.setTool({ type: 'seed', id }), true) },
     { icon: '🌴', label: 'Develop Land', f: () => Farm.expandLand() },
     { icon: '🛠️', label: 'Upgrades', f: () => Farm.upgradeFarm() },
+    ...(G.Garden ? G.Garden.actions() : []),
     { icon: '🎯', label: 'Center', f: () => Farm.fit(G.main.w, G.main.h) },
   ];
 })();
