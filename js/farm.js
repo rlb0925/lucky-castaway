@@ -849,11 +849,12 @@
     // Context action button stays attached to the selected world character or object.
     if (Farm.actionPrompt && Farm.actionPrompt.t > 0) {
       const a=Farm.actionPrompt, p=Farm.toScreen(a.x,a.y), lift=(a.lift||82)*z;
-      const bx=p.x, by=p.y-lift+Math.sin(t*4)*2*z, bw=Math.max(82,ctx.measureText(a.label).width+30)*Math.max(.82,z), bh=30*Math.max(.82,z);
-      ctx.save();ctx.shadowColor='rgba(20,40,30,.28)';ctx.shadowBlur=9*z;ctx.shadowOffsetY=3*z;
+      const bx=p.x, by=p.y-lift+Math.sin(t*4)*2*z;
+      ctx.save();ctx.font='800 '+(12*Math.max(.82,z))+'px system-ui';const bw=Math.max(82,ctx.measureText(a.label).width+30)*Math.max(.82,z),bh=30*Math.max(.82,z);
+      ctx.shadowColor='rgba(20,40,30,.28)';ctx.shadowBlur=9*z;ctx.shadowOffsetY=3*z;
       G.rr(ctx,bx-bw/2,by-bh/2,bw,bh,bh/2);ctx.fillStyle='#fffdf4';ctx.fill();ctx.shadowColor='transparent';
       ctx.strokeStyle='#e8b85c';ctx.lineWidth=2*z;ctx.stroke();
-      ctx.fillStyle='#315b3a';ctx.font='800 '+(12*Math.max(.82,z))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.label,bx,by);
+      ctx.fillStyle='#315b3a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.label,bx,by);
       ctx.beginPath();ctx.moveTo(bx-5*z,by+bh/2-1*z);ctx.lineTo(bx,by+bh/2+6*z);ctx.lineTo(bx+5*z,by+bh/2-1*z);ctx.closePath();ctx.fillStyle='#fffdf4';ctx.fill();ctx.restore();
       a.hit={x:bx,y:by,w:bw,h:bh};
     }
