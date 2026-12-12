@@ -1668,10 +1668,14 @@
       walkTo(plotI, plotJ);
       return tapPlot(plotHit.idx, sx, sy);
     }
-    // The lagoon's eastern deck is a second, independent fishing spot.
+    // Mei's lagoon fishing interaction is anchored directly above her head.
     if(s.aqua.built){
       const ab=buildings.find(b=>b.id==='aqua'),[ai,aj]=buildingTile(ab),ap=Farm.toScreen(iso(ai,aj).x,iso(ai,aj).y);
-      if(Math.abs(sx-(ap.x+145*z))<38*z&&Math.abs(sy-(ap.y-1*z))<34*z)return tapLagoonFishing(ap.x+145*z,ap.y-1*z);
+      if(Math.abs(sx-(ap.x+101*z))<30*z&&Math.abs(sy-(ap.y+9*z))<34*z){
+        const anchor=Farm.toWorld(ap.x+101*z,ap.y+9*z);
+        Farm.actionPrompt={x:anchor.x,y:anchor.y,label:'Fish with Mei',t:5,lift:55,run:()=>tapLagoonFishing(ap.x+101*z,ap.y+9*z)};
+        return;
+      }
     }
     // villagers first (they are on top)
     for (const v of walkers) {
@@ -1679,7 +1683,7 @@
       if (Math.abs(sx - p.x) < 22 * z + 6 && sy < footY + 5 && sy > footY - 78 * z) {
         G.sfx('pop');
         const line=G.choice(villagerLines[v.id]);
-        Farm.actionPrompt={x:v.x,y:v.y,label:'Talk to '+V[v.id].name,t:5,lift:91,run:()=>{
+        Farm.actionPrompt={x:v.x,y:v.y,label:'Talk to '+V[v.id].name,t:5,lift:66,run:()=>{
           Farm.bubbles=Farm.bubbles.filter((b)=>b.who!==v);Farm.bubbles.push({who:v,text:line,t:3});
           G.speak(line,{gender:V[v.id].gender||'male',rate:v.id==='kiko'?.96:.90});
         }};
@@ -1711,7 +1715,7 @@
           const anchor=Farm.toWorld(p.x+278*z,p.y+3*z);
           const def=D.prod(o.id),st=s.producers[o.id];
           const label=!st.owned?'Build':!st.running?'Start':'Collect';
-          Farm.actionPrompt={x:anchor.x,y:anchor.y,label:label+' '+def.name,t:5,lift:78,run:o.f};
+          Farm.actionPrompt={x:anchor.x,y:anchor.y,label:label+' '+def.name,t:5,lift:60,run:o.f};
           return;
         }
         continue;
