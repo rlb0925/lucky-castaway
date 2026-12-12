@@ -102,3 +102,13 @@ icons/            app icons
 ```
 
 Enjoy island life! 🌴
+
+## 🤖 Build and install the Android APK
+
+The repository includes a Capacitor Android wrapper and a GitHub Actions workflow. Each update to the game on `main` builds an installable Android debug APK with the current game files bundled locally.
+
+1. Open the repository's **Actions** tab and select **Build Lucky Castaway Android APK**.
+2. Open the latest successful run and download the `lucky-castaway-android-apk` artifact, or open the matching GitHub Release and download `app-debug.apk`.
+3. Transfer the APK to your Android phone and open it to install. Android may ask you to allow installs from that source.
+
+The APK includes the game files, so the core game does not depend on GitHub Pages being online. The first build is a debug-signed APK for direct installation and testing. A Play Store release requires a separately configured private release-signing key and store setup.
