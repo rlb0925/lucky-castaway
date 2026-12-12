@@ -970,8 +970,7 @@
         G.drawEmoji(ctx,'🚧',0,0,22);
       }
       ctx.restore();
-      ctx.restore();
-      label(ctx,built?'Fish Pond':'Restore Fish Pond',p.x,p.y+91*z,z);
+      label(ctx,built?'Fish Pond':'Restore Fish Pond',p.x,p.y+145*z,z);
     }
   }
 
