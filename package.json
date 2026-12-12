@@ -1,0 +1,19 @@
+{
+  "name": "lucky-castaway-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android wrapper build for Lucky Castaway",
+  "scripts": {
+    "android:copy-web": "mkdir -p www && cp index.html manifest.json sw.js www/ && cp -R css js icons assets www/",
+    "android:build": "npm run android:copy-web && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0",
+    "sharp": "^0.33.5"
+  }
+}
