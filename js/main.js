@@ -41,7 +41,7 @@
     $('screen-title').classList.toggle('hidden', m !== 'title');
     $('screen-create').classList.toggle('hidden', m !== 'create');
     $('story-ui').classList.toggle('hidden', m !== 'story');
-    ['hud', 'tabs', 'actions'].forEach((id) => $(id).classList.toggle('hidden', m !== 'game'));
+    ['hud', 'tabs', 'actions', 'world-clock'].forEach((id) => $(id).classList.toggle('hidden', m !== 'game'));
     if (m !== 'game') { G.Farm.setTool && G.Farm.setTool(null); G.ui.close(); }
   };
 
@@ -256,6 +256,7 @@
   // A steady 30 fps on phones avoids rendering hundreds of animated canvas
   // details 60 times per second; desktop keeps a smoother 45 fps target.
   const frameInterval = 1000 / (smallScreen || memoryLimited ? 30 : 45);
+  let worldClockRefresh = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) { last = now; lastRender = now; return; }
@@ -266,6 +267,13 @@
     lastRender = now;
     main.t += dt;
     if (main.mode === 'game') {
+      if (G.World) G.World.update(dt);
+      if (now - worldClockRefresh > 500 && G.World) {
+        worldClockRefresh = now;
+        const clock = G.World.display();
+        $('world-clock-time').textContent = clock.time;
+        $('world-clock-meta').textContent = `Day ${clock.day} · ${clock.season} · ${clock.weather}`;
+      }
       if (main.tab === 'farm') G.Farm.update(dt);
       else if (main.tab === 'cafe') G.Cafe.update(dt);
       else if (main.tab === 'aqua') G.Aqua.update(dt);
@@ -283,6 +291,7 @@
       if (main.tab === 'farm') G.Farm.draw(ctx, w, h);
       else if (main.tab === 'cafe') s.cafe.built ? G.Cafe.draw(ctx, w, h) : drawUnbuilt(ctx, w, h, 'cafe');
       else if (main.tab === 'aqua') s.aqua.built ? G.Aqua.draw(ctx, w, h) : drawUnbuilt(ctx, w, h, 'aqua');
+      if (G.World) G.World.drawOverlay(ctx, w, h);
     } else {
       // title + create: animated island in the background
       titleScenes = titleScenes || G.Story.intro();
