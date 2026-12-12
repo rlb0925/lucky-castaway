@@ -1,0 +1,76 @@
+name: Build Lucky Castaway Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'manifest.json'
+      - 'sw.js'
+      - 'css/**'
+      - 'js/**'
+      - 'icons/**'
+      - 'assets/**'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out game
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android wrapper tools
+        run: npm install
+
+      - name: Prepare bundled game files and app icon
+        run: |
+          npm run android:copy-web
+          node -e "require('sharp')('icons/icon-512.png').resize(1024,1024).png().toFile('assets/icon.png')"
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Generate native launcher icons
+        run: npx @capacitor/assets generate --android
+
+      - name: Sync bundled game into Android app
+        run: npx cap sync android
+
+      - name: Build installable debug APK
+        run: cd android && ./gradlew assembleDebug --no-daemon
+
+      - name: Publish APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lucky-castaway-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v1.0.${{ github.run_number }}
+          name: Lucky Castaway Android v1.0.${{ github.run_number }}
+          generate_release_notes: true
+          files: android/app/build/outputs/apk/debug/app-debug.apk
