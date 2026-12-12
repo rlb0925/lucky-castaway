@@ -652,13 +652,13 @@
       ctx.restore();
     };
     // Main avenue from the café plaza into the garden, then toward the lagoon.
-    drawIslandPath([[5,4],[6,5],[7,6],[8,7],[9,8],[10,9],[12,10],[14,12],[16,15]],22);
-    // A garden-side lane links the crop district to the animal and orchard areas.
-    drawIslandPath([[9,8],[7,9],[5,11],[3,13],[3,15],[4,18]],16);
-    // A coastal lane leads to the fishing dock and beach activity area.
-    drawIslandPath([[10,9],[12,11],[13,13],[12,15],[10,17],[7,18],[4,18],[1,18]],16);
-    // A short eastern boardwalk spur reaches the reversed-L fishing pier.
-    drawIslandPath([[10,9],[12,8],[14,7],[16,6],[18,4]],16);
+    // Main footpath joins the café forecourt to the farm gate.
+    drawIslandPath([[5,4],[6,5],[7,6],[8,7],[9,8],[10,9]],20);
+    // A separate narrow garden lane follows the crop beds and animal paddock.
+    drawIslandPath([[9,8],[8,10],[7,12],[6,14],[5,16],[4,18]],15);
+    // A short east-side path reaches the dock entrance, then hands off to timber.
+    drawIslandPath([[10,9],[12,8],[14,7],[16,5],[18,4]],15);
+    // No dirt road continues past the shoreline into the sea.
 
     // Timber fence around the rectangular crop district, matching the clear
     // farm-zone boundaries in the reference screenshots.
@@ -1237,14 +1237,14 @@
         // timber fishing nook that gives the lagoon its own second fishing spot.
         // Curved timber footbridge across the upper cove, with visible planks,
         // handrails and posts to give the lagoon a strong new focal point.
-        ctx.save();ctx.translate(-34,-91);ctx.rotate(-.12);
+        ctx.save();ctx.translate(0,112);ctx.rotate(-.12);
         ctx.fillStyle='rgba(18,45,40,.28)';ctx.beginPath();ctx.ellipse(0,9,67,13,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#5b3b28';ctx.beginPath();ctx.moveTo(-68,1);ctx.quadraticCurveTo(0,19,68,1);ctx.lineTo(68,12);ctx.quadraticCurveTo(0,30,-68,12);ctx.closePath();ctx.fill();
-        ctx.fillStyle='#bd8953';ctx.beginPath();ctx.moveTo(-65,-5);ctx.quadraticCurveTo(0,13,65,-5);ctx.lineTo(65,5);ctx.quadraticCurveTo(0,23,-65,5);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#5b3b28';ctx.beginPath();ctx.moveTo(-82,-5);ctx.quadraticCurveTo(0,16,82,-5);ctx.lineTo(82,7);ctx.quadraticCurveTo(0,28,-82,7);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#bd8953';ctx.beginPath();ctx.moveTo(-79,-11);ctx.quadraticCurveTo(0,10,79,-11);ctx.lineTo(79,1);ctx.quadraticCurveTo(0,22,-79,1);ctx.closePath();ctx.fill();
         ctx.strokeStyle='rgba(255,225,184,.62)';ctx.lineWidth=1.3;
-        for(let plank=-5;plank<=5;plank++){const x=plank*11;ctx.beginPath();ctx.moveTo(x,-4+Math.abs(plank)*.25);ctx.lineTo(x,9+Math.abs(plank)*.25);ctx.stroke();}
-        ctx.strokeStyle='#68472e';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-63,-7);ctx.quadraticCurveTo(0,11,63,-7);ctx.moveTo(-63,5);ctx.quadraticCurveTo(0,23,63,5);ctx.stroke();
-        for(let post=-3;post<=3;post++){const x=post*18,y=-2+Math.abs(post)*.35;ctx.strokeStyle='#704a2c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y-1);ctx.lineTo(x,y-16);ctx.stroke();ctx.fillStyle='#d7aa72';ctx.beginPath();ctx.arc(x,y-17,2,0,Math.PI*2);ctx.fill();}
+        for(let plank=-6;plank<=6;plank++){const x=plank*12;ctx.beginPath();ctx.moveTo(x,-9+Math.abs(plank)*.25);ctx.lineTo(x,3+Math.abs(plank)*.25);ctx.stroke();}
+        ctx.strokeStyle='#68472e';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-78,-13);ctx.quadraticCurveTo(0,8,78,-13);ctx.moveTo(-78,-1);ctx.quadraticCurveTo(0,20,78,-1);ctx.stroke();
+        for(let post=-3;post<=3;post++){const x=post*20,y=-8+Math.abs(post)*.35;ctx.strokeStyle='#704a2c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+1);ctx.lineTo(x,y-15);ctx.stroke();ctx.fillStyle='#d7aa72';ctx.beginPath();ctx.arc(x,y-17,2,0,Math.PI*2);ctx.fill();}
         ctx.restore();
         [[-156,-72],[145,-72],[-144,73],[116,91]].forEach(([x,y],i)=>{
           ctx.fillStyle='rgba(28,58,34,.2)';ctx.beginPath();ctx.ellipse(x,y+7,18,6,.1,0,Math.PI*2);ctx.fill();
@@ -1279,12 +1279,14 @@
         ctx.fillStyle='#70472b';ctx.fillRect(119,5,13,3);ctx.fillRect(121,8,2,8);ctx.fillRect(129,8,2,8);
         ctx.fillStyle='#b77b45';ctx.beginPath();ctx.moveTo(68,7);ctx.lineTo(78,7);ctx.lineTo(76,17);ctx.lineTo(70,17);ctx.closePath();ctx.fill();
         const mei=D.villagers.mei;
-        G.drawPerson(ctx,101,0,.43,{spriteId:'mei',gender:'female',skin:mei.skin,shirt:mei.shirt,hair:mei.hair,facing:'front',t,seed:5.2,mood:'happy',armR:1.8+Math.sin(t*1.5)*.12});
-        const rodX=85,rodY=-40,bobX=153+Math.sin(t*1.3)*3,bobY=26+Math.sin(t*2)*2;
+        const castPhase=(t+2.4)%8.8,casting=castPhase<1.1,reeling=castPhase>6.9;
+        const cast=casting?Math.sin(castPhase/1.1*Math.PI/2):reeling?Math.max(.12,1-(castPhase-6.9)/1.9):1;
+        G.drawPerson(ctx,101,0,.43,{spriteId:'mei',gender:'female',skin:mei.skin,shirt:mei.shirt,hair:mei.hair,facing:'front',t,seed:5.2,mood:'happy',armR:casting?1.15+Math.sin(t*8)*.28:reeling?1.9+Math.sin(t*9)*.2:1.55+Math.sin(t*1.5)*.08,armL:reeling?1.25+Math.sin(t*9)*.16:1.4});
+        const rodX=85,rodY=-40,bobX=146+cast*10+Math.sin(t*1.3)*2,bobY=30+cast*7+Math.sin(t*2)*2;
         ctx.strokeStyle='#65452f';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(96,-28);ctx.quadraticCurveTo(89,-44,rodX,rodY);ctx.stroke();
         ctx.strokeStyle='rgba(255,248,220,.9)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(rodX,rodY);ctx.quadraticCurveTo(117,-3,bobX,bobY);ctx.stroke();
         ctx.fillStyle='#f28a9b';ctx.beginPath();ctx.arc(bobX,bobY,3,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle='rgba(229,255,249,.75)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(bobX,bobY+5,11,2.6,0,0,Math.PI*2);ctx.stroke();
+        for(let ripple=0;ripple<2;ripple++){const pulse=(t*1.2+ripple*.5)%1;ctx.strokeStyle='rgba(229,255,249,'+((1-pulse)*.7)+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(bobX,bobY+5,7+pulse*12,1.8+pulse*2,0,0,Math.PI*2);ctx.stroke();}
         ctx.fillStyle='rgba(255,220,238,.14)';ctx.beginPath();ctx.ellipse(101,0,47,38,0,0,Math.PI*2);ctx.fill();
       }else{
         ctx.fillStyle='#477b43';pondPath(1.13);ctx.fill();
@@ -1446,14 +1448,18 @@
     // Tomas stands on the rectangular end platform, with his tackle extending
     // from the deck out over open water.
     const V=D.villagers.tomas,fx=end.x+2*z,fy=end.y-7*z;
-    G.drawPerson(ctx,fx,fy,.47*z,{spriteId:'tomas',gender:'male',skin:V.skin,shirt:V.shirt,hair:V.hair,beard:true,hat:true,hatColor:V.hatColor,bandana:V.bandana,facing:'front',t,seed:8.4,mood:'happy',armR:1.7+Math.sin(t*1.7)*.12});
+    const castPhase=(t+1.7)%9.5,casting=castPhase<1.15,reeling=castPhase>7.1;
+    const cast=casting?Math.sin(castPhase/1.15*Math.PI/2):reeling?1-(castPhase-7.1)/2.4:1;
     const tipX=fx+22*z,tipY=fy-58*z;
+    const bobX=fx+(72+42*cast)*z+Math.sin(t*1.2)*3*z,bobY=fy+12+8*cast+Math.sin(t*2.1)*2*z;
+    const armPose=casting?1.15+Math.sin(castPhase*2.7)*.55:reeling?1.9+Math.sin(t*10)*.25:1.55+Math.sin(t*1.7)*.08;
+    G.drawPerson(ctx,fx,fy,.47*z,{spriteId:'tomas',gender:'male',skin:V.skin,shirt:V.shirt,hair:V.hair,beard:true,hat:true,hatColor:V.hatColor,bandana:V.bandana,facing:'front',t,seed:8.4,mood:'happy',armR:armPose,armL:reeling?1.25+Math.sin(t*9)*.18:1.35});
     ctx.strokeStyle='#553c2a';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(fx-5*z,fy-39*z);ctx.quadraticCurveTo(fx-17*z,fy-49*z,tipX,tipY);ctx.stroke();
-    const bobX=tipX+34*z+Math.sin(t*1.2)*5*z,bobY=tipY+34*z+Math.sin(t*2.1)*2*z;
-    ctx.strokeStyle='rgba(255,247,219,.8)';ctx.lineWidth=1*z;ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.quadraticCurveTo(tipX-14*z,tipY+16*z,bobX,bobY);ctx.stroke();
+    // Line endpoint is kept past the pier head, over open ocean water.
+    ctx.strokeStyle='rgba(255,247,219,.9)';ctx.lineWidth=1*z;ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.quadraticCurveTo(tipX+27*z,fy-4*z,bobX,bobY);ctx.stroke();
     ctx.fillStyle='#f36f78';ctx.beginPath();ctx.ellipse(bobX,bobY,3*z,2*z,0,0,Math.PI*2);ctx.fill();
-    // Gentle water rings around the float.
-    ctx.strokeStyle='rgba(229,255,249,.65)';ctx.lineWidth=1*z;ctx.beginPath();ctx.ellipse(bobX,bobY+4*z,10*z+Math.sin(t*2)*2*z,2.5*z,0,0,Math.PI*2);ctx.stroke();
+    for(let ripple=0;ripple<2;ripple++){const pulse=(t*1.35+ripple*.5)%1;ctx.strokeStyle='rgba(229,255,249,'+((1-pulse)*.7)+')';ctx.lineWidth=1*z;ctx.beginPath();ctx.ellipse(bobX,bobY+4*z,7*z+pulse*13*z,1.8*z+pulse*2*z,0,0,Math.PI*2);ctx.stroke();}
+    if(reeling&&castPhase>7.85){ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(bobX,bobY-5*z,2*z,0,Math.PI*2);ctx.fill();}
     // A small moored skiff sits beside the outer arm.
     const bx=p.x+112*z,by=p.y+33*z+Math.sin(t*1.7)*2*z;
     ctx.fillStyle='rgba(16,48,54,.18)';ctx.beginPath();ctx.ellipse(bx,by+8*z,27*z,4*z,0,0,Math.PI*2);ctx.fill();
@@ -1531,8 +1537,12 @@
     ctx.fillStyle='#d99b91';ctx.beginPath();ctx.ellipse(4,-13,2.2,1.1,-.55,0,Math.PI*2);ctx.ellipse(19,-13,2.2,1.1,.55,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#f3c4b8';ctx.beginPath();ctx.ellipse(14,-5,5,3+chew*.25,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.moveTo(6,-13);ctx.lineTo(2,-18);ctx.lineTo(10,-15);ctx.moveTo(16,-13);ctx.lineTo(21,-18);ctx.lineTo(19,-11);ctx.fill();
-    ctx.fillStyle='#1f2937';ctx.beginPath();if(blink){ctx.moveTo(12,-10);ctx.lineTo(14,-10);ctx.strokeStyle='#1f2937';ctx.lineWidth=1.5;ctx.stroke();}else ctx.arc(13,-9,1.2,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(12.6,-9.5,.42,0,Math.PI*2);ctx.fill();
+    // Two clearly separated eyes with paired highlights and a shared blink.
+    ctx.fillStyle='#1f2937';ctx.beginPath();
+    if(blink){ctx.moveTo(8,-10);ctx.lineTo(10,-10);ctx.moveTo(15,-10);ctx.lineTo(17,-10);ctx.strokeStyle='#1f2937';ctx.lineWidth=1.5;ctx.stroke();}
+    else{ctx.arc(9,-10,1.35,0,Math.PI*2);ctx.arc(16,-10,1.35,0,Math.PI*2);}
+    ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();ctx.arc(8.6,-10.5,.48,0,Math.PI*2);ctx.arc(15.6,-10.5,.48,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#a76d68';ctx.beginPath();ctx.arc(12,-5, .7,0,Math.PI*2);ctx.arc(16,-5,.7,0,Math.PI*2);ctx.fill();
     ctx.restore();
     ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-16,-2);ctx.quadraticCurveTo(-23+tail*.25,-8,-19+tail,-12+tail*.35);ctx.stroke();

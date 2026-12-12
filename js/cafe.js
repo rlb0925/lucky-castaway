@@ -328,7 +328,31 @@
       } else if (active) {
         // Recipe-specific food stays visible throughout the cooking cycle.
         const bob = Math.sin(t * 5.5 + i) * 1.8;
-        G.drawEmoji(ctx, d.icon, sp.x, sp.y - 78 + bob, d.id === 'salad' ? 32 : 34, { rot: Math.sin(t * 3 + i) * .025 });
+        // A visible iron cooking pot replaces the floating dish icon.
+        const potY=sp.y-76+bob;
+        ctx.save();
+        ctx.fillStyle='rgba(22,31,34,.22)';ctx.beginPath();ctx.ellipse(sp.x,potY+18,25,6,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#26343a';ctx.beginPath();ctx.moveTo(sp.x-24,potY-8);ctx.lineTo(sp.x+24,potY-8);ctx.lineTo(sp.x+19,potY+15);ctx.quadraticCurveTo(sp.x,potY+22,sp.x-19,potY+15);ctx.closePath();ctx.fill();
+        const potMetal=ctx.createLinearGradient(sp.x-20,potY-8,sp.x+20,potY+13);
+        potMetal.addColorStop(0,'#b8c2c3');potMetal.addColorStop(.45,'#586a70');potMetal.addColorStop(1,'#29383e');
+        ctx.fillStyle=potMetal;ctx.beginPath();ctx.moveTo(sp.x-21,potY-8);ctx.lineTo(sp.x+21,potY-8);ctx.lineTo(sp.x+17,potY+12);ctx.quadraticCurveTo(sp.x,potY+18,sp.x-17,potY+12);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='#d7e0dd';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sp.x,potY-8,22,5,0,0,Math.PI*2);ctx.stroke();
+        ctx.fillStyle=d.id==='soup'?'#d58b38':d.id==='salad'?'#6a9d4d':'#d99a45';
+        ctx.beginPath();ctx.ellipse(sp.x,potY-8,18,3.8,0,0,Math.PI*2);ctx.fill();
+        for(let bubble=0;bubble<4;bubble++){
+          const bx=sp.x-11+bubble*7+Math.sin(t*3+bubble+i)*1.4;
+          const by=potY-10-Math.abs(Math.sin(t*4.5+bubble*1.7+i))*3;
+          ctx.fillStyle='rgba(255,229,166,.85)';ctx.beginPath();ctx.arc(bx,by,1.2+(bubble%2)*.5,0,Math.PI*2);ctx.fill();
+        }
+        const ingredientColors=['#e65c4f','#7eaa4e','#e8c45e','#d58b45'];
+        for(let bit=0;bit<4;bit++){
+          const bx=sp.x-27+bit*18,by=potY-25+Math.sin(t*4+bit+i)*1.5;
+          ctx.fillStyle=ingredientColors[bit];ctx.beginPath();ctx.ellipse(bx,by,3.3,2.4,.2,0,Math.PI*2);ctx.fill();
+        }
+        ctx.strokeStyle='#9b6638';ctx.lineWidth=2.5;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(sp.x+20,potY-24);ctx.quadraticCurveTo(sp.x+30,potY-16,sp.x+13+Math.sin(t*4+i)*2,potY-7);ctx.stroke();
+        ctx.fillStyle='#b9824d';ctx.beginPath();ctx.ellipse(sp.x+13+Math.sin(t*4+i)*2,potY-7,3,5,.25,0,Math.PI*2);ctx.fill();
+        ctx.restore();
         const duration = Math.max(1000, Number(d.time) * 1000);
         const started = Number(st.startedAt) || (Number(st.t) - duration);
         const progress = Math.max(0, Math.min(1, 1 - (Number(st.t) - now) / Math.max(1, Number(st.t) - started)));
@@ -363,7 +387,8 @@
       const board=ctx.createLinearGradient(prepX-18,prepY-8,prepX+18,prepY+8);board.addColorStop(0,'#e6bd82');board.addColorStop(1,'#98603a');ctx.fillStyle=board;G.rr(ctx,prepX-20,prepY-8,40,17,4);ctx.fill();
       ctx.strokeStyle='rgba(255,238,201,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(prepX-14,prepY-4);ctx.lineTo(prepX+13,prepY-4);ctx.stroke();
       const chop=Math.abs(Math.sin(t*14))*3;
-      ['#e85c4f','#78ae54','#f2c34e'].forEach((col,n)=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(prepX-8+n*8,prepY-1+chop*(n%2),3.2,2.5,0,0,Math.PI*2);ctx.fill();});
+      ['#e85c4f','#78ae54','#f2c34e','#d78d43'].forEach((col,n)=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(prepX-10+n*7,prepY-1+chop*(n%2),3.2,2.5,0,0,Math.PI*2);ctx.fill();});
+      for(let bit=0;bit<3;bit++){const fall=(t*3+bit*.33)%1;ctx.globalAlpha=1-fall;ctx.fillStyle=['#e85c4f','#78ae54','#f2c34e'][bit];ctx.beginPath();ctx.arc(prepX+20+fall*5,prepY+4+fall*5,1.5,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
       ctx.strokeStyle='#dce4e8';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(prepX+7,prepY-14+chop);ctx.lineTo(prepX+13,prepY-4+chop);ctx.stroke();ctx.restore();
     }
     // chef (player)
