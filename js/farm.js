@@ -565,8 +565,9 @@
     // A soft moving shoreline glimmer follows the island edge without covering its trees.
     // Broken whitewater and shallow turquoise wash make the beach meet the sea organically.
     ctx.save();
-    for(let q=0;q<(G.lowPower?20:36);q++){
-      const a=(q/36)*Math.PI*2+t*.012;
+    const shoreCount = G.lowPower ? 20 : 36;
+    for(let q=0;q<shoreCount;q++){
+      const a=(q/shoreCount)*Math.PI*2+t*.012;
       const wobble=1+Math.sin(a*3+.4)*.035+Math.sin(a*5+1.2)*.018+Math.cos(a*7)*.012;
       const rx=coastRx*wobble,ry=coastRy*wobble;
       const px=coast.x+Math.cos(a)*rx,py=coast.y+Math.sin(a)*ry;
