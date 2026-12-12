@@ -161,8 +161,9 @@
         if (k === 'water' || !insideIsland(i, j, level)) continue;
         const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
         const seed = (i * 17 + j * 23) % 9;
-        const base = k === 'sand' ? (seed % 2 ? '#f0d79a' : '#ead092') :
-          (seed % 3 === 0 ? '#63994a' : seed % 3 === 1 ? '#6b9f4d' : '#65964a');
+        const base = k === 'sand'
+          ? (seed % 2 ? '#ead29a' : '#e4c889')
+          : (seed % 3 === 0 ? '#5f9148' : seed % 3 === 1 ? '#67984b' : '#608f47');
         const wash = layer.createRadialGradient(p.x - 5 * z, p.y - 5 * z, z, p.x, p.y, Math.max(hw * 1.65, hh * 2.1));
         wash.addColorStop(0, base);
         wash.addColorStop(.68, base);
@@ -177,31 +178,54 @@
         const seedA = (i * 73 + j * 41) % 97;
         const seedB = (i * 29 + j * 61) % 89;
         if (k === 'sand') {
-          for (let n = 0; n < 3; n++) {
-            const ox = ((seedA + n * 17) % 31 - 15) * z;
-            const oy = ((seedB + n * 11) % 13 - 6) * z;
-            layer.fillStyle = n === 1 ? 'rgba(255,247,218,.5)' : 'rgba(151,119,77,.24)';
+          // Pebble scatter, shell flecks and tiny worn patches on the beach.
+          for (let n = 0; n < 4; n++) {
+            const ox = ((seedA + n * 17) % 35 - 17) * z;
+            const oy = ((seedB + n * 11) % 15 - 7) * z;
+            layer.fillStyle = n === 1 ? 'rgba(255,247,218,.48)' : 'rgba(151,119,77,.22)';
             layer.beginPath();
-            layer.ellipse(p.x + ox, p.y + oy, (1.7 + n * .35) * z, (1 + n * .2) * z, .35, 0, Math.PI * 2);
+            layer.ellipse(p.x + ox, p.y + oy, (1.5 + n * .32) * z, (0.8 + n * .18) * z, .35, 0, Math.PI * 2);
             layer.fill();
           }
-        } else if (seedA % 3 !== 0) {
+          if (seedA % 4 === 0) {
+            const sx=p.x+((seedB%19)-9)*z, sy=p.y+((seedA%13)-6)*z;
+            layer.fillStyle='rgba(255,250,226,.62)';
+            layer.beginPath();layer.ellipse(sx,sy,2.1*z,.9*z,-.2,0,Math.PI*2);layer.fill();
+          }
+        } else {
+          // Irregular clusters of fine blades create a lush, hand-painted ground cover.
           const gx = p.x + (seedA % 21 - 10) * z;
           const gy = p.y + (seedB % 11 - 5) * z;
-          layer.strokeStyle = 'rgba(35,82,43,.42)';
-          layer.lineWidth = Math.max(.7, 1.1 * z);
-          layer.lineCap = 'round';
-          layer.beginPath();
-          layer.moveTo(gx, gy + 2 * z);
-          layer.quadraticCurveTo(gx - 3 * z, gy - 3 * z, gx - 4 * z, gy - 5 * z);
-          layer.moveTo(gx, gy + 2 * z);
-          layer.quadraticCurveTo(gx + 2 * z, gy - 4 * z, gx + 4 * z, gy - 5 * z);
-          layer.stroke();
-          layer.fillStyle = 'rgba(225,231,151,.3)';
-          layer.beginPath();
-          layer.ellipse(gx - 4 * z, gy - 4 * z, 2.1 * z, .8 * z, -.5, 0, Math.PI * 2);
-          layer.ellipse(gx + 4 * z, gy - 4 * z, 2.1 * z, .8 * z, .5, 0, Math.PI * 2);
-          layer.fill();
+          if (seedA % 3 !== 0) {
+            const blades = 3 + (seedB % 3);
+            for (let blade = 0; blade < blades; blade++) {
+              const spread = (blade - (blades - 1) / 2) * 2.3 * z;
+              const height = (4.5 + ((seedA + blade * 7) % 5)) * z;
+              layer.strokeStyle = ['rgba(39,91,46,.66)','rgba(94,139,62,.7)','rgba(184,198,112,.62)'][blade % 3];
+              layer.lineWidth = Math.max(.7, (blade % 2 ? 1.15 : 1.5) * z);
+              layer.beginPath(); layer.moveTo(gx + spread * .25, gy + 2 * z);
+              layer.quadraticCurveTo(gx + spread + (blade % 2 ? 2 : -2) * z, gy - height * .58, gx + spread * 1.35, gy - height);
+              layer.stroke();
+            }
+            if (!occ[key(i,j)] && seedB % 13 === 2) {
+              const fx=gx+(seedA%5-2)*2*z, fy=gy-5*z;
+              layer.fillStyle=(seedA%2)?'#fff0cf':'#f6c6d4';
+              for(let petal=0;petal<5;petal++){
+                const a=petal*Math.PI*2/5;
+                layer.beginPath();layer.ellipse(fx+Math.cos(a)*2.1*z,fy+Math.sin(a)*2.1*z,1.7*z,1.2*z,a,0,Math.PI*2);layer.fill();
+              }
+              layer.fillStyle='#e6bd68';layer.beginPath();layer.arc(fx,fy,1*z,0,Math.PI*2);layer.fill();
+            }
+          }
+          // Scattered river stones sit half-buried in the turf.
+          if (seedA % 17 === 4 || seedB % 19 === 7) {
+            const sx=p.x+((seedA%19)-9)*z, sy=p.y+((seedB%9)-4)*z;
+            layer.fillStyle='rgba(37,57,43,.18)';layer.beginPath();layer.ellipse(sx+1*z,sy+2*z,3.2*z,1.6*z,.22,0,Math.PI*2);layer.fill();
+            layer.fillStyle=seedA%2?'rgba(151,164,135,.76)':'rgba(188,183,145,.72)';
+            layer.beginPath();layer.ellipse(sx,sy,2.8*z,1.45*z,-.18,0,Math.PI*2);layer.fill();
+            layer.strokeStyle='rgba(246,244,211,.4)';layer.lineWidth=.65*z;
+            layer.beginPath();layer.arc(sx-.3*z,sy-.2*z,1.9*z,Math.PI*1.1,Math.PI*1.8);layer.stroke();
+          }
         }
       }
       groundWashKey = key;
