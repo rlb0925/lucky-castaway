@@ -113,6 +113,30 @@
   // on every animation frame, which was a major source of mobile and desktop lag.
   let groundWashCanvas = null;
   let groundWashKey = '';
+  // Reusable low-contrast organic grain adds tactile detail without per-frame noise work.
+  let terrainTexture = null;
+  let terrainPattern = null;
+  function getTerrainPattern(ctx) {
+    if (terrainPattern) return terrainPattern;
+    terrainTexture = document.createElement('canvas');
+    terrainTexture.width = terrainTexture.height = 256;
+    const grain = terrainTexture.getContext('2d');
+    let seed = 918273;
+    const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < 1550; i++) {
+      const x = random() * 256, y = random() * 256, r = .25 + random() * 1.05;
+      grain.fillStyle = random() > .54 ? 'rgba(35,62,34,.16)' : 'rgba(255,244,204,.2)';
+      grain.beginPath(); grain.ellipse(x, y, r * 1.7, r, random() * Math.PI, 0, Math.PI * 2); grain.fill();
+    }
+    for (let i = 0; i < 54; i++) {
+      const x = random() * 256, y = random() * 256;
+      grain.strokeStyle = random() > .5 ? 'rgba(37,75,39,.12)' : 'rgba(255,244,208,.16)';
+      grain.lineWidth = .5 + random() * .5;
+      grain.beginPath(); grain.moveTo(x, y); grain.quadraticCurveTo(x + random() * 3, y - 2, x + 2 + random() * 4, y - 1); grain.stroke();
+    }
+    terrainPattern = ctx.createPattern(terrainTexture, 'repeat');
+    return terrainPattern;
+  }
   function drawGroundWash(ctx, w, h, z, hw, hh, level) {
     const c = Farm.cam;
     const key = [w, h, z.toFixed(3), c.x.toFixed(1), c.y.toFixed(1), level,
@@ -432,6 +456,9 @@
     ctx.fillStyle = islandBase; ctx.fillRect(0, 0, w, h);
     // Cached soft ground washes add blended terrain colour with no tile outlines.
     drawGroundWash(ctx, w, h, z, hw, hh, s.level);
+    // Fine soil and leaf-litter grain breaks up broad colour fields.
+    ctx.save(); ctx.globalAlpha = .42; ctx.fillStyle = getTerrainPattern(ctx);
+    ctx.fillRect(0, 0, w, h); ctx.restore();
     // Soft irregular patches add natural variation without hard tile edges.
     for(let q=0;q<34;q++){
       const a=q*2.399,rad=2.2+(q%6)*.78;
@@ -520,8 +547,26 @@
       if (G.lowPower && seed % 2) continue;
       if(seed===2||seed===9||seed===16){
         const p=Farm.toScreen(iso(i+.28,j+.34).x,iso(i+.28,j+.34).y), sway=Math.sin(t*1.35+i*.7+j)*1.3*z;
-        ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='rgba(32,76,39,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+3*z,12*z,4*z,0,0,Math.PI*2);ctx.fill();
-        [[-6,0,7],[-1,-4,9],[6,0,7],[2,-7,6]].forEach(([dx,dy,r,k])=>{ctx.fillStyle=['#286b3d','#347f43','#4b984e','#5ca957'][Math.abs(Math.round(dx+dy))%4];ctx.beginPath();ctx.ellipse(p.x+dx*z+sway,p.y+dy*z,r*z,r*.58*z,dx*.06,0,Math.PI*2);ctx.fill();});
+        ctx.save();
+        const shrubShadow=ctx.createRadialGradient(p.x,p.y+3*z,1,p.x,p.y+3*z,17*z);
+        shrubShadow.addColorStop(0,'rgba(24,52,28,.28)');shrubShadow.addColorStop(1,'rgba(24,52,28,0)');
+        ctx.fillStyle=shrubShadow;ctx.beginPath();ctx.ellipse(p.x,p.y+3*z,18*z,8*z,0,0,Math.PI*2);ctx.fill();
+        const leafColours=['#244f32','#2f6b3c','#397d43','#4b914b','#639f55'];
+        const leafSpecs=[[-8,0,9,5],[-2,-6,10,5.8],[7,-1,9,5],[-4,5,8,4.6],[5,-8,7,4.2],[11,4,6,3.8]];
+        leafSpecs.forEach(([dx,dy,rx,ry],leafIndex)=>{
+          const lx=p.x+dx*z+sway*(.65+leafIndex*.08),ly=p.y+dy*z;
+          const leafGrad=ctx.createLinearGradient(lx-rx*z,ly-ry*z,lx+rx*z,ly+ry*z);
+          leafGrad.addColorStop(0,leafColours[(leafIndex+2)%leafColours.length]);
+          leafGrad.addColorStop(.55,leafColours[(leafIndex+3)%leafColours.length]);
+          leafGrad.addColorStop(1,leafColours[leafIndex%leafColours.length]);
+          ctx.fillStyle=leafGrad;ctx.beginPath();ctx.moveTo(lx-rx*z,ly+ry*.2*z);
+          ctx.quadraticCurveTo(lx-rx*.62*z,ly-ry*1.35*z,lx+rx*.18*z,ly-ry*z);
+          ctx.quadraticCurveTo(lx+rx*1.2*z,ly-ry*.38*z,lx+rx*z,ly+ry*.38*z);
+          ctx.quadraticCurveTo(lx+rx*.12*z,ly+ry*1.12*z,lx-rx*z,ly+ry*.2*z);
+          ctx.closePath();ctx.fill();
+          ctx.strokeStyle='rgba(193,224,150,.22)';ctx.lineWidth=.65*z;
+          ctx.beginPath();ctx.moveTo(lx-rx*.55*z,ly+ry*.2*z);ctx.quadraticCurveTo(lx,ly-ry*.25*z,lx+rx*.72*z,ly+ry*.28*z);ctx.stroke();
+        });
         if(seed===9){for(let q=0;q<3;q++){const fx=p.x+(q-1)*5*z+sway,fy=p.y-9*z-(q%2)*2*z;ctx.fillStyle=['#f9a8d4','#ffdf79','#c4b5fd'][q];for(let pet=0;pet<5;pet++){const a=pet*Math.PI*2/5;ctx.beginPath();ctx.arc(fx+Math.cos(a)*2.3*z,fy+Math.sin(a)*2.3*z,1.8*z,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#f6bd38';ctx.beginPath();ctx.arc(fx,fy,1.5*z,0,Math.PI*2);ctx.fill();}}
         if(seed===16){ctx.strokeStyle='#75ad57';ctx.lineWidth=1.8*z;for(let q=-1;q<=1;q++){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.quadraticCurveTo(p.x+q*10*z,p.y-10*z,p.x+q*8*z+sway,p.y-18*z);ctx.stroke();}}
         ctx.restore();
@@ -926,13 +971,23 @@
         deep.addColorStop(0,'rgba(14,83,101,.05)');deep.addColorStop(.55,'rgba(7,67,83,.12)');
         deep.addColorStop(1,'rgba(4,42,61,.52)');
         ctx.fillStyle=deep;ctx.fillRect(-220,-145,440,290);
-        // Broad, slow-moving reflections give the water a lake-like scale.
-        for(let q=0;q<7;q++){
-          const x=-128+q*41+Math.sin(t*.18+q)*8;
-          const y=-35+Math.sin(t*.22+q*1.4)*35;
-          ctx.strokeStyle='rgba(232,255,242,.18)';ctx.lineWidth=1.6;
-          ctx.beginPath();ctx.ellipse(x,y,21+(q%3)*7,3,.03,0,Math.PI*2);ctx.stroke();
+        // Layered caustics and broken reflections suggest depth and moving light.
+        for(let q=0;q<11;q++){
+          const drift=t*(5.5+(q%4)*1.25)*(q%2?1:-1);
+          const x=-142+((q*31+drift+284)%284);
+          const y=-65+((q*29)%128)+Math.sin(t*.24+q*1.4)*5;
+          const pulse=.55+.45*Math.sin(t*.9+q*1.7);
+          ctx.strokeStyle='rgba(218,250,229,'+(.11+.1*pulse)+')';ctx.lineWidth=.9+(q%3)*.35;
+          ctx.beginPath();ctx.ellipse(x,y,13+(q%4)*6,1.7+(q%2)*.7,Math.sin(t*.2+q)*.08,0,Math.PI*2);ctx.stroke();
+          ctx.beginPath();ctx.moveTo(x-8,y+4);ctx.quadraticCurveTo(x,y+2+Math.sin(t+q)*1.2,x+10,y+4);ctx.stroke();
         }
+        // Small ringlets expand and dissolve as the surface moves.
+        for(let q=0;q<3;q++){
+          const phase=(t*.22+q*.37)%1,rx=3+phase*13,ry=1+phase*3;
+          ctx.globalAlpha=(1-phase)*.2;ctx.strokeStyle='#d9f6df';ctx.lineWidth=1;
+          ctx.beginPath();ctx.ellipse(-112+q*19+Math.sin(t*.3+q)*3,-5+q*24,rx,ry,-.12,0,Math.PI*2);ctx.stroke();
+        }
+        ctx.globalAlpha=1;
         G.drawEmoji(ctx,'🐠',-74+Math.sin(t*.22)*38,-18+Math.cos(t*.3)*16,21,{flip:Math.cos(t*.22)>0});
         G.drawEmoji(ctx,'🐟',57-Math.sin(t*.2)*34,28+Math.cos(t*.26)*13,19,{flip:Math.cos(t*.2)<0});
         G.drawEmoji(ctx,'🐟',-4+Math.sin(t*.17)*56,-54+Math.cos(t*.21)*12,15,{flip:Math.cos(t*.17)>0});
