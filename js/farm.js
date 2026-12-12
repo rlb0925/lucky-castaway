@@ -1132,15 +1132,9 @@
         ctx.closePath();
       };
       if(built){
-        // Soft shadow and continuous grassy bank. No beach sand or narrow outlet.
-        ctx.fillStyle='rgba(23,48,28,.25)';
-        ctx.beginPath();ctx.ellipse(0,13,222,139,-.06,0,Math.PI*2);ctx.fill();
-        const bank=ctx.createLinearGradient(-30,-125,40,135);
-        bank.addColorStop(0,'#477b43');bank.addColorStop(.52,'#356e3c');bank.addColorStop(1,'#285d35');
-        ctx.fillStyle=bank;pondPath(1.13);ctx.fill();
-        const shelf=ctx.createLinearGradient(-90,-105,100,105);
-        shelf.addColorStop(0,'#79a95c');shelf.addColorStop(.5,'#5e934c');shelf.addColorStop(1,'#477d43');
-        ctx.fillStyle=shelf;pondPath(1.035);ctx.fill();
+        // Keep the lagoon edge open: no continuous green bank or raised grass rim.
+        // The island ground meets the water naturally, with separate shoreline stones
+        // added below to define the pond without closing it in.
         // A broad shallow shelf fades naturally into a much larger body of water.
         const shallows=ctx.createLinearGradient(-120,-95,130,105);
         shallows.addColorStop(0,'#a7d8b4');shallows.addColorStop(.28,'#69c2ad');
@@ -1199,25 +1193,17 @@
           }
         }
         ctx.restore();
-        // Stones sit in a few natural clusters, rather than forming a dotted ring.
-        [[-167,-18,15],[-151,-34,10],[-128,-76,11],[143,-58,13],[158,-39,9],[174,16,14],[151,41,9],[-107,94,12],[-88,103,8],[56,111,12]].forEach(([x,y,r],i)=>{
-          ctx.fillStyle='rgba(22,42,28,.24)';ctx.beginPath();ctx.ellipse(x+2,y+4,r*1.35,r*.72,.16,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle=['#788e7e','#91a18d','#687f75'][i%3];
+        // Individual smooth stones trace the shoreline in loose, broken groups.
+        // Wide gaps keep the pond feeling open instead of boxed in by a green rim.
+        [[-180,-10,12],[-174,-35,9],[-155,-61,13],[-130,-83,8],[-91,-105,11],[-48,-116,8],
+         [3,-116,12],[48,-107,8],[91,-91,12],[128,-69,9],[157,-42,13],[176,-8,8],
+         [181,25,12],[164,54,9],[137,78,13],[101,99,8],[59,112,12],[16,119,9],
+         [-29,112,13],[-73,103,8],[-111,86,12],[-143,59,9],[-165,30,13]].forEach(([x,y,r],i)=>{
+          ctx.fillStyle='rgba(22,42,28,.2)';ctx.beginPath();ctx.ellipse(x+2,y+4,r*1.3,r*.7,.16,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle=['#788e7e','#a1a99a','#687f75','#b1aa96'][i%4];
           ctx.beginPath();ctx.ellipse(x,y,r*1.18,r*.72,(i%3)*.17,0,Math.PI*2);ctx.fill();
-          ctx.strokeStyle='rgba(235,242,220,.32)';ctx.lineWidth=1.2;
+          ctx.strokeStyle='rgba(245,244,225,.42)';ctx.lineWidth=1.2;
           ctx.beginPath();ctx.arc(x-2,y-2,r*.7,Math.PI*1.05,Math.PI*1.72);ctx.stroke();
-        });
-        // Reeds and low tropical plants grow in separated shoreline pockets.
-        [[-180,17],[-121,-91],[112,-87],[181,-5],[-62,113],[91,103]].forEach(([x,y],i)=>{
-          ctx.save();ctx.translate(x,y);
-          for(let leaf=0;leaf<4;leaf++){
-            const sway=Math.sin(t*.7+i+leaf)*2;
-            const dx=(leaf-1.5)*5;
-            ctx.strokeStyle=['#376f40','#4c8748','#60964e'][leaf%3];
-            ctx.lineWidth=2.8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);
-            ctx.quadraticCurveTo(dx+sway,-9,dx*1.8+sway,-22-(leaf%2)*5);ctx.stroke();
-          }
-          ctx.restore();
         });
         // Layered aquatic garden: clustered lily pads, lotus blooms and submerged
         // grasses create a natural focal point instead of a few isolated circles.
