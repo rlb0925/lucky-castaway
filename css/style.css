@@ -345,3 +345,23 @@ canvas#game {
   #tabs button { font-size: 10px; padding-top: 1px; padding-bottom: 1px; }
   #actions { bottom: calc(54px + env(safe-area-inset-bottom)); max-height: 30vh; }
 }
+
+
+/* Final responsive viewport guard: fit the app to dynamic mobile browser height. */
+html, body { width:100%; height:100%; height:100dvh; min-height:0; }
+canvas#game { width:100vw; height:100dvh; max-width:100vw; max-height:var(--app-height,100dvh); touch-action:none; }
+@media (max-width:520px) {
+  #hud { max-width:100vw; gap:3px; }
+  .hud-right { gap:3px; }
+  .pill { font-size:11px; padding:4px 6px; }
+  #hud-name { max-width:68px; }
+  .xpbar { width:clamp(58px,20vw,88px); }
+  #tabs { padding-left:max(3px,env(safe-area-inset-left)); padding-right:max(3px,env(safe-area-inset-right)); }
+  #tabs button { min-width:0; flex:1 1 0; padding-left:1px; padding-right:1px; }
+  #actions { max-height:26dvh; overflow-y:auto; align-content:flex-end; }
+}
+@media (max-height:520px) {
+  #actions { bottom:calc(54px + var(--sab)); max-height:28dvh; }
+  #tabs .ti { font-size:18px; }
+  #tabs button { font-size:10px; }
+}

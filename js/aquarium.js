@@ -85,10 +85,10 @@
       if(x===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);
     }
     ctx.stroke();
-    for(let band=0;band<8;band++){
+    for(let band=0;band<(G.lowPower?5:8);band++){
       const yy=B.y+28+band*22, drift=t*(12+band*2.2)*(band%2?1:-1);
       ctx.beginPath();
-      for(let x=-30;x<=w+30;x+=12){
+      for(let x=-30;x<=w+30;x+=(G.lowPower?20:12)){
         const px=x+drift, py=yy+Math.sin((x/58)+t*1.1+band)*3.2+Math.sin(x/117-t*.6)*2;
         if(x===-30)ctx.moveTo(px,py);else ctx.lineTo(px,py);
       }
@@ -112,7 +112,7 @@
       ctx.strokeStyle=patch%2?'#70d2a1':'#a0d8a8';ctx.lineWidth=2;
       for(let blade=0;blade<5;blade++){const bx=px+(blade-2)*5,sway=Math.sin(t*1.5+patch+blade)*5;ctx.beginPath();ctx.moveTo(bx,base+4);ctx.quadraticCurveTo(bx+sway,base-10,bx+sway*1.4,base-20-(blade%3)*4);ctx.stroke();}
     }
-    for(let peb=0;peb<28;peb++){const px=(peb*79+17)%w,py=B.sand+9+(peb%4)*9;ctx.fillStyle=peb%2?'rgba(190,190,165,.55)':'rgba(225,210,174,.52)';ctx.beginPath();ctx.ellipse(px,py,3+(peb%3),1.7,0,0,Math.PI*2);ctx.fill();}
+    for(let peb=0;peb<(G.lowPower?16:28);peb++){const px=(peb*79+17)%w,py=B.sand+9+(peb%4)*9;ctx.fillStyle=peb%2?'rgba(190,190,165,.55)':'rgba(225,210,174,.52)';ctx.beginPath();ctx.ellipse(px,py,3+(peb%3),1.7,0,0,Math.PI*2);ctx.fill();}
     ctx.restore();
     // decorations along the bottom
     const n = s.aqua.decor.length;

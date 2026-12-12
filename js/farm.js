@@ -85,14 +85,18 @@
     // Fit the actual expanded island coastline, not the smaller tile-grid
     // estimate. The old 0.35 minimum forced the map wider than narrow phones.
     const radius = islandRadius((G.state && G.state.level) || 1);
-    const worldW = radius * 96;
-    const worldH = radius * 49.6;
-    const availableW = Math.max(220, w - 28);
-    const availableH = Math.max(180, h - 190);
+    // The coastline has a 12% organic wobble beyond its nominal radius.
+    // Include that silhouette and reserve the HUD/action/tab bands before fitting.
+    const worldW = radius * 96 * 1.13;
+    const worldH = radius * 49.6 * 1.13;
+    const availableW = Math.max(150, w - 28);
+    const availableH = Math.max(150, h - 64 - 140);
     const z = Math.min(availableW / worldW, availableH / worldH);
-    Farm.cam.zoom = G.clamp(z, 0.20, 2.2);
+    Farm.cam.zoom = G.clamp(z, 0.12, 2.2);
     Farm.cam.x = 0;
-    Farm.cam.y = 176;
+    // Keep the island's centre 38 CSS pixels above screen centre so it sits
+    // between the top HUD and bottom controls at every zoom level.
+    Farm.cam.y = 176 + 38 / Farm.cam.zoom;
     groundWashKey = '';
   };
   Farm.toScreen = (wx, wy) => {
@@ -150,7 +154,7 @@
   };
   Farm.zoomAt = (f, sx, sy) => {
     const before = Farm.toWorld(sx, sy);
-    Farm.cam.zoom = G.clamp(Farm.cam.zoom * f, 0.35, 2.5);
+    Farm.cam.zoom = G.clamp(Farm.cam.zoom * f, 0.12, 2.5);
     const after = Farm.toWorld(sx, sy);
     Farm.cam.x += before.x - after.x; Farm.cam.y += before.y - after.y;
   };
@@ -223,7 +227,7 @@
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     // Layered long-form swells create a continuous moving sea instead of scattered dashes.
     ctx.save();
-    for(let band=0;band<6;band++){
+    for(let band=0;band<(G.lowPower?4:6);band++){
       const baseY=h*(.12+band*.095), amp=3+(band%3)*2.2, wavelength= Math.max(90,w*.34+(band%4)*27);
       const drift=t*(9+band*1.7)*(band%2?1:-1);
       ctx.beginPath();
@@ -236,7 +240,7 @@
       ctx.lineWidth=band%3===0?2.2:1.4;ctx.globalAlpha=.55+.18*Math.sin(t*.55+band);ctx.stroke();
     }
     // Broad travelling wave crests roll diagonally across the surface.
-    for(let wave=0;wave<5;wave++){
+    for(let wave=0;wave<(G.lowPower?3:5);wave++){
       const phase=t*(.42+wave*.035)+wave*1.73;
       const x=((phase*105)%(w+220))-110;
       const y=h*(.16+(wave%5)*.145)+Math.sin(phase*.7)*8;
@@ -248,7 +252,7 @@
       ctx.globalAlpha*=.55;ctx.beginPath();ctx.moveTo(x-len*.45,y+4);ctx.quadraticCurveTo(x,y+1,x+len*.55,y+3);ctx.stroke();
     }
     // Small surface ripples drift at different speeds to suggest overlapping currents.
-    for (let k = 0; k < 22; k++) {
+    for (let k = 0; k < (G.lowPower ? 12 : 22); k++) {
       const yy = ((k * 47 + t * (7 + k % 4)) % (h + 40)) - 20;
       const xx = ((k * 211 + t * (5 + k % 3)) % (w + 50)) - 25;
       const len = 12 + (k % 5) * 7, swell=Math.sin(t*1.3+k*1.7);
@@ -439,11 +443,11 @@
         ctx.save(); ctx.globalAlpha = 0.10;
         ctx.fillStyle = '#f4ffd2'; diamond(ctx, p.x - 2*z, p.y - 2*z, hw * .72, hh * .68); ctx.fill();
         ctx.restore();
-        if (!occ[key(i,j)] && seed < 6) {
+        if (!occ[key(i,j)] && seed < (G.lowPower ? 3 : 6)) {
           const sway = Math.sin(t * 1.35 + seed + i*.7) * 1.8 * z;
           ctx.save(); ctx.strokeStyle = seed%3===0 ? '#b6cb79' : seed%3===1?'#91b36b':'#7fa65d';
           ctx.globalAlpha = .72; ctx.lineWidth = Math.max(.8, 1.15*z); ctx.lineCap = 'round';
-          for (let blade = 0; blade < 4; blade++) {
+          for (let blade = 0; blade < (G.lowPower ? 2 : 4); blade++) {
             const bx = p.x + (blade - 1.5) * 2.3*z + sway;
             ctx.beginPath(); ctx.moveTo(bx, p.y + 4*z); ctx.quadraticCurveTo(bx - 2*z, p.y - 2*z, bx + (blade-1.5)*2*z, p.y - (5 + (seed%3)*1.8)*z); ctx.stroke();
           }
@@ -493,7 +497,7 @@
           ctx.save();ctx.fillStyle='rgba(95,77,54,.18)';ctx.beginPath();ctx.ellipse(p.x+4*z,p.y+3*z,5*z,2.2*z,-.2,0,Math.PI*2);ctx.fill();
           ctx.fillStyle=seed===3?'#a9a18a':'#d4c4a1';ctx.beginPath();ctx.ellipse(p.x+3*z,p.y,4*z,2.1*z,-.25,0,Math.PI*2);ctx.fill();ctx.restore();
         }
-      } else if (!occ[key(i,j)] && seed < 3) {
+      } else if (!occ[key(i,j)] && seed < (G.lowPower ? 2 : 3)) {
         const sway = Math.sin(t * 1.7 + i + j) * 1.2 * z;
         ctx.save(); ctx.globalAlpha = 0.85;
         ctx.fillStyle = seed === 0 ? '#f9a8d4' : seed === 1 ? '#fef08a' : '#c4b5fd';
@@ -508,6 +512,7 @@
     for(let i=1;i<N-1;i++) for(let j=1;j<N-1;j++){
       if(kind[i][j]==='water'||kind[i][j]==='sand'||!insideIsland(i,j,G.state.level)||occ[key(i,j)]||nearStructure(i,j)) continue;
       const seed=(i*37+j*19)%23;
+      if (G.lowPower && seed % 2) continue;
       if(seed===2||seed===9||seed===16){
         const p=Farm.toScreen(iso(i+.28,j+.34).x,iso(i+.28,j+.34).y), sway=Math.sin(t*1.35+i*.7+j)*1.3*z;
         ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='rgba(32,76,39,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+3*z,12*z,4*z,0,0,Math.PI*2);ctx.fill();
@@ -519,7 +524,7 @@
     }
     // tiny shore crabs scuttle between shells on the currently unlocked beach.
     const activeBeachTiles = beachTiles.filter(([i,j]) => insideIsland(i,j,G.state.level));
-    for (let c = 0; c < Math.min(3, activeBeachTiles.length); c++) {
+    for (let c = 0; c < Math.min(G.lowPower ? 2 : 3, activeBeachTiles.length); c++) {
       const [ci, cj] = activeBeachTiles[(c * 3 + 1) % activeBeachTiles.length];
       const p = Farm.toScreen(iso(ci + 0.18, cj + 0.18).x, iso(ci + 0.18, cj + 0.18).y);
       const cx = p.x + Math.sin(t * 0.9 + c * 2) * 4 * z;
@@ -539,7 +544,7 @@
 
     // Tiny butterflies flutter over the island garden, with drifting sparkle motes.
     ctx.save();
-    for(let b=0;b<6;b++){
+    for(let b=0;b<(G.lowPower?3:6);b++){
       const bx=((t*(13+b*2.4)+b*137)%(w+60))-30;
       const by=h*(.28+(b%3)*.13)+Math.sin(t*1.8+b*2.1)*18;
       const flap=Math.sin(t*15+b)*4, hue=['#fb7185','#facc15','#a78bfa','#67e8f9','#f9a8d4','#fdba74'][b];
@@ -560,8 +565,9 @@
     // A soft moving shoreline glimmer follows the island edge without covering its trees.
     // Broken whitewater and shallow turquoise wash make the beach meet the sea organically.
     ctx.save();
-    for(let q=0;q<36;q++){
-      const a=(q/36)*Math.PI*2+t*.012;
+    const shoreCount = G.lowPower ? 20 : 36;
+    for(let q=0;q<shoreCount;q++){
+      const a=(q/shoreCount)*Math.PI*2+t*.012;
       const wobble=1+Math.sin(a*3+.4)*.035+Math.sin(a*5+1.2)*.018+Math.cos(a*7)*.012;
       const rx=coastRx*wobble,ry=coastRy*wobble;
       const px=coast.x+Math.cos(a)*rx,py=coast.y+Math.sin(a)*ry;
@@ -633,7 +639,7 @@
     // Soft tropical atmosphere: slow drifting pollen, sun motes and a gentle
     // canopy vignette add depth without obscuring crops, villagers or touch targets.
     ctx.save();
-    for(let mote=0;mote<24;mote++){
+    for(let mote=0;mote<(G.lowPower?9:24);mote++){
       const mx=(mote*173+t*(2.2+(mote%5)*.65))%(w+24)-12;
       const my=h*(.16+(mote%9)*.083)+Math.sin(t*.48+mote*1.9)*13;
       const pulse=.13+.2*(.5+.5*Math.sin(t*1.4+mote*2.2));
@@ -641,7 +647,7 @@
       ctx.beginPath();ctx.ellipse(mx,my,mote%3===0?2.1:1.2,mote%3===0?1.1:.8,Math.sin(t+mote)*.5,0,Math.PI*2);ctx.fill();
     }
     // A few tiny wind-borne leaf flecks drift across the scene at different depths.
-    for(let leaf=0;leaf<7;leaf++){
+    for(let leaf=0;leaf<(G.lowPower?3:7);leaf++){
       const lx=((leaf*211+t*(5+leaf*.7))%(w+36))-18;
       const ly=h*(.25+(leaf%5)*.12)+Math.sin(t*.72+leaf*2.1)*18;
       ctx.save();ctx.translate(lx,ly);ctx.rotate(Math.sin(t*1.1+leaf)*.8);
