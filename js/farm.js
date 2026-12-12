@@ -1279,9 +1279,9 @@
         ctx.fillStyle='#70472b';ctx.fillRect(119,5,13,3);ctx.fillRect(121,8,2,8);ctx.fillRect(129,8,2,8);
         ctx.fillStyle='#b77b45';ctx.beginPath();ctx.moveTo(68,7);ctx.lineTo(78,7);ctx.lineTo(76,17);ctx.lineTo(70,17);ctx.closePath();ctx.fill();
         const mei=D.villagers.mei;
-        G.drawPerson(ctx,101,0,.43,{spriteId:'mei',gender:'female',skin:mei.skin,shirt:mei.shirt,hair:mei.hair,facing:'front',t,seed:5.2,mood:'happy',armR:casting?1.15+Math.sin(t*8)*.28:reeling?1.9+Math.sin(t*9)*.2:1.55+Math.sin(t*1.5)*.08,armL:reeling?1.25+Math.sin(t*9)*.16:1.4});
         const castPhase=(t+2.4)%8.8,casting=castPhase<1.1,reeling=castPhase>6.9;
         const cast=casting?Math.sin(castPhase/1.1*Math.PI/2):reeling?Math.max(.12,1-(castPhase-6.9)/1.9):1;
+        G.drawPerson(ctx,101,0,.43,{spriteId:'mei',gender:'female',skin:mei.skin,shirt:mei.shirt,hair:mei.hair,facing:'front',t,seed:5.2,mood:'happy',armR:casting?1.15+Math.sin(t*8)*.28:reeling?1.9+Math.sin(t*9)*.2:1.55+Math.sin(t*1.5)*.08,armL:reeling?1.25+Math.sin(t*9)*.16:1.4});
         const rodX=85,rodY=-40,bobX=146+cast*10+Math.sin(t*1.3)*2,bobY=30+cast*7+Math.sin(t*2)*2;
         ctx.strokeStyle='#65452f';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(96,-28);ctx.quadraticCurveTo(89,-44,rodX,rodY);ctx.stroke();
         ctx.strokeStyle='rgba(255,248,220,.9)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(rodX,rodY);ctx.quadraticCurveTo(117,-3,bobX,bobY);ctx.stroke();
