@@ -218,7 +218,7 @@
   };
   Aqua.upgrade = () => {
     const s = G.state, n = s.aqua.cap + 1;
-    if (n >= D.tankCap.length) return G.ui.toast('your fish pond is already the biggest it can be! 🌊');
+    if (n >= D.tankCap.length) return G.ui.toast('Your fish pond is already the biggest it can be! 🌊');
     G.ui.confirm('Expand the Fish Pond', `<div class="big-emoji">🌊</div>Room for <b>${D.tankCap[n]}</b> fish (now ${D.tankCap[s.aqua.cap]}).`, `Expand for ${G.fmt(D.tankCost[n])} 🪙`, () => {
       if (!G.spendCoins(D.tankCost[n])) return;
       s.aqua.cap = n; G.sfx('levelup'); G.track('buy', 'tank'); G.addXP(8);
