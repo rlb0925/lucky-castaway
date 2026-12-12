@@ -160,7 +160,7 @@
     ctx.fillStyle = lawn; ctx.fillRect(0, 0, L.W, L.H);
     // Soft ground shadows and varied grass flecks break up the garden edge.
     ctx.save(); ctx.globalAlpha = .13; ctx.fillStyle = '#f7ffe6';
-    for (let q = 0; q < 58; q++) {
+    for (let q = 0; q < (G.lowPower ? 28 : 58); q++) {
       const x = (q * 83) % L.W, y = L.wallY + ((q * 47) % (L.H - L.wallY));
       ctx.beginPath(); ctx.ellipse(x, y, 5 + (q % 3) * 2, 1.5, .08 * Math.sin(q), 0, Math.PI * 2); ctx.fill();
     }
@@ -194,7 +194,7 @@
 
     // warm festoon lights and little moving pennants make the café feel lived in
     ctx.save();
-    for(let x=44;x<L.W-36;x+=34){
+    for(let x=44;x<L.W-36;x+=(G.lowPower?52:34)){
       const dip=18+Math.sin((x/L.W)*Math.PI)*12;
       ctx.strokeStyle='rgba(83,48,28,.75)';ctx.lineWidth=2;
       ctx.beginPath();ctx.moveTo(x,20);ctx.quadraticCurveTo(x+17,20+dip,x+34,20);ctx.stroke();
@@ -210,7 +210,7 @@
     ctx.restore();
     // Butterflies and floating pollen drift through the open-air garden.
     ctx.save();
-    for(let b=0;b<4;b++){
+    for(let b=0;b<(G.lowPower?2:4);b++){
       const bx=((t*(10+b*2)+b*91)%(L.W+30))-15;
       const by=L.wallY*.35+Math.sin(t*2+b*1.7)*14;
       const flap=Math.sin(t*14+b)*3;
@@ -218,7 +218,7 @@
       ctx.beginPath();ctx.ellipse(bx-3-flap*.3,by,3.5,2.5,-.5,0,Math.PI*2);ctx.ellipse(bx+3+flap*.3,by,3.5,2.5,.5,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#704b40';ctx.fillRect(bx-.6,by-2,1.2,4);ctx.restore();
     }
-    for(let q=0;q<7;q++){
+    for(let q=0;q<(G.lowPower?4:7);q++){
       const px=(q*77+t*(4+q%3))%L.W,py=L.wallY*.2+Math.sin(t*1.5+q)*8;
       ctx.globalAlpha=.3+.3*Math.sin(t*3+q)**2;ctx.fillStyle='#fff1b8';ctx.beginPath();ctx.arc(px,py,1.6,0,Math.PI*2);ctx.fill();
     }
