@@ -50,21 +50,33 @@
     if (Math.abs(c.tx - c.x) > 2) { const d = Math.sign(c.tx - c.x); c.x += d * Math.min(Math.abs(c.tx - c.x), 260 * dt); c.walk += dt * 2.5; c.look = d; } else c.walk = 0;
 
     // spawn customers
-    Cafe.spawnIn -= dt;
+    // Sanitize legacy or interrupted-session values so a bad timer can never
+    // permanently stop the guest queue.
+    Cafe.spawnIn = Number.isFinite(Number(Cafe.spawnIn)) ? Number(Cafe.spawnIn) - dt : 0;
+    const tableCount = G.clamp(Math.floor(Number(s.cafe.tables) || 2), 2, D.maxTables);
     const seats = [];
-    for (let ti = 0; ti < s.cafe.tables; ti++) for (let side = 0; side < 2; side++) if (!Cafe.customers.some((k) => k.ti === ti && k.side === side)) seats.push([ti, side]);
+    for (let ti = 0; ti < tableCount; ti++) {
+      for (let side = 0; side < 2; side++) {
+        if (!Cafe.customers.some((k) => k.ti === ti && k.side === side)) seats.push([ti, side]);
+      }
+    }
     const menu = unlockedDishes();
     const menuItems = menu.length ? menu : D.dishes.slice(0, 1);
-    if (Cafe.spawnIn <= 0 && seats.length && menuItems.length && Cafe.customers.length < Math.min(6, s.cafe.tables * 2)) {
-      // Guests arrive steadily, and stocked dishes are always matched to an order.
-      // Longer patience gives players time to finish real cooking timers.
+    const guestCapacity = Math.min(6, tableCount * 2);
+    // A completely empty café must never remain empty: trigger the first guest
+    // immediately, even if a previous timer was stale or interrupted.
+    if (Cafe.customers.length === 0) Cafe.spawnIn = Math.min(Cafe.spawnIn, 0.2);
+    if (Cafe.spawnIn <= 0 && seats.length && menuItems.length && Cafe.customers.length < guestCapacity) {
       Cafe.spawnIn = G.rand(5, 8.5) * (Cafe.customers.length > 3 ? 1.25 : 1);
       const [ti, side] = G.choice(seats);
       const inStock = menuItems.filter((d) => (s.cafe.counter[d.id] || 0) > 0);
       const order = inStock.length ? G.choice(inStock) : G.choice(menuItems);
       const female = Math.random() < 0.5;
+      const skins = G.SKINS && G.SKINS.length ? G.SKINS : ['#f1c7a5'];
+      const hairs = G.HAIRS && G.HAIRS.length ? G.HAIRS : ['#493047'];
+      const shirts = G.SHIRTS && G.SHIRTS.length ? G.SHIRTS : ['#2f8f83'];
       Cafe.customers.push({ ti, side, order: order.id, state: 'in', x: L.door.x, y: L.door.y, patience: 180, max: 180, walk: 0,
-        look: { gender: female ? 'female' : 'male', skin: G.choice(G.SKINS), hair: G.choice(G.HAIRS), shirt: G.choice(G.SHIRTS),
+        look: { gender: female ? 'female' : 'male', skin: G.choice(skins), hair: G.choice(hairs), shirt: G.choice(shirts),
           bow: female && Math.random() < 0.42 ? G.choice(['#fb7185','#c084fc','#facc15']) : null,
           bandana: !female && Math.random() < 0.38 ? G.choice(['#0f766e','#ea580c','#2563eb']) : null } });
     }
