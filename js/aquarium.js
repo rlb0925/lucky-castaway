@@ -2,7 +2,7 @@
 (function () {
   const G = window.G;
   const D = G.DATA;
-  const Aqua = (G.Aqua = { t: 0, rt: {}, food: [], bubbles: [] });
+  const Aqua = (G.Aqua = { t: 0, rt: {}, food: [], bubbles: [], cam:{zoom:1,x:0,y:0} });
 
   function bounds() {
     const { w, h } = G.main;
@@ -64,11 +64,16 @@
     Aqua.bubbles = Aqua.bubbles.filter((b) => b.y > B.y);
   };
 
+  Aqua.zoomAt=(factor,sx,sy)=>{const C=Aqua.cam,{w,h}=G.main;const z=G.clamp(C.zoom*factor,1,2.5);const wx=(sx-w/2-C.x)/C.zoom+w/2,wy=(sy-h/2-C.y)/C.zoom+h/2;C.zoom=z;C.x=sx-w/2-(wx-w/2)*z;C.y=sy-h/2-(wy-h/2)*z;};
+  Aqua.pan=(dx,dy)=>{Aqua.cam.x+=dx;Aqua.cam.y+=dy;};
+  Aqua.resetCamera=()=>{Aqua.cam.zoom=1;Aqua.cam.x=0;Aqua.cam.y=0;};
+
   Aqua.draw = (ctx, w, h) => {
     const s = G.state, B = bounds(), t = Aqua.t, now = G.now();
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, '#22d3ee'); g.addColorStop(0.5, '#0284c7'); g.addColorStop(1, '#075985');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.save();ctx.translate(w/2+Aqua.cam.x,h/2+Aqua.cam.y);ctx.scale(Aqua.cam.zoom,Aqua.cam.zoom);ctx.translate(-w/2,-h/2);
     // light rays
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 5; i++) {
@@ -158,9 +163,11 @@
     }
     // capacity label
     G.outlinedText(ctx, `🐟 ${s.aqua.fish.length}/${D.tankCap[s.aqua.cap]}   ✨ +${Math.round((decorBonus() - 1) * 100)}% coins`, w / 2, B.sand + 70 > h - 150 ? h - 158 : B.sand + 70, 13);
+    ctx.restore();
   };
 
   Aqua.onTap = (sx, sy) => {
+    const C=Aqua.cam,{w,h}=G.main;sx=(sx-w/2-C.x)/C.zoom+w/2;sy=(sy-h/2-C.y)/C.zoom+h/2;
     const s = G.state, B = bounds();
     // collect coins from fish
     for (const f of s.aqua.fish) {

@@ -3,7 +3,7 @@
   const G = window.G;
   const D = G.DATA;
 
-  const Cafe = (G.Cafe = { t: 0, customers: [], spawnIn: 0.35, chef: { x: 200, tx: 200, walk: 0, look: 1 }, waiter: null, steam: [] });
+  const Cafe = (G.Cafe = { t: 0, customers: [], spawnIn: 0.35, chef: { x: 200, tx: 200, walk: 0, look: 1 }, waiter: null, steam: [], cam: {zoom:1,x:0,y:0} });
 
   // ---------- layout (portrait phones vs. wide screens) ----------
   function layout() {
@@ -15,12 +15,14 @@
       L = { W: 480, H: 760, wallY: 200, chefY: 262, portrait: true,
         stoves: [0, 1, 2, 3, 4].map((i) => ({ x: 50 + i * 95, y: 200 })),
         counter: { x: 25, y: 300, w: 430, h: 46 },
+        sideCounter: { x: 25, y: 356, w: 430, h: 42 },
         tables: [[130, 440], [350, 440], [130, 570], [350, 570], [130, 700], [350, 700]],
         door: { x: 438, y: 710 } };
     } else {
       L = { W: 940, H: 560, wallY: 200, chefY: 240, portrait: false,
         stoves: [0, 1, 2, 3, 4].map((i) => ({ x: 70 + i * 98, y: 200 })),
         counter: { x: 580, y: 140, w: 330, h: 62 },
+        sideCounter: { x: 580, y: 216, w: 330, h: 48 },
         tables: [[210, 345], [450, 345], [690, 345], [210, 480], [450, 480], [690, 480]],
         door: { x: 900, y: 510 } };
     }
@@ -29,8 +31,11 @@
     L.oy = top + (availH - L.H * L.S) / 2;
     return (Cafe.L = L);
   }
-  const toStage = (sx, sy) => { const L = Cafe.L; return { x: (sx - L.ox) / L.S, y: (sy - L.oy) / L.S }; };
-  const toScreen = (x, y) => { const L = Cafe.L; return { x: L.ox + x * L.S, y: L.oy + y * L.S }; };
+  const toStage = (sx, sy) => { const L = Cafe.L, C=Cafe.cam, {w,h}=G.main; const x=(sx-w/2-C.x)/C.zoom+w/2, y=(sy-h/2-C.y)/C.zoom+h/2; return { x: (x-L.ox)/L.S, y: (y-L.oy)/L.S }; };
+  const toScreen = (x, y) => { const L = Cafe.L, C=Cafe.cam, {w,h}=G.main; const px=L.ox+x*L.S, py=L.oy+y*L.S; return { x:(px-w/2)*C.zoom+w/2+C.x, y:(py-h/2)*C.zoom+h/2+C.y }; };
+  Cafe.zoomAt=(factor,sx,sy)=>{layout();const before=toStage(sx,sy),C=Cafe.cam;C.zoom=G.clamp(C.zoom*factor,1,2.45);layout();const after=toScreen(before.x,before.y);C.x+=sx-after.x;C.y+=sy-after.y;};
+  Cafe.pan=(dx,dy)=>{Cafe.cam.x+=dx;Cafe.cam.y+=dy;};
+  Cafe.resetCamera=()=>{Cafe.cam.zoom=1;Cafe.cam.x=0;Cafe.cam.y=0;};
 
   const seatPos = (ti, side) => { const [x, y] = Cafe.L.tables[ti]; return { x: x + (side ? 52 : -52), y: y + 8 }; };
 
@@ -170,6 +175,8 @@
       ctx.beginPath(); ctx.moveTo(xx, yy); ctx.quadraticCurveTo(xx + 25, yy - 2, xx + 55, yy); ctx.stroke();
     }
     ctx.restore();
+    ctx.save();
+    ctx.translate(w/2+Cafe.cam.x,h/2+Cafe.cam.y);ctx.scale(Cafe.cam.zoom,Cafe.cam.zoom);ctx.translate(-w/2,-h/2);
     ctx.save();
     ctx.translate(L.ox, L.oy); ctx.scale(L.S, L.S);
     // garden floor with warm timber deck and soft grass border
@@ -423,6 +430,15 @@
       G.drawEmoji(ctx, dishDef(id).icon, x, y - 4, 28);
       G.outlinedText(ctx, '×' + s.cafe.counter[id], x + 14, y + 14, 13);
     });
+    // A second chilled display counter gives the café a real two-counter service line.
+    const C2=L.sideCounter;
+    ctx.fillStyle='#573b2a';G.rr(ctx,C2.x,C2.y+5,C2.w,C2.h,7);ctx.fill();
+    ctx.fillStyle='#9b6942';G.rr(ctx,C2.x,C2.y,C2.w,C2.h-7,7);ctx.fill();
+    ctx.fillStyle='#e6d7b7';G.rr(ctx,C2.x+5,C2.y+4,C2.w-10,7,3);ctx.fill();
+    ctx.fillStyle='#fff0c9';ctx.font='800 10px system-ui';ctx.textAlign='left';ctx.fillText('FRESH DISHES',C2.x+12,C2.y+25);
+    const specials=D.dishes.filter(d=>d.level<=s.level).slice(-3);
+    specials.forEach((d,i)=>{const x=C2.x+C2.w*.48+i*(C2.w*.16);G.drawEmoji(ctx,d.icon,x,C2.y+22,22);});
+
 
     // tables (sorted by y with customers)
     const items = [];
@@ -435,6 +451,7 @@
     if (Cafe.waiter && s.cafe.waiter) { const wt = Cafe.waiter; items.push({ y: wt.y, f: () => G.drawPerson(ctx, wt.x, wt.y, 0.8, { gender: 'male', shirt: '#111827', skin: G.SKINS[2], hair: '#111', tie: true, walk: wt.walk, look: wt.look, t, armR: 2.2 }) }); }
     items.sort((a, b) => a.y - b.y).forEach((it) => it.f());
 
+    ctx.restore();
     ctx.restore();
   };
 
@@ -581,6 +598,7 @@
     // counter
     const C = L.counter;
     if (p.x > C.x && p.x < C.x + C.w && p.y > C.y && p.y < C.y + C.h) return G.ui.toast('The counter holds cooked food. Tap waiting customers to serve them!');
+    const C2=L.sideCounter;if(p.x>C2.x&&p.x<C2.x+C2.w&&p.y>C2.y&&p.y<C2.y+C2.h)return G.ui.toast('Fresh dishes are displayed here. Tap a waiting guest to serve an order!');
   };
 
   function collectCooked(i) {

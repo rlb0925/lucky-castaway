@@ -26,7 +26,7 @@
     kind[i] = [];
     for (let j = 0; j < N; j++) {
       const d = Math.hypot(i - ISLAND_CX, j - ISLAND_CY) + Math.sin(i * 1.7 + j * 0.9) * 0.34 + Math.sin(i * .63 - j * .82) * .22;
-      kind[i][j] = d > 16.1 ? 'water' : d > 12.75 ? 'sand' : 'grass';
+      kind[i][j] = d > 16.1 ? 'water' : 'grass';
     }
   }
   const occ = {}; // "i,j" -> object
@@ -55,11 +55,11 @@
   const palmTile=(pl,idx)=>layout().palms[idx]||[pl.i,pl.j];
   const rebuildOcc=()=>{Object.keys(occ).forEach(k=>delete occ[k]);plotTiles.forEach((p,idx)=>{const [i,j]=plotTile(idx);occ[key(i,j)]={type:'plot',idx,i,j};});D.producers.forEach(p=>{const [i,j]=producerTile(p);occ[key(i,j)]={type:'prod',id:p.id,i,j};});buildings.forEach(b=>{const [i,j]=buildingTile(b);occ[key(i,j)]={type:'bld',id:b.id,i,j};});palms.forEach((p,idx)=>{const [i,j]=palmTile(p,idx);occ[key(i,j)]={type:'palm',i,j,idx};});};
   buildings.forEach((b) => (occ[key(b.i, b.j)] = b));
-  // palms on free sand
+  // Palms grow in a loose outer green belt, not on a separate uneditable sand patch.
   const rnd = G.seeded(42);
   const palms = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    if (kind[i][j] === 'sand' && !occ[key(i, j)] && !nearStructure(i,j) && rnd() < 0.38) { const p = { type: 'palm', i, j, s: 0.8 + rnd() * 0.4, lean: (rnd() - 0.5) * 0.6 }; palms.push(p); occ[key(i, j)] = p; }
+    if (kind[i][j] === 'grass' && Math.hypot(i-ISLAND_CX,j-ISLAND_CY)>10.9 && !occ[key(i, j)] && !nearStructure(i,j) && rnd() < 0.24) { const p = { type: 'palm', i, j, s: 0.8 + rnd() * 0.4, lean: (rnd() - 0.5) * 0.6 }; palms.push(p); occ[key(i, j)] = p; }
   }
   const beachTiles = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (kind[i][j] === 'sand') beachTiles.push([i, j]);
@@ -161,13 +161,11 @@
         if (k === 'water' || !insideIsland(i, j, level)) continue;
         const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
         const seed = (i * 17 + j * 23) % 9;
-        const base = k === 'sand'
-          ? (seed % 2 ? '#b8a879' : '#a99b70')
-          : (seed % 3 === 0 ? '#83b96c' : seed % 3 === 1 ? '#76ad63' : '#699b5a');
+        const base = seed % 4 === 0 ? '#8dcc70' : seed % 4 === 1 ? '#7fbd67' : seed % 4 === 2 ? '#72ae5e' : '#68a45a';
         const wash = layer.createRadialGradient(p.x - 5 * z, p.y - 5 * z, z, p.x, p.y, Math.max(hw * 1.65, hh * 2.1));
         wash.addColorStop(0, base);
         wash.addColorStop(.68, base);
-        wash.addColorStop(1, k === 'sand' ? 'rgba(169,155,112,0)' : 'rgba(105,155,90,0)');
+        wash.addColorStop(1, 'rgba(105,155,90,0)');
         layer.fillStyle = wash;
         layer.beginPath();
         layer.ellipse(p.x, p.y, hw * 1.7, hh * 2.05, 0, 0, Math.PI * 2);
@@ -244,7 +242,7 @@
     const occupiedPlot=plotTiles.some((p,n)=>{const q=plotTile(n);return q[0]===i&&q[1]===j;});
     const occupiedStructure=D.producers.some(p=>{const q=producerTile(p);return q[0]===i&&q[1]===j;})||buildings.some(b=>{const q=buildingTile(b);return q[0]===i&&q[1]===j;});
     if(i<0||j<0||i>=N||j>=N||!insideIsland(i,j,currentLevel())||kind[i][j]==='water'||occupiedStructure||occupiedPlot)return false;
-    if(!walkable.some(([x,y])=>x===i&&y===j))return false;
+    if(palms.some((p,n)=>{const q=palmTile(p,n);return q[0]===i&&q[1]===j;}))return false;
     return !G.state.islandDecorations.some((d,n)=>n!==ignoreIndex&&d.i===i&&d.j===j);
   };
   Farm.pan = (dx, dy) => {
@@ -586,11 +584,11 @@
     // The irregular coastline clips the layered ground, while cached colour washes
     // provide quiet sand and grass variation without visible diamond seams.
     const islandBase = ctx.createLinearGradient(0, coast.y - coastRy, 0, coast.y + coastRy);
-    islandBase.addColorStop(0, '#9b8961');
-    islandBase.addColorStop(.18, '#8c8059');
-    islandBase.addColorStop(.42, '#81774f');
-    islandBase.addColorStop(.72, '#77724c');
-    islandBase.addColorStop(1, '#6c7049');
+    islandBase.addColorStop(0, '#91cf73');
+    islandBase.addColorStop(.18, '#83c46a');
+    islandBase.addColorStop(.42, '#70b45e');
+    islandBase.addColorStop(.72, '#5b9d51');
+    islandBase.addColorStop(1, '#478347');
     ctx.fillStyle = islandBase; ctx.fillRect(0, 0, w, h);
     // Cached soft ground washes add blended terrain colour with no tile outlines.
     drawGroundWash(ctx, w, h, z, hw, hh, s.level);
@@ -611,11 +609,11 @@
       const seed = (i * 29 + j * 17) % 13;
       if (kind[i][j] === 'grass') {
         ctx.save(); ctx.globalAlpha = 0.055;
-        ctx.fillStyle = '#d8c79a'; diamond(ctx, p.x - 2*z, p.y - 2*z, hw * .72, hh * .68); ctx.fill();
+        ctx.fillStyle = '#d8edac'; diamond(ctx, p.x - 2*z, p.y - 2*z, hw * .72, hh * .68); ctx.fill();
         ctx.restore();
         if (!occ[key(i,j)] && seed < (G.lowPower ? 3 : 6)) {
           const sway = Math.sin(t * 1.35 + seed + i*.7) * 1.8 * z;
-          ctx.save(); ctx.strokeStyle = seed%3===0 ? '#a8a06c' : seed%3===1?'#8d9360':'#7b8656';
+          ctx.save(); ctx.strokeStyle = seed%3===0 ? '#a8c979' : seed%3===1?'#8dba6c':'#75a85d';
           ctx.globalAlpha = .72; ctx.lineWidth = Math.max(.8, 1.15*z); ctx.lineCap = 'round';
           for (let blade = 0; blade < (G.lowPower ? 2 : 4); blade++) {
             const bx = p.x + (blade - 1.5) * 2.3*z + sway;
