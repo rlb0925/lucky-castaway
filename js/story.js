@@ -186,29 +186,30 @@
 
     const crownX = trunkLean + sway, crownY = -166;
     ctx.save(); ctx.translate(crownX, crownY);
-    // Layered arching fronds: curved central ribs with paired, tapered leaflets.
-    for (let i = 0; i < 13; i++) {
-      const angle = -Math.PI / 2 + (i - 6) * .245 + Math.sin(t * .7 + i * 1.6) * .025;
-      const length = 66 + (i % 5) * 7;
+    // Full, long tropical fronds with broad overlapping leaflets. The canopy is
+    // deliberately dense so it reads as a living palm, not a bare rib cage.
+    for (let i = 0; i < 15; i++) {
+      const angle = -Math.PI / 2 + (i - 7) * .225 + Math.sin(t * .7 + i * 1.6) * .025;
+      const length = 102 + (i % 5) * 9;
       ctx.save(); ctx.rotate(angle);
-      const droop = 5 + (i % 3) * 2;
-      const wave = Math.sin(t * .9 + i * 1.2) * 2.5;
-      ctx.strokeStyle = '#245b35'; ctx.lineWidth = 4;
+      const droop = 8 + (i % 3) * 2.5;
+      const wave = Math.sin(t * .9 + i * 1.2) * 3.2;
+      ctx.strokeStyle = '#245b35'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(length * .22, -9, length * .66, droop + wave, length, 8 + droop + wave); ctx.stroke();
-      ctx.strokeStyle = i % 2 ? '#76ad55' : '#5e9d4d'; ctx.lineWidth = 1.5;
+      ctx.bezierCurveTo(length * .22, -13, length * .66, droop + wave, length, 10 + droop + wave); ctx.stroke();
+      ctx.strokeStyle = i % 2 ? '#82bb5e' : '#6aa852'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(1, -1);
-      ctx.bezierCurveTo(length * .3, -8, length * .7, droop + wave - 1, length - 2, 7 + droop + wave); ctx.stroke();
-      for (let q = 1; q <= 18; q++) {
-        const u = q / 19, lx = length * u;
-        const reach = Math.sin(u * Math.PI) * (7.5 - u * 2.5);
-        const centerY = -9 * u * (1 - u) + (droop + wave) * u * u;
+      ctx.bezierCurveTo(length * .3, -11, length * .7, droop + wave - 1, length - 2, 9 + droop + wave); ctx.stroke();
+      for (let q = 1; q <= 23; q++) {
+        const u = q / 24, lx = length * u;
+        const reach = Math.sin(u * Math.PI) * (13 - u * 4);
+        const centerY = -13 * u * (1 - u) + (droop + wave) * u * u;
         for (const side of [-1, 1]) {
-          const tipX = lx + 5 + u * 4, tipY = centerY + side * reach;
-          ctx.fillStyle = side < 0 ? (i % 2 ? '#4b9850' : '#5ba65a') : (i % 2 ? '#2f7540' : '#3b8748');
+          const tipX = lx + 8 + u * 7, tipY = centerY + side * reach;
+          ctx.fillStyle = side < 0 ? (i % 2 ? '#5aa85a' : '#70b95e') : (i % 2 ? '#347d43' : '#438f49');
           ctx.beginPath(); ctx.moveTo(lx - 1, centerY);
-          ctx.quadraticCurveTo(lx + 1.5, centerY + side * reach * .75, tipX, tipY);
-          ctx.quadraticCurveTo(lx + 3, centerY + side * reach * .38, lx + 1, centerY + 1);
+          ctx.quadraticCurveTo(lx + 2.5, centerY + side * reach * .82, tipX, tipY);
+          ctx.quadraticCurveTo(lx + 5, centerY + side * reach * .42, lx + 1, centerY + 1);
           ctx.closePath(); ctx.fill();
         }
       }
