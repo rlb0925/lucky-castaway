@@ -176,7 +176,7 @@
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
     ctx.restore();
     G.outlinedText(ctx, text, w / 2, by, 20);
-    G.outlinedText(ctx, area === 'cafe' ? "Lola's Beach Café" : "Tomas' Lagoon", w / 2, h * 0.2, 28, '#fff');
+    G.outlinedText(ctx, area === 'cafe' ? "Lola's Beach Café" : "Tomas' Fish Pond", w / 2, h * 0.2, 28, '#fff');
     G.outlinedText(ctx, unlocked ? 'Tap anywhere to start!' : 'Keep farming and finishing tasks!', w / 2, h * 0.2 + 34, 15, '#fff');
   }
 
