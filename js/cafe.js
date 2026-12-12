@@ -3,7 +3,7 @@
   const G = window.G;
   const D = G.DATA;
 
-  const Cafe = (G.Cafe = { t: 0, customers: [], spawnIn: 1.2, chef: { x: 200, tx: 200, walk: 0, look: 1 }, waiter: null, steam: [] });
+  const Cafe = (G.Cafe = { t: 0, customers: [], spawnIn: 0.35, chef: { x: 200, tx: 200, walk: 0, look: 1 }, waiter: null, steam: [] });
 
   // ---------- layout (portrait phones vs. wide screens) ----------
   function layout() {
@@ -53,13 +53,17 @@
     Cafe.spawnIn -= dt;
     const seats = [];
     for (let ti = 0; ti < s.cafe.tables; ti++) for (let side = 0; side < 2; side++) if (!Cafe.customers.some((k) => k.ti === ti && k.side === side)) seats.push([ti, side]);
-    if (Cafe.spawnIn <= 0 && seats.length && unlockedDishes().length) {
-      Cafe.spawnIn = G.rand(7, 11) * (Cafe.customers.length > 3 ? 1.5 : 1);
+    const menu = unlockedDishes();
+    const menuItems = menu.length ? menu : D.dishes.slice(0, 1);
+    if (Cafe.spawnIn <= 0 && seats.length && menuItems.length && Cafe.customers.length < Math.min(6, s.cafe.tables * 2)) {
+      // Guests arrive steadily, and stocked dishes are always matched to an order.
+      // Longer patience gives players time to finish real cooking timers.
+      Cafe.spawnIn = G.rand(5, 8.5) * (Cafe.customers.length > 3 ? 1.25 : 1);
       const [ti, side] = G.choice(seats);
-      const inStock = unlockedDishes().filter((d) => (s.cafe.counter[d.id] || 0) > 0);
-      const order = inStock.length && Math.random() < 0.7 ? G.choice(inStock) : G.choice(unlockedDishes());
+      const inStock = menuItems.filter((d) => (s.cafe.counter[d.id] || 0) > 0);
+      const order = inStock.length ? G.choice(inStock) : G.choice(menuItems);
       const female = Math.random() < 0.5;
-      Cafe.customers.push({ ti, side, order: order.id, state: 'in', x: L.door.x, y: L.door.y, patience: 60, max: 60, walk: 0,
+      Cafe.customers.push({ ti, side, order: order.id, state: 'in', x: L.door.x, y: L.door.y, patience: 180, max: 180, walk: 0,
         look: { gender: female ? 'female' : 'male', skin: G.choice(G.SKINS), hair: G.choice(G.HAIRS), shirt: G.choice(G.SHIRTS),
           bow: female && Math.random() < 0.42 ? G.choice(['#fb7185','#c084fc','#facc15']) : null,
           bandana: !female && Math.random() < 0.38 ? G.choice(['#0f766e','#ea580c','#2563eb']) : null } });
@@ -156,8 +160,10 @@
     ctx.translate(L.ox, L.oy); ctx.scale(L.S, L.S);
     // garden floor with warm timber deck and soft grass border
     const lawn = ctx.createLinearGradient(0, 0, 0, L.H);
-    lawn.addColorStop(0, '#8acb68'); lawn.addColorStop(.48, '#70ad54'); lawn.addColorStop(1, '#4f8b48');
-    ctx.fillStyle = lawn; ctx.fillRect(0, 0, L.W, L.H);
+    lawn.addColorStop(0, '#9bd477'); lawn.addColorStop(.48, '#78b75d'); lawn.addColorStop(1, '#568f4b');
+    ctx.fillStyle = lawn; ctx.beginPath(); ctx.moveTo(0, 34);
+    ctx.bezierCurveTo(95, 8, 170, 24, 250, 15); ctx.bezierCurveTo(340, 3, 410, 28, L.W, 12);
+    ctx.lineTo(L.W, L.H - 28); ctx.bezierCurveTo(L.W * .72, L.H + 8, L.W * .28, L.H - 4, 0, L.H - 22); ctx.closePath(); ctx.fill();
     // Soft ground shadows and varied grass flecks break up the garden edge.
     ctx.save(); ctx.globalAlpha = .13; ctx.fillStyle = '#f7ffe6';
     for (let q = 0; q < (G.lowPower ? 28 : 58); q++) {
@@ -165,10 +171,15 @@
       ctx.beginPath(); ctx.ellipse(x, y, 5 + (q % 3) * 2, 1.5, .08 * Math.sin(q), 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
-    ctx.fillStyle = 'rgba(49,35,20,.2)'; G.rr(ctx, 8, L.wallY + 8, L.W - 16, L.H - L.wallY - 8, 28); ctx.fill();
+    ctx.save(); ctx.shadowColor = 'rgba(49,35,20,.24)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 7;
+    ctx.fillStyle = 'rgba(49,35,20,.18)'; ctx.beginPath(); ctx.moveTo(12, L.wallY + 28);
+    ctx.bezierCurveTo(90, L.wallY - 5, L.W - 100, L.wallY + 2, L.W - 12, L.wallY + 24);
+    ctx.lineTo(L.W - 12, L.H - 34); ctx.bezierCurveTo(L.W * .72, L.H + 1, L.W * .28, L.H - 2, 12, L.H - 28); ctx.closePath(); ctx.fill(); ctx.restore();
     const deck = ctx.createLinearGradient(0, L.wallY, 0, L.H);
-    deck.addColorStop(0, '#d9ad70'); deck.addColorStop(.5, '#c58d51'); deck.addColorStop(1, '#a97142');
-    ctx.fillStyle = deck; G.rr(ctx, 12, L.wallY, L.W - 24, L.H - L.wallY - 12, 24); ctx.fill();
+    deck.addColorStop(0, '#e1bd86'); deck.addColorStop(.5, '#c9955c'); deck.addColorStop(1, '#ae784a');
+    ctx.fillStyle = deck; ctx.beginPath(); ctx.moveTo(16, L.wallY + 26);
+    ctx.bezierCurveTo(92, L.wallY + 1, L.W - 100, L.wallY + 6, L.W - 16, L.wallY + 23);
+    ctx.lineTo(L.W - 16, L.H - 34); ctx.bezierCurveTo(L.W * .72, L.H - 4, L.W * .28, L.H - 5, 16, L.H - 28); ctx.closePath(); ctx.fill();
     // Plank seams and fine grain follow the deck perspective without a tiled look.
     for (let y = L.wallY + 22; y < L.H - 14; y += 34) {
       ctx.strokeStyle = 'rgba(255,239,200,.27)'; ctx.lineWidth = 2;
