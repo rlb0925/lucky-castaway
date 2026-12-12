@@ -906,47 +906,63 @@
         ctx.bezierCurveTo(-92*k,49*k,-130*k,26*k,-119*k,-2*k);ctx.closePath();
       };
       if(built){
-        // Narrow tidal runnel flows out from the pond and joins the southern sea.
-        const channel=ctx.createLinearGradient(5,34,32,112);
-        channel.addColorStop(0,'#3caeaa');channel.addColorStop(.45,'#238f99');channel.addColorStop(1,'#087d96');
-        ctx.fillStyle=channel;ctx.beginPath();ctx.moveTo(4,35);
-        ctx.bezierCurveTo(18,49,29,61,33,77);ctx.bezierCurveTo(39,91,51,101,63,112);
-        ctx.lineTo(28,119);ctx.bezierCurveTo(15,103,7,91,2,76);
-        ctx.bezierCurveTo(-5,58,-13,49,-22,39);ctx.closePath();ctx.fill();
-        ctx.fillStyle='rgba(28,48,30,.24)';ctx.beginPath();ctx.ellipse(-7,10,145,77,-.08,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#527f48';pool(1.12);ctx.fill();
-        ctx.fillStyle='#6b9855';pool(1.035);ctx.fill();
-        const water=ctx.createLinearGradient(-90,-55,82,62);
-        water.addColorStop(0,'#a5dfc8');water.addColorStop(.32,'#6bc8b6');water.addColorStop(.72,'#328f91');water.addColorStop(1,'#1c697a');
+        // A clean freshwater pond: no beach sand, no artificial outlet channel.
+        // A broad living-ground cover hides any underlying terrain seams.
+        ctx.fillStyle='rgba(28,55,31,.22)';
+        ctx.beginPath();ctx.ellipse(0,7,157,91,-.06,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#477d43';
+        ctx.beginPath();ctx.moveTo(-151,1);
+        ctx.bezierCurveTo(-143,-57,-85,-83,-27,-78);
+        ctx.bezierCurveTo(31,-91,111,-59,143,-13);
+        ctx.bezierCurveTo(166,22,125,76,65,82);
+        ctx.bezierCurveTo(5,94,-75,78,-119,49);
+        ctx.bezierCurveTo(-145,32,-160,17,-151,1);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#5d914e';
+        ctx.beginPath();ctx.moveTo(-138,-2);
+        ctx.bezierCurveTo(-127,-48,-75,-68,-28,-64);
+        ctx.bezierCurveTo(28,-76,94,-51,126,-13);
+        ctx.bezierCurveTo(145,15,112,61,57,68);
+        ctx.bezierCurveTo(2,78,-68,64,-108,39);
+        ctx.bezierCurveTo(-132,24,-146,11,-138,-2);ctx.closePath();ctx.fill();
+        const water=ctx.createLinearGradient(-90,-58,88,62);
+        water.addColorStop(0,'#a8dfc8');water.addColorStop(.3,'#68c5b4');
+        water.addColorStop(.7,'#318f91');water.addColorStop(1,'#185f70');
         ctx.fillStyle=water;pool(.88);ctx.fill();
         ctx.save();pool(.88);ctx.clip();
         const deep=ctx.createRadialGradient(-35,-25,8,0,0,145);
-        deep.addColorStop(0,'rgba(228,250,220,.14)');deep.addColorStop(1,'rgba(7,54,67,.28)');
+        deep.addColorStop(0,'rgba(228,250,220,.16)');deep.addColorStop(1,'rgba(7,54,67,.3)');
         ctx.fillStyle=deep;ctx.fillRect(-150,-85,300,180);
         for(let q=0;q<3;q++){
-          const x=-68+q*57+Math.sin(t*.3+q)*5,y=-17+Math.sin(t*.43+q*1.7)*18;
-          ctx.strokeStyle='rgba(239,255,243,.25)';ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(x,y,15+q*3,2.5,.04,0,Math.PI*2);ctx.stroke();
+          const x=-68+q*57+Math.sin(t*.3+q)*5,y=-17+Math.sin(t*.43+q*1.7)*15;
+          ctx.strokeStyle='rgba(239,255,243,.25)';ctx.lineWidth=1.4;
+          ctx.beginPath();ctx.ellipse(x,y,15+q*3,2.5,.04,0,Math.PI*2);ctx.stroke();
         }
         G.drawEmoji(ctx,'🐠',-39+Math.sin(t*.32)*30,-8+Math.cos(t*.48)*12,17,{flip:Math.cos(t*.32)>0});
         G.drawEmoji(ctx,'🐟',39-Math.sin(t*.27)*23,18+Math.cos(t*.4)*9,14,{flip:Math.cos(t*.27)<0});
-        ctx.fillStyle='#4c8e51';ctx.beginPath();ctx.ellipse(-82,19,10,5,-.22,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle='rgba(220,240,190,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-82,19);ctx.lineTo(-75,17);ctx.stroke();
-        ctx.fillStyle='#f4b9cb';for(let q=0;q<5;q++){const a=q*Math.PI*2/5;ctx.beginPath();ctx.arc(67+Math.cos(a)*3,7+Math.sin(a)*3,2,0,Math.PI*2);ctx.fill();}
-        ctx.fillStyle='#f4cc67';ctx.beginPath();ctx.arc(67,7,1.8,0,Math.PI*2);ctx.fill();
         ctx.restore();
-        // Sparse, uneven stones and planting. Leave most of the water's edge visible.
-        [[-112,-7,9],[-91,-48,7],[82,-38,8],[103,16,9],[47,58,8],[-66,55,7]].forEach(([x,y,r],i)=>{
-          ctx.fillStyle='rgba(31,48,34,.2)';ctx.beginPath();ctx.ellipse(x+1,y+2,r*1.2,r*.65,.1,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle=['#899789','#a09f8b','#748a7d'][i%3];ctx.beginPath();ctx.ellipse(x,y,r*1.1,r*.68,(i%3)*.16,0,Math.PI*2);ctx.fill();
-          ctx.strokeStyle='rgba(235,239,218,.36)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x-1,y-1,r*.65,Math.PI*1.05,Math.PI*1.75);ctx.stroke();
+        // A restrained, uneven stone rim. Keep the planting away from the water.
+        [[-119,-10,10],[-91,-49,8],[-48,-68,7],[40,-69,8],[101,-39,9],[132,5,10],[93,54,9],[25,75,8],[-65,62,9],[-126,35,8]].forEach(([x,y,r],i)=>{
+          ctx.fillStyle='rgba(25,43,29,.2)';ctx.beginPath();ctx.ellipse(x+1,y+3,r*1.25,r*.7,.12,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle=['#81958a','#9ca796','#71887d'][i%3];
+          ctx.beginPath();ctx.ellipse(x,y,r*1.08,r*.68,(i%3)*.13,0,Math.PI*2);ctx.fill();
+          ctx.strokeStyle='rgba(235,239,218,.34)';ctx.lineWidth=1;
+          ctx.beginPath();ctx.arc(x-1,y-1,r*.62,Math.PI*1.05,Math.PI*1.75);ctx.stroke();
         });
-        [[-132,-37],[-70,-72],[31,-70],[119,-8],[86,55],[-116,42]].forEach(([x,y],i)=>{
-          ctx.save();ctx.translate(x,y);const sway=Math.sin(t*.6+i)*1.4;
-          for(let leaf=0;leaf<3;leaf++){const a=-1.8+leaf*.48;ctx.strokeStyle=i%2?'#397448':'#4f8248';ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.cos(a)*7+sway,Math.sin(a)*7,Math.cos(a)*14+sway,Math.sin(a)*14-5);ctx.stroke();}
-          if(i===1||i===4){ctx.fillStyle=i===1?'#f0b1c2':'#f2c66e';ctx.beginPath();ctx.arc(4,-5,2.5,0,Math.PI*2);ctx.arc(8,-7,2,0,Math.PI*2);ctx.fill();}
+        // Only three small plant accents, grouped asymmetrically.
+        [[-139,-34],[-83,70],[116,-23]].forEach(([x,y],i)=>{
+          ctx.save();ctx.translate(x,y);
+          for(let leaf=0;leaf<3;leaf++){
+            const a=-1.8+leaf*.48;
+            ctx.strokeStyle=i===1?'#397448':'#4f8248';ctx.lineWidth=2.3;ctx.lineCap='round';
+            ctx.beginPath();ctx.moveTo(0,0);
+            ctx.quadraticCurveTo(Math.cos(a)*7,Math.sin(a)*7,Math.cos(a)*14,Math.sin(a)*14-5);ctx.stroke();
+          }
           ctx.restore();
         });
-        for(let q=0;q<3;q++){const x=15+q*17,y=58+q*12;ctx.strokeStyle='#477c4b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+3,y-8,x+Math.sin(t+q)*2,y-17);ctx.stroke();}
+        // One lily pad, not a scatter of decorative clutter.
+        ctx.fillStyle='#4c8e51';ctx.beginPath();ctx.ellipse(-78,18,11,6,-.22,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(220,240,190,.5)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(-78,18);ctx.lineTo(-70,15);ctx.stroke();
       }else{ctx.fillStyle='#527f48';pool(1.12);ctx.fill();G.drawEmoji(ctx,'🚧',0,0,22);}
       ctx.restore();
       label(ctx,built?'Fish Pond':'Restore Fish Pond',p.x,p.y+91*z,z);
