@@ -26,7 +26,7 @@
     kind[i] = [];
     for (let j = 0; j < N; j++) {
       const d = Math.hypot(i - ISLAND_CX, j - ISLAND_CY) + Math.sin(i * 1.7 + j * 0.9) * 0.34 + Math.sin(i * .63 - j * .82) * .22;
-      kind[i][j] = d > 16.1 ? 'water' : d > 12.35 ? 'sand' : 'grass';
+      kind[i][j] = d > 16.1 ? 'water' : d > 12.75 ? 'sand' : 'grass';
     }
   }
   const occ = {}; // "i,j" -> object
@@ -48,7 +48,7 @@
   ];
   const nearStructure = (i,j) => structureZones.some(o => Math.hypot(i-o.i,j-o.j) < o.r);
   const basePlotTiles = plotTiles.map(p=>p.slice());
-  const layout=()=>{if(!G.state.islandLayout)G.state.islandLayout={plots:{},producers:{},buildings:{},palms:{}};return G.state.islandLayout;};
+  const layout=()=>{if(!G.state.islandLayout)G.state.islandLayout={plots:{},producers:{},buildings:{},palms:{},mapRevision:3};const l=G.state.islandLayout;if((l.mapRevision||0)<3){l.producers={};l.buildings={};l.palms={};l.mapRevision=3;}return l;};
   const plotTile=idx=>layout().plots[idx]||basePlotTiles[idx];
   const producerTile=def=>layout().producers[def.id]||def.tile;
   const buildingTile=b=>layout().buildings[b.id]||[b.i,b.j];
@@ -66,7 +66,7 @@
   const walkable = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (insideIsland(i,j,99) && kind[i][j] !== 'water' && !occ[key(i, j)]) walkable.push([i, j]);
   const currentLevel = () => (G.state && G.state.level) || 1;
-  const openWalkable = () => walkable.filter(([i,j]) => insideIsland(i,j,currentLevel()) && !nearStructure(i,j));
+  const openWalkable = () => walkable.filter(([i,j]) => insideIsland(i,j,currentLevel()) && Math.hypot(i-ISLAND_CX,j-ISLAND_CY)<11.9 && kind[i][j]==='grass' && !nearStructure(i,j));
   const nearbyWalkable = (wx,wy) => {
     const ci=(wy/(TH/2)+wx/(TW/2))/2+SHIFT, cj=(wy/(TH/2)-wx/(TW/2))/2+SHIFT;
     const nearby=openWalkable().filter(([i,j])=>Math.hypot(i-ci,j-cj)<=3.2);
@@ -74,7 +74,7 @@
   };
 
   // people walking around the farm
-  const avatar = { ...iso(7, 8.2), tx: null, ty: null, walk: 0, look: 1 };
+  const avatar = { ...iso(7, 7.2), tx: null, ty: null, walk: 0, look: 1 };
   const V = D.villagers;
   const walkers = Object.keys(V).filter((id) => id !== 'tomas').map((id, k) => { const [i, j] = openWalkable()[(k * 7 + 3) % openWalkable().length]; const p = iso(i, j); return { id, x: p.x, y: p.y, tx: p.x, ty: p.y, walk: 0, speed: 0, look: 1, wait: k, emote: '', emoteT: 0, idleSeed: k * 2.37 }; });
   const villagerLines = {
@@ -162,12 +162,12 @@
         const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
         const seed = (i * 17 + j * 23) % 9;
         const base = k === 'sand'
-          ? (seed % 2 ? '#ead29a' : '#e4c889')
-          : (seed % 3 === 0 ? '#5f9148' : seed % 3 === 1 ? '#67984b' : '#608f47');
+          ? (seed % 2 ? '#b69b6d' : '#aa9064')
+          : (seed % 3 === 0 ? '#81784f' : seed % 3 === 1 ? '#77734d' : '#706e49');
         const wash = layer.createRadialGradient(p.x - 5 * z, p.y - 5 * z, z, p.x, p.y, Math.max(hw * 1.65, hh * 2.1));
         wash.addColorStop(0, base);
         wash.addColorStop(.68, base);
-        wash.addColorStop(1, k === 'sand' ? 'rgba(235,211,151,0)' : 'rgba(101,150,74,0)');
+        wash.addColorStop(1, k === 'sand' ? 'rgba(170,144,100,0)' : 'rgba(112,111,73,0)');
         layer.fillStyle = wash;
         layer.beginPath();
         layer.ellipse(p.x, p.y, hw * 1.7, hh * 2.05, 0, 0, Math.PI * 2);
@@ -586,11 +586,11 @@
     // The irregular coastline clips the layered ground, while cached colour washes
     // provide quiet sand and grass variation without visible diamond seams.
     const islandBase = ctx.createLinearGradient(0, coast.y - coastRy, 0, coast.y + coastRy);
-    islandBase.addColorStop(0, '#d8c18a');
-    islandBase.addColorStop(.16, '#e4d09b');
-    islandBase.addColorStop(.28, '#a5bd72');
-    islandBase.addColorStop(.56, '#78a85a');
-    islandBase.addColorStop(1, '#4c8548');
+    islandBase.addColorStop(0, '#9b8961');
+    islandBase.addColorStop(.18, '#8c8059');
+    islandBase.addColorStop(.42, '#81774f');
+    islandBase.addColorStop(.72, '#77724c');
+    islandBase.addColorStop(1, '#6c7049');
     ctx.fillStyle = islandBase; ctx.fillRect(0, 0, w, h);
     // Cached soft ground washes add blended terrain colour with no tile outlines.
     drawGroundWash(ctx, w, h, z, hw, hh, s.level);
@@ -610,12 +610,12 @@
       const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
       const seed = (i * 29 + j * 17) % 13;
       if (kind[i][j] === 'grass') {
-        ctx.save(); ctx.globalAlpha = 0.10;
-        ctx.fillStyle = '#f4ffd2'; diamond(ctx, p.x - 2*z, p.y - 2*z, hw * .72, hh * .68); ctx.fill();
+        ctx.save(); ctx.globalAlpha = 0.055;
+        ctx.fillStyle = '#d8c79a'; diamond(ctx, p.x - 2*z, p.y - 2*z, hw * .72, hh * .68); ctx.fill();
         ctx.restore();
         if (!occ[key(i,j)] && seed < (G.lowPower ? 3 : 6)) {
           const sway = Math.sin(t * 1.35 + seed + i*.7) * 1.8 * z;
-          ctx.save(); ctx.strokeStyle = seed%3===0 ? '#b6cb79' : seed%3===1?'#91b36b':'#7fa65d';
+          ctx.save(); ctx.strokeStyle = seed%3===0 ? '#a8a06c' : seed%3===1?'#8d9360':'#7b8656';
           ctx.globalAlpha = .72; ctx.lineWidth = Math.max(.8, 1.15*z); ctx.lineCap = 'round';
           for (let blade = 0; blade < (G.lowPower ? 2 : 4); blade++) {
             const bx = p.x + (blade - 1.5) * 2.3*z + sway;
@@ -645,20 +645,21 @@
       const trace=()=>{ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let n=1;n<pts.length-1;n++){const mx=(pts[n].x+pts[n+1].x)/2,my=(pts[n].y+pts[n+1].y)/2;ctx.quadraticCurveTo(pts[n].x,pts[n].y,mx,my);}ctx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);};
       ctx.save();ctx.lineCap='round';ctx.lineJoin='round';trace();ctx.strokeStyle='rgba(73,54,35,.22)';ctx.lineWidth=(width+7)*z;ctx.stroke();
       trace();ctx.strokeStyle='#b99a68';ctx.lineWidth=(width+2)*z;ctx.stroke();
-      trace();ctx.strokeStyle='#e6d2a6';ctx.lineWidth=width*z;ctx.stroke();
-      trace();ctx.strokeStyle='rgba(255,246,214,.36)';ctx.lineWidth=2*z;ctx.stroke();
+      trace();ctx.strokeStyle='#a88b5e';ctx.lineWidth=width*z;ctx.stroke();
+      trace();ctx.strokeStyle='rgba(222,198,145,.28)';ctx.lineWidth=1.5*z;ctx.stroke();
       // Small irregular stepping stones soften the path edges.
       for(let n=1;n<pts.length-1;n++){const p=pts[n];for(let side of [-1,1]){ctx.fillStyle='rgba(116,111,87,.42)';ctx.beginPath();ctx.ellipse(p.x+side*10*z,p.y+((n%2)?5:-5)*z,3.2*z,1.9*z,.2,0,Math.PI*2);ctx.fill();}}
       ctx.restore();
     };
     // Main avenue from the café plaza into the garden, then toward the lagoon.
     // Main footpath joins the café forecourt to the farm gate.
-    drawIslandPath([[5,4],[6,5],[7,6],[8,7],[9,8],[10,9]],20);
-    // A separate narrow garden lane follows the crop beds and animal paddock.
-    drawIslandPath([[9,8],[8,10],[7,12],[6,14],[5,16],[4,18]],15);
-    // A short east-side path reaches the dock entrance, then hands off to timber.
-    drawIslandPath([[10,9],[12,8],[14,7],[16,5],[18,4]],15);
-    // No dirt road continues past the shoreline into the sea.
+    drawIslandPath([[5,4],[6,5],[7,6],[8,7],[9,8],[10,9],[10,11]],15);
+    // West orchard and livestock lane, kept outside the crop rows.
+    drawIslandPath([[5,4],[4,6],[3,8],[2,10],[2,12],[3,14],[4,17]],12);
+    // East lane leads to the raised fishing jetty and stops at its shore entrance.
+    drawIslandPath([[10,9],[12,8],[14,6],[16,4],[18,3],[19,2]],12);
+    // A short path reaches the lagoon bank; the bridge carries foot traffic over water.
+    drawIslandPath([[10,11],[12,12],[14,13]],12);
 
     // Timber fence around the rectangular crop district, matching the clear
     // farm-zone boundaries in the reference screenshots.
@@ -824,11 +825,12 @@
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
     items.push({ d: depthOf(avatar) + 0.3, f: () => {
       const p = Farm.toScreen(avatar.x, avatar.y);
-      G.drawPerson(ctx, p.x, p.y, 0.52 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, facing: avatar.facing || 'front', t, seed: 4.2 }));
+      const footY = p.y + TH / 2 * z;
+      G.drawPerson(ctx, p.x, footY, 0.62 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, facing: avatar.facing || 'front', t, seed: 4.2 }));
       if (avatar.walk > 0) {
         ctx.save(); ctx.globalAlpha = .2; ctx.fillStyle = '#fff1cf';
         const puff = (t * 20) % 16;
-        ctx.beginPath(); ctx.ellipse(p.x - 5 * z - puff * .25, p.y - 2 * z, (3 + puff * .1) * z, 1.5 * z, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(p.x - 5 * z - puff * .25, footY - 2 * z, (3 + puff * .1) * z, 1.5 * z, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
     } });
@@ -1099,11 +1101,11 @@
       if(def.id==='mangroveNursery')G.drawEmoji(ctx,'🐚',p.x+24*z,p.y-35*z+Math.sin(t*2)*2*z,13*z);
       else G.drawEmoji(ctx,'🦋',p.x-25*z+Math.sin(t*2.1)*3*z,p.y-42*z+Math.cos(t*2)*3*z,14*z);
     } else if (st.owned && def.id === 'coop') {
-      drawChicken(ctx,p.x-24*z,p.y-3*z,1.22*z,t,0);
-      drawChicken(ctx,p.x+22*z,p.y+5*z,1.18*z,t,1);
-      drawChicken(ctx,p.x+2*z,p.y-15*z,1.12*z,t,2);
+      drawChicken(ctx,p.x-34*z+Math.sin(t*.48)*15*z,p.y-7*z+Math.cos(t*.52)*6*z,1.24*z,t,0);
+      drawChicken(ctx,p.x+34*z+Math.sin(t*.41+2)*15*z,p.y+3*z+Math.cos(t*.46+2)*6*z,1.2*z,t,1);
+      drawChicken(ctx,p.x+Math.sin(t*.37+4)*23*z,p.y-17*z+Math.cos(t*.43+4)*7*z,1.16*z,t,2);
     } else if (st.owned && def.id === 'barn') {
-      drawCow(ctx,p.x+2*z,p.y-4*z,1.22*z,t);
+      drawCow(ctx,p.x+Math.sin(t*.32)*18*z,p.y-5*z+Math.cos(t*.39)*8*z,1.25*z,t);
     }
     const top = p.y - H - 8 * z;
     if (!unlocked) return label(ctx, `🔒 Lv ${def.level}`, p.x, top, z);
@@ -1237,14 +1239,14 @@
         // timber fishing nook that gives the lagoon its own second fishing spot.
         // Curved timber footbridge across the upper cove, with visible planks,
         // handrails and posts to give the lagoon a strong new focal point.
-        ctx.save();ctx.translate(0,112);ctx.rotate(-.12);
+        ctx.save();ctx.translate(0,96);ctx.rotate(-.12);
         ctx.fillStyle='rgba(18,45,40,.28)';ctx.beginPath();ctx.ellipse(0,9,67,13,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#5b3b28';ctx.beginPath();ctx.moveTo(-82,-5);ctx.quadraticCurveTo(0,16,82,-5);ctx.lineTo(82,7);ctx.quadraticCurveTo(0,28,-82,7);ctx.closePath();ctx.fill();
-        ctx.fillStyle='#bd8953';ctx.beginPath();ctx.moveTo(-79,-11);ctx.quadraticCurveTo(0,10,79,-11);ctx.lineTo(79,1);ctx.quadraticCurveTo(0,22,-79,1);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#5b3b28';ctx.beginPath();ctx.moveTo(-116,-5);ctx.quadraticCurveTo(0,18,116,-5);ctx.lineTo(116,7);ctx.quadraticCurveTo(0,30,-116,7);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#bd8953';ctx.beginPath();ctx.moveTo(-112,-11);ctx.quadraticCurveTo(0,12,112,-11);ctx.lineTo(112,1);ctx.quadraticCurveTo(0,24,-112,1);ctx.closePath();ctx.fill();
         ctx.strokeStyle='rgba(255,225,184,.62)';ctx.lineWidth=1.3;
-        for(let plank=-6;plank<=6;plank++){const x=plank*12;ctx.beginPath();ctx.moveTo(x,-9+Math.abs(plank)*.25);ctx.lineTo(x,3+Math.abs(plank)*.25);ctx.stroke();}
-        ctx.strokeStyle='#68472e';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-78,-13);ctx.quadraticCurveTo(0,8,78,-13);ctx.moveTo(-78,-1);ctx.quadraticCurveTo(0,20,78,-1);ctx.stroke();
-        for(let post=-3;post<=3;post++){const x=post*20,y=-8+Math.abs(post)*.35;ctx.strokeStyle='#704a2c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+1);ctx.lineTo(x,y-15);ctx.stroke();ctx.fillStyle='#d7aa72';ctx.beginPath();ctx.arc(x,y-17,2,0,Math.PI*2);ctx.fill();}
+        for(let plank=-8;plank<=8;plank++){const x=plank*14;ctx.beginPath();ctx.moveTo(x,-9+Math.abs(plank)*.25);ctx.lineTo(x,3+Math.abs(plank)*.25);ctx.stroke();}
+        ctx.strokeStyle='#68472e';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-110,-13);ctx.quadraticCurveTo(0,10,110,-13);ctx.moveTo(-110,-1);ctx.quadraticCurveTo(0,22,110,-1);ctx.stroke();
+        for(let post=-4;post<=4;post++){const x=post*27,y=-8+Math.abs(post)*.35;ctx.strokeStyle='#704a2c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+1);ctx.lineTo(x,y-15);ctx.stroke();ctx.fillStyle='#d7aa72';ctx.beginPath();ctx.arc(x,y-17,2,0,Math.PI*2);ctx.fill();}
         ctx.restore();
         [[-156,-72],[145,-72],[-144,73],[116,91]].forEach(([x,y],i)=>{
           ctx.fillStyle='rgba(28,58,34,.2)';ctx.beginPath();ctx.ellipse(x,y+7,18,6,.1,0,Math.PI*2);ctx.fill();
@@ -1268,8 +1270,12 @@
           for(let q=0;q<3;q++){ctx.beginPath();ctx.ellipse(x+Math.sin(t*.7+i+q)*2,y+30+q*5,7+q*3,1.4,0,0,Math.PI*2);ctx.stroke();}
           ctx.globalAlpha=1;
         });
-        // The lagoon platform sits fully inside the water silhouette. The old
-        // eastern placement pushed Mei's bobber beyond the pond and onto grass.
+        // A narrow timber approach runs from the eastern bank onto the fishing platform.
+        // Its landward end overlaps the real shoreline instead of stopping in open water.
+        ctx.fillStyle='rgba(25,39,34,.3)';ctx.beginPath();ctx.moveTo(126,1);ctx.lineTo(196,-7);ctx.lineTo(199,7);ctx.lineTo(129,15);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#68452d';ctx.beginPath();ctx.moveTo(124,-6);ctx.lineTo(194,-14);ctx.lineTo(197,0);ctx.lineTo(127,8);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#c18b56';ctx.beginPath();ctx.moveTo(127,-4);ctx.lineTo(192,-11);ctx.lineTo(194,-1);ctx.lineTo(129,5);ctx.closePath();ctx.fill();
+        ctx.strokeStyle='rgba(255,229,190,.65)';ctx.lineWidth=1;for(let q=0;q<6;q++){const x=135+q*10;ctx.beginPath();ctx.moveTo(x,-4-(x-127)*.1);ctx.lineTo(x,-1-(x-127)*.1+10);ctx.stroke();}
         ctx.fillStyle='rgba(25,39,34,.28)';ctx.fillRect(64,5,78,21);
         ctx.fillStyle='#704a2c';ctx.fillRect(60,-5,82,21);
         ctx.fillStyle='#c18b56';ctx.fillRect(64,-3,74,15);
@@ -1281,13 +1287,13 @@
         const mei=D.villagers.mei;
         const castPhase=(t+2.4)%8.8,casting=castPhase<1.1,reeling=castPhase>6.9;
         const cast=casting?Math.sin(castPhase/1.1*Math.PI/2):reeling?Math.max(.12,1-(castPhase-6.9)/1.9):1;
-        G.drawPerson(ctx,101,0,.43,{spriteId:'mei',gender:'female',skin:mei.skin,shirt:mei.shirt,hair:mei.hair,facing:'front',t,seed:5.2,mood:'happy',armR:casting?1.15+Math.sin(t*8)*.28:reeling?1.9+Math.sin(t*9)*.2:1.55+Math.sin(t*1.5)*.08,armL:reeling?1.25+Math.sin(t*9)*.16:1.4});
-        const rodX=85,rodY=-40,bobX=146+cast*10+Math.sin(t*1.3)*2,bobY=30+cast*7+Math.sin(t*2)*2;
+        G.drawPerson(ctx,101,9,.55,{gender:'female',skin:mei.skin,shirt:mei.shirt,trim:mei.trim,hair:mei.hair,build:mei.build,outfit:mei.outfit,outfitColor:mei.outfitColor,hairStyle:mei.hairStyle,faceShape:mei.faceShape,facing:'front',t,seed:5.2,mood:'happy',armR:casting?1.15+Math.sin(t*8)*.28:reeling?1.9+Math.sin(t*9)*.2:1.55+Math.sin(t*1.5)*.08,armL:reeling?1.25+Math.sin(t*9)*.16:1.4});
+        const rodX=85,rodY=-40,bobX=153+cast*8+Math.sin(t*1.3)*2,bobY=35+cast*7+Math.sin(t*2)*2;
         ctx.strokeStyle='#65452f';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(96,-28);ctx.quadraticCurveTo(89,-44,rodX,rodY);ctx.stroke();
         ctx.strokeStyle='rgba(255,248,220,.9)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(rodX,rodY);ctx.quadraticCurveTo(117,-3,bobX,bobY);ctx.stroke();
         ctx.fillStyle='#f28a9b';ctx.beginPath();ctx.arc(bobX,bobY,3,0,Math.PI*2);ctx.fill();
         for(let ripple=0;ripple<2;ripple++){const pulse=(t*1.2+ripple*.5)%1;ctx.strokeStyle='rgba(229,255,249,'+((1-pulse)*.7)+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(bobX,bobY+5,7+pulse*12,1.8+pulse*2,0,0,Math.PI*2);ctx.stroke();}
-        ctx.fillStyle='rgba(255,220,238,.14)';ctx.beginPath();ctx.ellipse(101,0,47,38,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(255,220,238,.14)';ctx.beginPath();ctx.ellipse(101,8,47,38,0,0,Math.PI*2);ctx.fill();
       }else{
         ctx.fillStyle='#477b43';pondPath(1.13);ctx.fill();
         G.drawEmoji(ctx,'🚧',0,0,22);
@@ -1312,14 +1318,14 @@
       ctx.bezierCurveTo(-207,88+off,-246,49+off,-224,18+off);ctx.closePath();};
     ctx.fillStyle='rgba(30,55,37,.2)';path(9);ctx.fill();
     const sand=ctx.createLinearGradient(-80,-24,80,125);
-    sand.addColorStop(0,'#e9d39f');sand.addColorStop(.48,'#f3dfb2');sand.addColorStop(1,'#d9bd82');
+    sand.addColorStop(0,'#bca174');sand.addColorStop(.48,'#c9ad7f');sand.addColorStop(1,'#aa8d62');
     ctx.fillStyle=sand;path();ctx.fill();
     ctx.strokeStyle='rgba(151,119,72,.22)';ctx.lineWidth=2.2;path(1);ctx.stroke();
     ctx.fillStyle='rgba(75,190,184,.24)';ctx.beginPath();ctx.moveTo(-221,19);
     ctx.bezierCurveTo(-182,-10,-119,-25,-57,-17);ctx.bezierCurveTo(7,-9,74,7,132,27);
     ctx.bezierCurveTo(174,42,195,66,184,87);ctx.bezierCurveTo(147,69,111,61,64,56);
     ctx.bezierCurveTo(-5,47,-73,61,-132,51);ctx.bezierCurveTo(-178,44,-211,36,-221,19);ctx.fill();
-    ctx.strokeStyle='rgba(255,250,224,.78)';ctx.lineWidth=3.1;ctx.beginPath();ctx.moveTo(-218,18);
+    ctx.strokeStyle='rgba(232,222,190,.48)';ctx.lineWidth=2.1;ctx.beginPath();ctx.moveTo(-218,18);
     ctx.bezierCurveTo(-180,-8,-119,-22,-58,-14);ctx.bezierCurveTo(8,-6,74,10,130,29);
     ctx.bezierCurveTo(169,43,190,66,181,84);ctx.stroke();
     // Broken foam ribbons breathe with the tide instead of forming a perfect ring.
@@ -1418,8 +1424,8 @@
     // rectangular fishing platform, so the silhouette is unmistakable.
     // The main dock now opens toward the eastern sea, with its landward
     // approach behind the pier and the fishing head projecting offshore.
-    const land={x:p.x-66*z,y:p.y+31*z},elbow={x:p.x+34*z,y:p.y-15*z};
-    const end={x:p.x+164*z,y:p.y-15*z};
+    const land={x:p.x-108*z,y:p.y+27*z},elbow={x:p.x+28*z,y:p.y-10*z};
+    const end={x:p.x+194*z,y:p.y-10*z};
     const quad=(a,b,w)=>{const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),nx=-dy/len*w,ny=dx/len*w;return [{x:a.x+nx,y:a.y+ny},{x:b.x+nx,y:b.y+ny},{x:b.x-nx,y:b.y-ny},{x:a.x-nx,y:a.y-ny}];};
     const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.slice(1).forEach(q=>ctx.lineTo(q.x,q.y));ctx.closePath();ctx.fill();};
     const approach=quad(land,elbow,12*z),arm=quad(elbow,end,16*z);
@@ -1447,13 +1453,13 @@
     posts.forEach((q,i)=>{ctx.strokeStyle='#51351f';ctx.lineWidth=4*z;ctx.beginPath();ctx.moveTo(q.x,q.y+3*z);ctx.lineTo(q.x,q.y-13*z);ctx.stroke();ctx.fillStyle='#d5a36b';ctx.beginPath();ctx.arc(q.x,q.y-14*z,2.8*z,0,Math.PI*2);ctx.fill();if(i===2||i===4){ctx.fillStyle='rgba(255,199,111,.16)';ctx.beginPath();ctx.arc(q.x,q.y-18*z,12*z,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffe2a0';ctx.beginPath();ctx.arc(q.x,q.y-18*z,2.2*z,0,Math.PI*2);ctx.fill();}});
     // Tomas stands on the rectangular end platform, with his tackle extending
     // from the deck out over open water.
-    const V=D.villagers.tomas,fx=end.x+2*z,fy=end.y-7*z;
+    const V=D.villagers.tomas,fx=end.x+2*z,fy=end.y+13*z;
     const castPhase=(t+1.7)%9.5,casting=castPhase<1.15,reeling=castPhase>7.1;
     const cast=casting?Math.sin(castPhase/1.15*Math.PI/2):reeling?1-(castPhase-7.1)/2.4:1;
     const tipX=fx+22*z,tipY=fy-58*z;
     const bobX=fx+(72+42*cast)*z+Math.sin(t*1.2)*3*z,bobY=fy+12+8*cast+Math.sin(t*2.1)*2*z;
     const armPose=casting?1.15+Math.sin(castPhase*2.7)*.55:reeling?1.9+Math.sin(t*10)*.25:1.55+Math.sin(t*1.7)*.08;
-    G.drawPerson(ctx,fx,fy,.47*z,{spriteId:'tomas',gender:'male',skin:V.skin,shirt:V.shirt,hair:V.hair,beard:true,hat:true,hatColor:V.hatColor,bandana:V.bandana,facing:'front',t,seed:8.4,mood:'happy',armR:armPose,armL:reeling?1.25+Math.sin(t*9)*.18:1.35});
+    G.drawPerson(ctx,fx,fy,.56*z,{gender:'male',skin:V.skin,shirt:V.shirt,trim:V.trim,hair:V.hair,build:V.build,outfit:V.outfit,outfitColor:V.outfitColor,beard:V.beard,hat:V.hat,hatColor:V.hatColor,bandana:V.bandana,facing:'front',t,seed:8.4,mood:'happy',walk:0,armR:armPose,armL:reeling?1.25+Math.sin(t*9)*.18:1.35});
     ctx.strokeStyle='#553c2a';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(fx-5*z,fy-39*z);ctx.quadraticCurveTo(fx-17*z,fy-49*z,tipX,tipY);ctx.stroke();
     // Line endpoint is kept past the pier head, over open ocean water.
     ctx.strokeStyle='rgba(255,247,219,.9)';ctx.lineWidth=1*z;ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.quadraticCurveTo(tipX+27*z,fy-4*z,bobX,bobY);ctx.stroke();
@@ -1461,7 +1467,7 @@
     for(let ripple=0;ripple<2;ripple++){const pulse=(t*1.35+ripple*.5)%1;ctx.strokeStyle='rgba(229,255,249,'+((1-pulse)*.7)+')';ctx.lineWidth=1*z;ctx.beginPath();ctx.ellipse(bobX,bobY+4*z,7*z+pulse*13*z,1.8*z+pulse*2*z,0,0,Math.PI*2);ctx.stroke();}
     if(reeling&&castPhase>7.85){ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(bobX,bobY-5*z,2*z,0,Math.PI*2);ctx.fill();}
     // A small moored skiff sits beside the outer arm.
-    const bx=p.x+112*z,by=p.y+33*z+Math.sin(t*1.7)*2*z;
+    const bx=p.x+132*z,by=p.y+48*z+Math.sin(t*1.7)*2*z;
     ctx.fillStyle='rgba(16,48,54,.18)';ctx.beginPath();ctx.ellipse(bx,by+8*z,27*z,4*z,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#573a27';ctx.beginPath();ctx.moveTo(bx-26*z,by-2*z);ctx.quadraticCurveTo(bx-16*z,by+11*z,bx+20*z,by+9*z);ctx.lineTo(bx+29*z,by-3*z);ctx.quadraticCurveTo(bx+2*z,by+2*z,bx-26*z,by-2*z);ctx.fill();
     ctx.fillStyle='#c58b52';ctx.beginPath();ctx.moveTo(bx-18*z,by-4*z);ctx.lineTo(bx+20*z,by-4*z);ctx.lineTo(bx+13*z,by+4*z);ctx.lineTo(bx-13*z,by+4*z);ctx.closePath();ctx.fill();
@@ -1470,28 +1476,44 @@
 
   // Open-air animal paddocks replace decorative houses. Individual rails and posts
   // make the enclosure read as a real fenced pen at the game's isometric angle.
+  // Spacious square paddocks are drawn as isometric diamonds, with four clear corners.
   function drawAnimalPen(ctx,p,z,t,type,alpha=1){
     ctx.save();ctx.globalAlpha*=alpha;
-    const rx=43*z,ry=23*z;
-    ctx.fillStyle='#7caa55';ctx.beginPath();ctx.ellipse(p.x,p.y+1*z,rx,ry,0,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#8b5a2b';ctx.lineWidth=4*z;ctx.beginPath();ctx.ellipse(p.x,p.y,rx,ry,0,Math.PI,Math.PI*2);ctx.stroke();
-
-    // Pasture tufts, a little feed trough and worn earth around the animals.
-    for(let tuft=0;tuft<13;tuft++){
-      const gx=p.x+Math.sin(tuft*8.1)*rx*.78,gy=p.y+Math.cos(tuft*4.7)*ry*.62;
-      ctx.strokeStyle=tuft%3?'#91b96a':'#c0ca75';ctx.lineWidth=1.1*z;
+    const w=76*z,h=40*z;
+    const diamond=()=>{ctx.beginPath();ctx.moveTo(p.x,p.y-h);ctx.lineTo(p.x+w,p.y);ctx.lineTo(p.x,p.y+h);ctx.lineTo(p.x-w,p.y);ctx.closePath();};
+    ctx.fillStyle='#827a52';diamond();ctx.fill();
+    ctx.fillStyle='rgba(87,68,42,.28)';ctx.beginPath();ctx.ellipse(p.x+5*z,p.y+10*z,54*z,17*z,-.05,0,Math.PI*2);ctx.fill();
+    // Trampled earth and short pasture tufts give the animals room to roam.
+    for(let tuft=0;tuft<17;tuft++){
+      const u=Math.sin(tuft*8.13)*.72,v=Math.cos(tuft*4.71)*.56;
+      const gx=p.x+u*w,gy=p.y+v*h;
+      ctx.strokeStyle=tuft%3?'#9a9565':'#b2a070';ctx.lineWidth=1.1*z;
       ctx.beginPath();ctx.moveTo(gx,gy+2*z);ctx.quadraticCurveTo(gx-2*z,gy-3*z,gx-3*z,gy-5*z);ctx.moveTo(gx,gy+2*z);ctx.quadraticCurveTo(gx+2*z,gy-3*z,gx+4*z,gy-4*z);ctx.stroke();
     }
-    ctx.fillStyle='rgba(75,52,30,.15)';ctx.beginPath();ctx.ellipse(p.x+20*z,p.y+9*z,13*z,4*z,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#80502d';G.rr(ctx,p.x+12*z,p.y-2*z,18*z,8*z,2*z);ctx.fill();
-    ctx.fillStyle='#c18a50';G.rr(ctx,p.x+11*z,p.y-4*z,20*z,4*z,2*z);ctx.fill();
-    ctx.fillStyle='#d7c18b';ctx.fillRect(p.x+14*z,p.y-3*z,14*z,1.2*z);
-    ctx.strokeStyle='#c58a4c';ctx.lineWidth=3*z;
-    for(let q=-3;q<=3;q++){const xx=p.x+q*10*z;const yy=p.y-ry*Math.sqrt(Math.max(0,1-Math.pow((q*10*z)/rx,2)));ctx.beginPath();ctx.moveTo(xx,yy-12*z);ctx.lineTo(xx,yy+2*z);ctx.stroke();}
-    ctx.beginPath();ctx.ellipse(p.x,p.y-7*z,rx,ry,0,Math.PI,Math.PI*2);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(p.x+rx*.72,p.y+ry*.7);ctx.lineTo(p.x+rx*.35,p.y+ry*.95);ctx.stroke();
+    // Back rails first, then the near rails, with substantial corner posts.
+    ctx.strokeStyle='#68452c';ctx.lineWidth=5*z;ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(p.x-w,p.y);ctx.lineTo(p.x,p.y-h);ctx.lineTo(p.x+w,p.y);ctx.stroke();
+    ctx.strokeStyle='#a87543';ctx.lineWidth=3*z;
+    ctx.beginPath();ctx.moveTo(p.x-w,p.y-8*z);ctx.lineTo(p.x,p.y-h-8*z);ctx.lineTo(p.x+w,p.y-8*z);ctx.stroke();
+    ctx.strokeStyle='#68452c';ctx.lineWidth=5*z;
+    ctx.beginPath();ctx.moveTo(p.x-w,p.y);ctx.lineTo(p.x,p.y+h);ctx.lineTo(p.x+w,p.y);ctx.stroke();
+    ctx.strokeStyle='#a87543';ctx.lineWidth=3*z;
+    ctx.beginPath();ctx.moveTo(p.x-w,p.y+9*z);ctx.lineTo(p.x,p.y+h+9*z);ctx.lineTo(p.x+w,p.y+9*z);ctx.stroke();
+    for(const [dx,dy] of [[-w,0],[0,-h],[w,0],[0,h]]){
+      ctx.fillStyle='#573922';ctx.fillRect(p.x+dx-3*z,p.y+dy-13*z,6*z,18*z);
+      ctx.fillStyle='#c28b52';ctx.fillRect(p.x+dx-3*z,p.y+dy-14*z,6*z,3*z);
+    }
+    // Wide hinged gate on the near-right side, with visible latch.
+    ctx.strokeStyle='#7a4e2d';ctx.lineWidth=3*z;ctx.beginPath();
+    ctx.moveTo(p.x+27*z,p.y+27*z);ctx.lineTo(p.x+58*z,p.y+11*z);ctx.moveTo(p.x+27*z,p.y+35*z);ctx.lineTo(p.x+58*z,p.y+19*z);ctx.stroke();
+    ctx.fillStyle='#d0a36c';ctx.beginPath();ctx.arc(p.x+55*z,p.y+14*z,2.2*z,0,Math.PI*2);ctx.fill();
+    // Feed trough tucked against the rear rail.
+    ctx.fillStyle='rgba(53,38,25,.2)';ctx.beginPath();ctx.ellipse(p.x+24*z,p.y-8*z,15*z,4*z,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#80502d';G.rr(ctx,p.x+12*z,p.y-17*z,25*z,8*z,2*z);ctx.fill();
+    ctx.fillStyle='#c18a50';G.rr(ctx,p.x+11*z,p.y-19*z,27*z,4*z,2*z);ctx.fill();
+    ctx.fillStyle='#d7c18b';ctx.fillRect(p.x+15*z,p.y-18*z,18*z,1.2*z);
     ctx.restore();
-    return 23*z;
+    return 48*z;
   }
   function drawChicken(ctx,x,y,z,t,seed){
     const phase=t*7+seed*2,peck=Math.pow(Math.max(0,Math.sin(t*2.35+seed*1.7)),7)*5.5*z,bob=Math.sin(phase)*.9*z+peck*.16;
@@ -1554,16 +1576,17 @@
   function drawWalker(ctx, v, z, t) {
     const d = V[v.id];
     const p = Farm.toScreen(v.x, v.y);
-    const scale = (v.id === 'kiko' ? 0.60 : 0.66) * z;
+    const footY = p.y + TH / 2 * z;
+    const scale = (v.id === 'kiko' ? 0.62 : 0.68) * z;
     const idleWave = v.walk === 0 && (v.emote === 'wave' && v.emoteT > 0 || Math.sin(t * 0.72 + v.wait * 1.9) > 0.88);
     const idleMoods=['happy','curious','excited','love','tired','worried'];
     const mood = v.emoteT > 0 ? ({heart:'love',sparkle:'excited',thought:'curious',wave:'happy'})[v.emote] : idleMoods[Math.floor((t*.12+v.wait*.37+v.id.length)%idleMoods.length)];
     const gestureCycle=(t*.32+v.wait*.41+v.id.length)%6;
     const idlePose=v.walk>0?'walk':gestureCycle<1?'hip':gestureCycle<2?'wave':gestureCycle<3?'hold':'relaxed';
     const headTilt=Math.sin(t*.8+v.wait*1.7)*.035;
-    ctx.save();ctx.fillStyle='rgba(20,42,30,.2)';ctx.beginPath();ctx.ellipse(p.x,p.y+2*z,12*z,4*z,0,0,Math.PI*2);ctx.fill();ctx.restore();
-    G.drawPerson(ctx, p.x, p.y, scale, {
-      spriteId:v.id, gender:d.gender||'male', skin:d.skin, shirt:d.shirt, trim:d.trim, hair:d.hair,
+    ctx.save();ctx.fillStyle='rgba(20,42,30,.25)';ctx.beginPath();ctx.ellipse(p.x,footY+1.5*z,13*z,4*z,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    G.drawPerson(ctx, p.x, footY, scale, {
+      gender:d.gender||'male', skin:d.skin, shirt:d.shirt, trim:d.trim, hair:d.hair,
       hairStyle:d.hairStyle, faceShape:d.faceShape, eyeStyle:d.eyeStyle, eyeColor:({chief:'#3d251d',lola:'#5b3828',tomas:'#24150f',kiko:'#493047',amara:'#24150f',mei:'#35251f'})[v.id],
       outfit:d.outfit, outfitColor:d.outfitColor, necklace:d.necklace, earrings:d.earrings, freckles:d.freckles,
       build:d.build, pose:d.personality==='wise'&&idlePose==='wave'?'hip':idlePose, personality:d.personality, pattern:d.pattern, hairAccessory:d.hairAccessory,
@@ -1575,7 +1598,7 @@
     if(v.emoteT>0 && v.emote){
       const bob=Math.sin(t*7+v.id.length)*3*z;
       const icon=({wave:'👋',heart:'💗',sparkle:'✨',thought:'💭'})[v.emote];
-      G.drawEmoji(ctx,icon,p.x+14*z,p.y-83*z-bob,17*z,{alpha:Math.min(1,v.emoteT*1.5)});
+      G.drawEmoji(ctx,icon,p.x+14*z,footY-88*z-bob,17*z,{alpha:Math.min(1,v.emoteT*1.5)});
     }
     // Soft little footstep puffs make walking feel grounded instead of sliding.
     if (v.walk > 0) {
@@ -1583,7 +1606,7 @@
       ctx.fillStyle = '#fff1cf';
       for (let q = 0; q < 2; q++) {
         const drift = ((t * 18 + q * 11) % 18) * z;
-        ctx.beginPath(); ctx.ellipse(p.x + (q ? 7 : -7) * z - drift * .35, p.y - 2 * z,
+        ctx.beginPath(); ctx.ellipse(p.x + (q ? 7 : -7) * z - drift * .35, footY - 2 * z,
           (2.5 + drift * .12) * z, (1.2 + drift * .05) * z, 0, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
@@ -1611,8 +1634,8 @@
     }
     // villagers first (they are on top)
     for (const v of walkers) {
-      const p = Farm.toScreen(v.x, v.y);
-      if (Math.abs(sx - p.x) < 19 * z + 6 && sy < p.y + 5 && sy > p.y - 62 * z) {
+      const p = Farm.toScreen(v.x, v.y), footY=p.y+TH/2*z;
+      if (Math.abs(sx - p.x) < 22 * z + 6 && sy < footY + 5 && sy > footY - 78 * z) {
         G.sfx('pop');
         Farm.bubbles = Farm.bubbles.filter((b) => b.who !== v);
         const line=G.choice(villagerLines[v.id]);
@@ -1627,7 +1650,7 @@
     for (const o of tall) {
       const p = Farm.toScreen(iso(o.i, o.j).x, iso(o.i, o.j).y);
       const isFruitTree = D.prod(o.id) && D.prod(o.id).type === 'fruitTree';
-      const hitWidth = isFruitTree ? 48 : o.id === 'dock' ? 178 : 42, hitTop = isFruitTree ? 104 : o.id === 'dock' ? 154 : 76;
+      const hitWidth = isFruitTree ? 48 : o.id === 'dock' ? 260 : 42, hitTop = isFruitTree ? 104 : o.id === 'dock' ? 154 : 76;
       if (Math.abs(sx - p.x) < hitWidth * z && sy < p.y + 24 * z && sy > p.y - hitTop * z) { return o.f(); }
     }
     // tiles
