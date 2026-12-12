@@ -304,3 +304,44 @@ button:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
 .wardrobe-item b { font-size:13px; }
 .wardrobe-item small { font-size:11px; color:#765b3b; font-weight:700; }
 @media (max-width:430px) { #actions { bottom:calc(76px + var(--sab)); gap:6px; padding-inline:5px; } .act { min-width:60px; padding:4px 8px; font-size:12px; } .act .ai { font-size:20px; } .wardrobe-preview canvas { width:96px; height:116px; } .wardrobe-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+
+/* Responsive game viewport and lighter touch-device rendering */
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  min-height: 0;
+}
+canvas#game {
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: var(--app-height, 100dvh);
+  touch-action: none;
+}
+#hud { max-width: 100vw; }
+#tabs { padding-left: max(4px, env(safe-area-inset-left)); padding-right: max(4px, env(safe-area-inset-right)); }
+#tabs button { min-width: 0; flex: 1 1 0; padding-left: 3px; padding-right: 3px; }
+@media (max-width: 520px) {
+  #hud { gap: 4px; padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+  #hud-avatar { width: 40px; height: 40px; }
+  #hud-avatar canvas { width: 40px; height: 40px; }
+  .hud-left { gap: 5px; }
+  #hud-name { max-width: 76px; font-size: 12px; }
+  .xpbar { width: clamp(64px, 22vw, 104px); height: 14px; }
+  .hud-right { gap: 3px; }
+  .pill { font-size: 12px; padding: 4px 7px; border-width: 1px; }
+  .icon-btn { width: 34px; height: 34px; }
+  #tabs { gap: 1px; }
+  #tabs button { font-size: 11px; padding: 3px 1px; }
+  #tabs .ti { font-size: 22px; }
+  #actions { max-height: 28vh; overflow-y: auto; align-content: flex-end; }
+}
+@media (max-height: 520px) {
+  #hud { padding-top: max(4px, env(safe-area-inset-top)); }
+  #tabs { padding-top: 2px; padding-bottom: max(2px, env(safe-area-inset-bottom)); }
+  #tabs .ti { font-size: 19px; }
+  #tabs button { font-size: 10px; padding-top: 1px; padding-bottom: 1px; }
+  #actions { bottom: calc(54px + env(safe-area-inset-bottom)); max-height: 30vh; }
+}

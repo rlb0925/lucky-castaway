@@ -10,13 +10,28 @@
 
   // ---------- sizing ----------
   function resize() {
-    G.dpr = Math.min(2, window.devicePixelRatio || 1);
-    main.w = window.innerWidth; main.h = window.innerHeight;
-    canvas.width = Math.round(main.w * G.dpr); canvas.height = Math.round(main.h * G.dpr);
-    canvas.style.width = main.w + 'px'; canvas.style.height = main.h + 'px';
-    if (main.mode === 'game' && G.Farm.fitted !== main.w + 'x' + main.h) { G.Farm.fit(main.w, main.h); G.Farm.fitted = main.w + 'x' + main.h; }
+    const viewport = window.visualViewport;
+    main.w = Math.max(1, Math.round(viewport ? viewport.width : window.innerWidth));
+    main.h = Math.max(1, Math.round(viewport ? viewport.height : window.innerHeight));
+    const smallScreen = Math.min(main.w, main.h) < 700;
+    const memoryLimited = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+    // Avoid enormous high-DPI backing buffers on phones and modest laptops.
+    const dprCap = smallScreen || memoryLimited ? 1.25 : 1.5;
+    G.dpr = Math.min(dprCap, window.devicePixelRatio || 1);
+    canvas.width = Math.max(1, Math.round(main.w * G.dpr));
+    canvas.height = Math.max(1, Math.round(main.h * G.dpr));
+    canvas.style.width = main.w + 'px';
+    canvas.style.height = main.h + 'px';
+    document.documentElement.style.setProperty('--app-height', main.h + 'px');
+    const fitted = main.w + 'x' + main.h + 'x' + (G.state && G.state.level || 1) + 'x' + (G.state && G.state.islandExpansions || 0);
+    if (main.mode === 'game' && G.Farm.fitted !== fitted) {
+      G.Farm.fit(main.w, main.h);
+      G.Farm.fitted = fitted;
+    }
   }
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', resize, { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', resize, { passive: true });
 
   // ---------- modes ----------
   main.setMode = (m) => {
@@ -228,13 +243,21 @@
 
   // ---------- main loop ----------
   let last = performance.now();
+  let lastRender = 0;
   let lastFrameError = '';
+  const smallScreen = Math.min(window.innerWidth || 0, window.innerHeight || 0) < 700;
+  const memoryLimited = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  // A steady 30 fps on phones avoids rendering hundreds of animated canvas
+  // details 60 times per second; desktop keeps a smoother 45 fps target.
+  const frameInterval = 1000 / (smallScreen || memoryLimited ? 30 : 45);
   function frame(now) {
-    // Queue the next frame first so one unexpected renderer error cannot stop the game loop.
     requestAnimationFrame(frame);
+    if (now - lastRender < frameInterval) return;
     try {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    lastRender = now;
     main.t += dt;
     if (main.mode === 'game') {
       if (main.tab === 'farm') G.Farm.update(dt);
