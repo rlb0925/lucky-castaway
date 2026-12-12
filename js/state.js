@@ -28,6 +28,7 @@
       stats: {},
       daily: { last: '', streak: 0 },
       settings: { mute: false, voice: false },
+      world: { elapsed: 0, weather: 'clear', weatherTimer: 135 },
     };
     for (let i = 0; i < D.maxPlots; i++) s.plots.push({ owned: i < D.startPlots, crop: null, t: 0 });
     D.producers.forEach((p) => (s.producers[p.id] = { owned: false, t: 0, running: false }));
@@ -47,6 +48,10 @@
       const fresh = G.newState(s.player);
       for (const k in fresh) if (s[k] === undefined) s[k] = fresh[k];
       s.settings = Object.assign({ mute: false, voice: false }, s.settings || {});
+      s.world = Object.assign({ elapsed: 0, weather: 'clear', weatherTimer: 135 }, s.world || {});
+      s.world.elapsed = Math.max(0, Number(s.world.elapsed) || 0);
+      s.world.weather = ['clear','cloudy','rain','storm'].includes(s.world.weather) ? s.world.weather : 'clear';
+      s.world.weatherTimer = Math.max(0, Math.min(240, Number(s.world.weatherTimer) || 135));
       // Normalize café saves from older builds before the renderer or touch
       // handlers use them. Preserve valid recipes, stock and purchased upgrades.
       s.cafe = Object.assign({}, fresh.cafe, s.cafe || {});
