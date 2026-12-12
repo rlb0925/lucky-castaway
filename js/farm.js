@@ -1237,14 +1237,14 @@
         // timber fishing nook that gives the lagoon its own second fishing spot.
         // Curved timber footbridge across the upper cove, with visible planks,
         // handrails and posts to give the lagoon a strong new focal point.
-        ctx.save();ctx.translate(-34,-91);ctx.rotate(-.12);
+        ctx.save();ctx.translate(0,112);ctx.rotate(-.12);
         ctx.fillStyle='rgba(18,45,40,.28)';ctx.beginPath();ctx.ellipse(0,9,67,13,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#5b3b28';ctx.beginPath();ctx.moveTo(-68,1);ctx.quadraticCurveTo(0,19,68,1);ctx.lineTo(68,12);ctx.quadraticCurveTo(0,30,-68,12);ctx.closePath();ctx.fill();
-        ctx.fillStyle='#bd8953';ctx.beginPath();ctx.moveTo(-65,-5);ctx.quadraticCurveTo(0,13,65,-5);ctx.lineTo(65,5);ctx.quadraticCurveTo(0,23,-65,5);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#5b3b28';ctx.beginPath();ctx.moveTo(-82,-5);ctx.quadraticCurveTo(0,16,82,-5);ctx.lineTo(82,7);ctx.quadraticCurveTo(0,28,-82,7);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#bd8953';ctx.beginPath();ctx.moveTo(-79,-11);ctx.quadraticCurveTo(0,10,79,-11);ctx.lineTo(79,1);ctx.quadraticCurveTo(0,22,-79,1);ctx.closePath();ctx.fill();
         ctx.strokeStyle='rgba(255,225,184,.62)';ctx.lineWidth=1.3;
-        for(let plank=-5;plank<=5;plank++){const x=plank*11;ctx.beginPath();ctx.moveTo(x,-4+Math.abs(plank)*.25);ctx.lineTo(x,9+Math.abs(plank)*.25);ctx.stroke();}
-        ctx.strokeStyle='#68472e';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-63,-7);ctx.quadraticCurveTo(0,11,63,-7);ctx.moveTo(-63,5);ctx.quadraticCurveTo(0,23,63,5);ctx.stroke();
-        for(let post=-3;post<=3;post++){const x=post*18,y=-2+Math.abs(post)*.35;ctx.strokeStyle='#704a2c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y-1);ctx.lineTo(x,y-16);ctx.stroke();ctx.fillStyle='#d7aa72';ctx.beginPath();ctx.arc(x,y-17,2,0,Math.PI*2);ctx.fill();}
+        for(let plank=-6;plank<=6;plank++){const x=plank*12;ctx.beginPath();ctx.moveTo(x,-9+Math.abs(plank)*.25);ctx.lineTo(x,3+Math.abs(plank)*.25);ctx.stroke();}
+        ctx.strokeStyle='#68472e';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-78,-13);ctx.quadraticCurveTo(0,8,78,-13);ctx.moveTo(-78,-1);ctx.quadraticCurveTo(0,20,78,-1);ctx.stroke();
+        for(let post=-3;post<=3;post++){const x=post*20,y=-8+Math.abs(post)*.35;ctx.strokeStyle='#704a2c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+1);ctx.lineTo(x,y-15);ctx.stroke();ctx.fillStyle='#d7aa72';ctx.beginPath();ctx.arc(x,y-17,2,0,Math.PI*2);ctx.fill();}
         ctx.restore();
         [[-156,-72],[145,-72],[-144,73],[116,91]].forEach(([x,y],i)=>{
           ctx.fillStyle='rgba(28,58,34,.2)';ctx.beginPath();ctx.ellipse(x,y+7,18,6,.1,0,Math.PI*2);ctx.fill();
@@ -1446,7 +1446,6 @@
     // Tomas stands on the rectangular end platform, with his tackle extending
     // from the deck out over open water.
     const V=D.villagers.tomas,fx=end.x+2*z,fy=end.y-7*z;
-    G.drawPerson(ctx,fx,fy,.47*z,{spriteId:'tomas',gender:'male',skin:V.skin,shirt:V.shirt,hair:V.hair,beard:true,hat:true,hatColor:V.hatColor,bandana:V.bandana,facing:'front',t,seed:8.4,mood:'happy',armR:1.7+Math.sin(t*1.7)*.12});
     const tipX=fx+22*z,tipY=fy-58*z;
     ctx.strokeStyle='#553c2a';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(fx-5*z,fy-39*z);ctx.quadraticCurveTo(fx-17*z,fy-49*z,tipX,tipY);ctx.stroke();
     const bobX=tipX+34*z+Math.sin(t*1.2)*5*z,bobY=tipY+34*z+Math.sin(t*2.1)*2*z;
