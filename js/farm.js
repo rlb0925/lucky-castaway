@@ -815,31 +815,15 @@
     } });
     items.sort((a, b) => a.d - b.d).forEach((it) => it.f());
 
-    // Keep coconut clusters readable even when a nearby villager or building
-    // overlaps the palm's upper canopy during isometric depth sorting.
+    // Detailed coconut clusters remain visible above the palm canopy.
     palms.forEach((pl,idx) => {
-      const [pi,pj]=palmTile(pl,idx);if (!insideIsland(pi,pj,s.level)) return;
-      const base = Farm.toScreen(iso(pi,pj).x, iso(pi,pj).y);
-      const scale = 0.43 * z * pl.s;
-      const sway = Math.sin(t * 1.25 + base.x * 0.02) * 5;
-      const cx = base.x + (pl.lean * 150 + sway) * scale;
-      const cy = base.y - 160 * scale;
-      ctx.save();
-      ctx.lineWidth = Math.max(1, 1.4 * scale);
-      ctx.strokeStyle = '#553015';
-      ctx.fillStyle = '#9a602c';
-      [[-6, 8], [7, 10], [1, 20]].forEach(([dx, dy]) => {
-        ctx.beginPath();
-        ctx.arc(cx + dx * scale, cy + dy * scale, Math.max(3.8 * z * pl.s, 3), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#c58a4b';
-        ctx.beginPath();
-        ctx.arc(cx + (dx - 1.5) * scale, cy + (dy - 1.8) * scale, Math.max(1.2 * z * pl.s, 1), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#9a602c';
+      const [pi,pj]=palmTile(pl,idx); if (!insideIsland(pi,pj,s.level)) return;
+      const base=Farm.toScreen(iso(pi,pj).x,iso(pi,pj).y);
+      const scale=.43*z*pl.s, sway=Math.sin(t*1.25+base.x*.02)*5;
+      const cx=base.x+(pl.lean*150+sway)*scale, cy=base.y-160*scale;
+      [[-6,8,-.2],[7,10,.18],[1,20,-.04]].forEach(([dx,dy,rot],k)=>{
+        drawCoconutFruit(ctx,cx+dx*scale,cy+dy*scale,Math.max(5.2*z*pl.s,3.4),rot);
       });
-      ctx.restore();
     });
 
     if (G.Garden) G.Garden.drawOverlay(ctx,z);
@@ -905,6 +889,24 @@
     }
   };
 
+  function drawCoconutFruit(ctx, x, y, r, rotation = 0) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rotation);
+    const husk = ctx.createLinearGradient(-r, -r, r, r);
+    husk.addColorStop(0, '#d4a166'); husk.addColorStop(.28, '#a8733e');
+    husk.addColorStop(.68, '#80502d'); husk.addColorStop(1, '#51351f');
+    ctx.fillStyle = husk; ctx.strokeStyle = '#57381f'; ctx.lineWidth = Math.max(.7, r * .13);
+    ctx.beginPath(); ctx.ellipse(0, 0, r * .78, r, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(235,194,139,.48)'; ctx.lineWidth = Math.max(.45, r * .07);
+    for (let k = -2; k <= 2; k++) {
+      ctx.beginPath(); ctx.moveTo(k * r * .2, -r * .78);
+      ctx.quadraticCurveTo(k * r * .35 + r * .18, 0, k * r * .18, r * .78); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,229,185,.58)';
+    ctx.beginPath(); ctx.ellipse(-r * .25, -r * .35, r * .2, r * .3, -.35, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#684325'; ctx.beginPath(); ctx.arc(r * .08, r * .72, Math.max(.65, r * .11), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   function drawPlot(ctx, idx, i, j, z, t, now) {
     const plot = G.state.plots[idx];
     const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
@@ -956,7 +958,11 @@
     const prog = G.clamp(1 - left / total, 0, 1);
     if (left <= 0) {
       const bob = Math.sin(t * 4 + idx) * 2 * z;
-      [[-12, -2], [10, -4], [0, 6]].forEach(([dx, dy]) => G.drawEmoji(ctx, c.icon, p.x + dx * z, p.y + dy * z - 8 * z + bob, 22 * z));
+      if (plot.crop === 'coconut') {
+        [[-12,-2,-.18],[10,-4,.16],[0,6,.04]].forEach(([dx,dy,rot],k) => drawCoconutFruit(ctx,p.x+dx*z,p.y+dy*z-8*z+bob,Math.max(5.5*z,3.5),rot));
+      } else {
+        [[-12, -2], [10, -4], [0, 6]].forEach(([dx, dy]) => G.drawEmoji(ctx, c.icon, p.x + dx * z, p.y + dy * z - 8 * z + bob, 22 * z));
+      }
       if (Math.sin(t * 3 + idx * 2) > 0.7) G.drawEmoji(ctx, '✨', p.x + 14 * z, p.y - 22 * z, 14 * z);
     } else {
       const size = 0.35 + prog * 0.65;
