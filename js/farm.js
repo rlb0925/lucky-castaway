@@ -652,13 +652,12 @@
       ctx.restore();
     };
     // Main avenue from the café plaza into the garden, then toward the lagoon.
-    drawIslandPath([[5,4],[6,5],[7,6],[8,7],[9,8],[10,9],[12,10],[14,12],[16,15]],22);
-    // A garden-side lane links the crop district to the animal and orchard areas.
-    drawIslandPath([[9,8],[7,9],[5,11],[3,13],[3,15],[4,18]],16);
-    // A coastal lane leads to the fishing dock and beach activity area.
-    drawIslandPath([[10,9],[12,11],[13,13],[12,15],[10,17],[7,18],[4,18],[1,18]],16);
-    // A short eastern boardwalk spur reaches the reversed-L fishing pier.
-    drawIslandPath([[10,9],[12,8],[14,7],[16,6],[18,4]],16);
+    // Main footpath joins the café forecourt to the farm gate.
+    drawIslandPath([[5,4],[6,5],[7,6],[8,7],[9,8],[10,9]],20);
+    // A separate narrow garden lane follows the crop beds and animal paddock.
+    drawIslandPath([[9,8],[8,10],[7,12],[6,14],[5,16],[4,18]],15);
+    // No dirt road crosses the shore or continues into the sea.
+    // The fishing pier has its own raised timber walkway.
 
     // Timber fence around the rectangular crop district, matching the clear
     // farm-zone boundaries in the reference screenshots.
@@ -1446,13 +1445,18 @@
     // Tomas stands on the rectangular end platform, with his tackle extending
     // from the deck out over open water.
     const V=D.villagers.tomas,fx=end.x+2*z,fy=end.y-7*z;
+    const castPhase=(t+1.7)%9.5,casting=castPhase<1.15,reeling=castPhase>7.1;
+    const cast=casting?Math.sin(castPhase/1.15*Math.PI/2):reeling?1-(castPhase-7.1)/2.4:1;
     const tipX=fx+22*z,tipY=fy-58*z;
+    const bobX=fx+(72+42*cast)*z+Math.sin(t*1.2)*3*z,bobY=fy+12+8*cast+Math.sin(t*2.1)*2*z;
+    const armPose=casting?1.15+Math.sin(castPhase*2.7)*.55:reeling?1.9+Math.sin(t*10)*.25:1.55+Math.sin(t*1.7)*.08;
+    G.drawPerson(ctx,fx,fy,.47*z,{spriteId:'tomas',gender:'male',skin:V.skin,shirt:V.shirt,hair:V.hair,beard:true,hat:true,hatColor:V.hatColor,bandana:V.bandana,facing:'front',t,seed:8.4,mood:'happy',armR:armPose,armL:reeling?1.25+Math.sin(t*9)*.18:1.35});
     ctx.strokeStyle='#553c2a';ctx.lineWidth=2*z;ctx.beginPath();ctx.moveTo(fx-5*z,fy-39*z);ctx.quadraticCurveTo(fx-17*z,fy-49*z,tipX,tipY);ctx.stroke();
-    const bobX=tipX+34*z+Math.sin(t*1.2)*5*z,bobY=tipY+34*z+Math.sin(t*2.1)*2*z;
-    ctx.strokeStyle='rgba(255,247,219,.8)';ctx.lineWidth=1*z;ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.quadraticCurveTo(tipX-14*z,tipY+16*z,bobX,bobY);ctx.stroke();
+    // Line endpoint is kept past the pier head, over open ocean water.
+    ctx.strokeStyle='rgba(255,247,219,.9)';ctx.lineWidth=1*z;ctx.beginPath();ctx.moveTo(tipX,tipY);ctx.quadraticCurveTo(tipX+27*z,fy-4*z,bobX,bobY);ctx.stroke();
     ctx.fillStyle='#f36f78';ctx.beginPath();ctx.ellipse(bobX,bobY,3*z,2*z,0,0,Math.PI*2);ctx.fill();
-    // Gentle water rings around the float.
-    ctx.strokeStyle='rgba(229,255,249,.65)';ctx.lineWidth=1*z;ctx.beginPath();ctx.ellipse(bobX,bobY+4*z,10*z+Math.sin(t*2)*2*z,2.5*z,0,0,Math.PI*2);ctx.stroke();
+    for(let ripple=0;ripple<2;ripple++){const pulse=(t*1.35+ripple*.5)%1;ctx.strokeStyle='rgba(229,255,249,'+((1-pulse)*.7)+')';ctx.lineWidth=1*z;ctx.beginPath();ctx.ellipse(bobX,bobY+4*z,7*z+pulse*13*z,1.8*z+pulse*2*z,0,0,Math.PI*2);ctx.stroke();}
+    if(reeling&&castPhase>7.85){ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(bobX,bobY-5*z,2*z,0,Math.PI*2);ctx.fill();}
     // A small moored skiff sits beside the outer arm.
     const bx=p.x+112*z,by=p.y+33*z+Math.sin(t*1.7)*2*z;
     ctx.fillStyle='rgba(16,48,54,.18)';ctx.beginPath();ctx.ellipse(bx,by+8*z,27*z,4*z,0,0,Math.PI*2);ctx.fill();
@@ -1530,8 +1534,12 @@
     ctx.fillStyle='#d99b91';ctx.beginPath();ctx.ellipse(4,-13,2.2,1.1,-.55,0,Math.PI*2);ctx.ellipse(19,-13,2.2,1.1,.55,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#f3c4b8';ctx.beginPath();ctx.ellipse(14,-5,5,3+chew*.25,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.moveTo(6,-13);ctx.lineTo(2,-18);ctx.lineTo(10,-15);ctx.moveTo(16,-13);ctx.lineTo(21,-18);ctx.lineTo(19,-11);ctx.fill();
-    ctx.fillStyle='#1f2937';ctx.beginPath();if(blink){ctx.moveTo(12,-10);ctx.lineTo(14,-10);ctx.strokeStyle='#1f2937';ctx.lineWidth=1.5;ctx.stroke();}else ctx.arc(13,-9,1.2,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(12.6,-9.5,.42,0,Math.PI*2);ctx.fill();
+    // Two clearly separated eyes with paired highlights and a shared blink.
+    ctx.fillStyle='#1f2937';ctx.beginPath();
+    if(blink){ctx.moveTo(8,-10);ctx.lineTo(10,-10);ctx.moveTo(15,-10);ctx.lineTo(17,-10);ctx.strokeStyle='#1f2937';ctx.lineWidth=1.5;ctx.stroke();}
+    else{ctx.arc(9,-10,1.35,0,Math.PI*2);ctx.arc(16,-10,1.35,0,Math.PI*2);}
+    ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();ctx.arc(8.6,-10.5,.48,0,Math.PI*2);ctx.arc(15.6,-10.5,.48,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#a76d68';ctx.beginPath();ctx.arc(12,-5, .7,0,Math.PI*2);ctx.arc(16,-5,.7,0,Math.PI*2);ctx.fill();
     ctx.restore();
     ctx.strokeStyle='#6b4f3b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-16,-2);ctx.quadraticCurveTo(-23+tail*.25,-8,-19+tail,-12+tail*.35);ctx.stroke();
