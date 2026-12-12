@@ -50,6 +50,7 @@
     if (a && G.state.level < a.level) { G.sfx('error'); return G.ui.toast(`🔒 ${a.name} unlocks at level ${a.level}`); }
     if (tab !== 'farm') G.Farm.setTool(null);
     main.tab = tab;
+    if (tab === 'cafe' && G.state.cafe.built && G.Cafe && G.Cafe.customers.length === 0) G.Cafe.spawnIn = Math.min(G.Cafe.spawnIn, 0.25);
     G.ui._actSig = null;
     G.ui.refresh();
   };
