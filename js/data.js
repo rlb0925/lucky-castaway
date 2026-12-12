@@ -59,10 +59,10 @@
     { id: 'barn', name: 'Cow Barn', icon: '🐄', product: 'milk', level: 4, cost: 300, feed: { corn: 1 }, time: 120, yield: 2, xp: 5, wall: '#fef3c7', roof: '#b91c1c', tile: [15, 5] },
     { id: 'guavaTree', name: 'Guava Tree', icon: '🍈', product: 'guava', level: 5, cost: 420, feed: {}, time: 180, yield: 3, xp: 6, type: 'fruitTree', tile: [12, 11] },
     { id: 'hive', name: 'Bee Hive', icon: '🐝', product: 'honey', level: 6, cost: 500, feed: { strawberry: 1 }, time: 180, yield: 2, xp: 6, wall: '#fbbf24', roof: '#92400e', tile: [12, 8] },
-    { id: 'coconutTree', name: 'Coconut Grove', icon: '🥥', product: 'coconut', level: 7, cost: 700, feed: {}, time: 210, yield: 3, xp: 7, type: 'fruitTree', tile: [15, 11] },
-    { id: 'papayaTree', name: 'Papaya Tree', icon: '🍈', product: 'papaya', level: 11, cost: 1200, feed: {}, time: 300, yield: 3, xp: 10, type: 'fruitTree', tile: [17, 7] },
+    { id: 'coconutTree', name: 'Coconut Grove', icon: '🥥', product: 'coconut', level: 7, cost: 700, feed: {}, time: 210, yield: 3, xp: 7, type: 'fruitTree', tile: [18, 8] },
+    { id: 'papayaTree', name: 'Papaya Tree', icon: '🍈', product: 'papaya', level: 11, cost: 1200, feed: {}, time: 300, yield: 3, xp: 10, type: 'fruitTree', tile: [18, 5] },
     { id: 'dragonTree', name: 'Dragon Fruit Trellis', icon: '🍉', product: 'dragonfruit', level: 12, cost: 1650, feed: {}, time: 360, yield: 3, xp: 12, type: 'fruitTree', tile: [17, 11] },
-    { id: 'mangroveNursery', name: 'Mangrove Sanctuary', icon: '🦀', product: 'shell', level: 13, cost: 2400, feed: {}, time: 300, yield: 3, xp: 14, type: 'habitat', tile: [16, 8] },
+    { id: 'mangroveNursery', name: 'Mangrove Sanctuary', icon: '🦀', product: 'shell', level: 13, cost: 2400, feed: {}, time: 300, yield: 3, xp: 14, type: 'habitat', tile: [18, 11] },
     { id: 'orchidGarden', name: 'Orchid Garden', icon: '🌺', product: 'orchid', level: 15, cost: 3200, feed: {}, time: 360, yield: 3, xp: 16, type: 'habitat', tile: [8, 3] },
   ];
 
