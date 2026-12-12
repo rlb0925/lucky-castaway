@@ -22,6 +22,8 @@
       producers: {},
       cafe: { built: false, stoves: [{ dish: null, t: 0 }], tables: 2, counter: {}, waiter: false },
       aqua: { built: false, cap: 0, fish: [], decor: [] },
+      islandDecorations: [],
+      decorInventory: {},
       quests: { active: [], done: [], gen: 0 },
       stats: {},
       daily: { last: '', streak: 0 },
@@ -69,6 +71,9 @@
       s.player = Object.assign({hairStyle:'swept',faceShape:'round',eyeStyle:'soft',eyeColor:'#493047',mouthStyle:'smile',outfit:'casual',outfitColor:s.player.gender==='female'?'#ec4899':'#3b82f6',unlockedCosmetics:['hair_swept','hair_dark','face_round','eyes_soft','iris_brown','mouth_smile','outfit_casual','color_blue','color_pink']},s.player||{});
       s.player.unlockedCosmetics = Array.isArray(s.player.unlockedCosmetics) ? s.player.unlockedCosmetics : ['hair_swept','face_round','eyes_soft','iris_brown','mouth_smile','outfit_casual'];
       s.islandExpansions = Math.max(0, Math.min(4, Number(s.islandExpansions) || 0));
+      s.islandDecorations = Array.isArray(s.islandDecorations) ? s.islandDecorations.filter(x=>x&&typeof x.id==='string'&&Number.isFinite(Number(x.i))&&Number.isFinite(Number(x.j))).map(x=>({id:x.id,i:Math.round(Number(x.i)),j:Math.round(Number(x.j))})) : [];
+      s.decorInventory = s.decorInventory&&typeof s.decorInventory==='object'?s.decorInventory:{};
+      Object.keys(s.decorInventory).forEach(id=>{s.decorInventory[id]=Math.max(0,Math.floor(Number(s.decorInventory[id])||0));});
       s.farmUpgrades = Object.assign({ irrigation: 0, compost: 0 }, s.farmUpgrades || {});
       s.farmUpgrades.irrigation = Math.max(0, Math.min(3, Number(s.farmUpgrades.irrigation) || 0));
       s.farmUpgrades.compost = Math.max(0, Math.min(3, Number(s.farmUpgrades.compost) || 0));

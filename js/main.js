@@ -194,6 +194,7 @@
     const p = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, maxTravel: 0, moved: false, multi: pointers.size > 0 };
     if (p.multi) for (const q of pointers.values()) q.multi = true;
     pointers.set(e.pointerId, p);
+    if (main.mode === 'game' && main.tab === 'farm' && G.Garden && G.Garden.editing) { p.edit=true; G.Garden.pointerDown(e.clientX,e.clientY); return; }
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       pinch = { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
@@ -205,6 +206,7 @@
     p.x = e.clientX; p.y = e.clientY;
     p.maxTravel = Math.max(p.maxTravel, Math.hypot(p.x - p.sx, p.y - p.sy));
     if (p.maxTravel > 18) p.moved = true;
+    if(p.edit&&G.Garden){G.Garden.pointerMove(e.clientX,e.clientY,p.moved);return;}
     const onFarm = main.mode === 'game' && main.tab === 'farm';
     if (!onFarm) return;
     if (pointers.size === 2 && pinch) {
@@ -219,6 +221,7 @@
     p.maxTravel = Math.max(p.maxTravel, Math.hypot(e.clientX - p.sx, e.clientY - p.sy));
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
+    if(p.edit&&G.Garden){if(!cancelled)G.Garden.pointerUp(e.clientX,e.clientY,p.maxTravel>18);return;}
     if (!cancelled && !p.multi && p.maxTravel <= 18 && pointers.size === 0) tap(e.clientX, e.clientY);
     if (pinch === null) for (const q of pointers.values()) q.moved = true;
   };
