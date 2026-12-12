@@ -96,7 +96,7 @@
     Farm.cam.x = 0;
     // Keep the island's centre 38 CSS pixels above screen centre so it sits
     // between the top HUD and bottom controls at every zoom level.
-    Farm.cam.y = 38 / Farm.cam.zoom;
+    Farm.cam.y = 176 + 38 / Farm.cam.zoom;
     groundWashKey = '';
   };
   Farm.toScreen = (wx, wy) => {
