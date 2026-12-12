@@ -145,7 +145,7 @@
   }
   function drawGroundWash(ctx, w, h, z, hw, hh, level) {
     const c = Farm.cam;
-    const key = [w, h, z.toFixed(3), c.x.toFixed(1), c.y.toFixed(1), level,
+    const cacheKey = [w, h, z.toFixed(3), c.x.toFixed(1), c.y.toFixed(1), level,
       (G.state && G.state.islandExpansions) || 0].join(':');
     if (!groundWashCanvas || groundWashCanvas.width !== Math.ceil(w) || groundWashCanvas.height !== Math.ceil(h)) {
       groundWashCanvas = document.createElement('canvas');
@@ -153,7 +153,7 @@
       groundWashCanvas.height = Math.max(1, Math.ceil(h));
       groundWashKey = '';
     }
-    if (groundWashKey !== key) {
+    if (groundWashKey !== cacheKey) {
       const layer = groundWashCanvas.getContext('2d');
       layer.clearRect(0, 0, groundWashCanvas.width, groundWashCanvas.height);
       for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
@@ -228,7 +228,7 @@
           }
         }
       }
-      groundWashKey = key;
+      groundWashKey = cacheKey;
     }
     ctx.drawImage(groundWashCanvas, 0, 0, w, h);
   }
