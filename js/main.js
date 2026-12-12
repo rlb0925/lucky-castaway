@@ -17,7 +17,8 @@
     const memoryLimited = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
       (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
     // Avoid enormous high-DPI backing buffers on phones and modest laptops.
-    const dprCap = smallScreen || memoryLimited ? 1.25 : 1.5;
+    G.lowPower = smallScreen || memoryLimited;
+    const dprCap = G.lowPower ? 1.1 : 1.35;
     G.dpr = Math.min(dprCap, window.devicePixelRatio || 1);
     canvas.width = Math.max(1, Math.round(main.w * G.dpr));
     canvas.height = Math.max(1, Math.round(main.h * G.dpr));
@@ -253,6 +254,7 @@
   const frameInterval = 1000 / (smallScreen || memoryLimited ? 30 : 45);
   function frame(now) {
     requestAnimationFrame(frame);
+    if (document.hidden) { last = now; lastRender = now; return; }
     if (now - lastRender < frameInterval) return;
     try {
     const dt = Math.min(0.05, (now - last) / 1000);
