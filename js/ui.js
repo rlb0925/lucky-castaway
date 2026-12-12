@@ -180,10 +180,16 @@
     const s=G.state;
     const cards=D.islandDecor.map(d=>{
       const owned=s.decorInventory[d.id]||0,placed=s.islandDecorations.filter(x=>x.id===d.id).length,locked=s.level<d.level;
-      return '<button class="card '+(locked?'locked':'')+'" data-id="'+d.id+'"><div class="ic">'+d.icon+'</div><div class="nm">'+d.name+'</div><div class="meta">🪙 '+G.fmt(d.cost)+'</div><div class="meta">'+(owned?'In storage: '+owned+' · ':'')+'Placed: '+placed+'</div>'+(locked?'<div class="lock">🔒 Lv '+d.level+'</div>':'')+'</button>';
+      const action=owned?'📦 Place from storage ×'+owned:'🪙 '+G.fmt(d.cost);
+      return '<button class="card '+(locked?'locked':'')+'" data-id="'+d.id+'"><div class="ic">'+d.icon+'</div><div class="nm">'+d.name+'</div><div class="meta">'+action+'</div><div class="meta">Placed: '+placed+'</div>'+(locked?'<div class="lock">🔒 Lv '+d.level+'</div>':'')+'</button>';
     });
     ui.modal({title:'🌴 Island Decoration Shop',body:'<p class="hint">Buy a piece, then drag it onto an open patch of island. In Edit Island mode, drag placed decorations to move them or tap one to pick it up.</p>'+cardsHtml(cards),
-      onMount:el=>el.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const d=D.islandDecor.find(x=>x.id===b.dataset.id);if(!d)return;if(s.level<d.level)return ui.toast(d.name+' unlocks at level '+d.level+'.');ui.close();G.Garden.buy(d.id);})
+      onMount:el=>el.querySelectorAll('.card').forEach(b=>b.onclick=()=>{
+        const d=D.islandDecor.find(x=>x.id===b.dataset.id);if(!d)return;
+        if(s.level<d.level)return ui.toast(d.name+' unlocks at level '+d.level+'.');
+        ui.close();
+        if((s.decorInventory[d.id]||0)>0)G.Garden.beginPlace(d.id);else G.Garden.buy(d.id);
+      })
     });
   };
   ui.decorItemMenu = (index) => {
