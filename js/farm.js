@@ -1288,7 +1288,7 @@
         const castPhase=(t+2.4)%8.8,casting=castPhase<1.1,reeling=castPhase>6.9;
         const cast=casting?Math.sin(castPhase/1.1*Math.PI/2):reeling?Math.max(.12,1-(castPhase-6.9)/1.9):1;
         G.drawPerson(ctx,101,9,.55,{gender:'female',skin:mei.skin,shirt:mei.shirt,trim:mei.trim,hair:mei.hair,build:mei.build,outfit:mei.outfit,outfitColor:mei.outfitColor,hairStyle:mei.hairStyle,faceShape:mei.faceShape,facing:'front',t,seed:5.2,mood:'happy',armR:casting?1.15+Math.sin(t*8)*.28:reeling?1.9+Math.sin(t*9)*.2:1.55+Math.sin(t*1.5)*.08,armL:reeling?1.25+Math.sin(t*9)*.16:1.4});
-        const rodX=85,rodY=-40,bobX=153+cast*8+Math.sin(t*1.3)*2,bobY=35+cast*7+Math.sin(t*2)*2;
+        const rodX=85,rodY=-40,bobX=126+cast*6+Math.sin(t*1.3)*2,bobY=72+cast*5+Math.sin(t*2)*2;
         ctx.strokeStyle='#65452f';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(96,-28);ctx.quadraticCurveTo(89,-44,rodX,rodY);ctx.stroke();
         ctx.strokeStyle='rgba(255,248,220,.9)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(rodX,rodY);ctx.quadraticCurveTo(117,-3,bobX,bobY);ctx.stroke();
         ctx.fillStyle='#f28a9b';ctx.beginPath();ctx.arc(bobX,bobY,3,0,Math.PI*2);ctx.fill();
