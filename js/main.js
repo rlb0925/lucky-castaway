@@ -210,16 +210,16 @@
     if (p.maxTravel > (p.edit || p.pan ? 6 : 18)) p.moved = true;
     if(p.edit&&G.Garden){G.Garden.pointerMove(e.clientX,e.clientY,p.moved);return;}
     if(p.cafeDrag&&G.Cafe){if(p.moved)G.Cafe.pointerMove(e.clientX,e.clientY);return;}
-    const onFarm = main.mode === 'game' && main.tab === 'farm';
-    if (!onFarm) return;
-    if (pointers.size === 2 && pinch) {
+    const scene = main.mode === 'game' ? main.tab : '';
+    if (pointers.size === 2 && pinch && ['farm','cafe','aqua'].includes(scene)) {
       const [a, b] = [...pointers.values()];
       const d = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
-      G.Farm.zoomAt(d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2);
-      pinch.d = d;
-    } else if (p.pan && pointers.size === 1 && p.moved) {
-      G.Farm.pan(dx, dy);
-    }
+      const cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,ratio=d/pinch.d;
+      if(scene==='farm')G.Farm.zoomAt(ratio,cx,cy);
+      else if(scene==='cafe')G.Cafe.zoomAt(ratio,cx,cy);
+      else G.Aqua.zoomAt(ratio,cx,cy);
+      pinch.d=d;
+    } else if (scene==='farm' && p.pan && pointers.size===1 && p.moved) G.Farm.pan(dx,dy);
   });
   const finishPointer = (e, cancelled) => {
     const p = pointers.get(e.pointerId); if (!p) return;
@@ -235,7 +235,11 @@
   window.addEventListener('pointercancel', (e) => finishPointer(e, true));
   window.addEventListener('blur', () => { pointers.clear(); pinch = null; });
   canvas.addEventListener('wheel', (e) => {
-    if (main.mode === 'game' && main.tab === 'farm') { e.preventDefault(); G.Farm.zoomAt(e.deltaY < 0 ? 1.1 : 0.9, e.clientX, e.clientY); }
+    if(main.mode!=='game'||!['farm','cafe','aqua'].includes(main.tab))return;
+    e.preventDefault();const factor=e.deltaY<0?1.1:0.9;
+    if(main.tab==='farm')G.Farm.zoomAt(factor,e.clientX,e.clientY);
+    else if(main.tab==='cafe')G.Cafe.zoomAt(factor,e.clientX,e.clientY);
+    else G.Aqua.zoomAt(factor,e.clientX,e.clientY);
   }, { passive: false });
 
   function tap(x, y) {
