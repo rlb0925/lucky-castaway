@@ -162,12 +162,12 @@
         const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
         const seed = (i * 17 + j * 23) % 9;
         const base = k === 'sand'
-          ? (seed % 2 ? '#b69b6d' : '#aa9064')
-          : (seed % 3 === 0 ? '#81784f' : seed % 3 === 1 ? '#77734d' : '#706e49');
+          ? (seed % 2 ? '#b8a879' : '#a99b70')
+          : (seed % 3 === 0 ? '#83b96c' : seed % 3 === 1 ? '#76ad63' : '#699b5a');
         const wash = layer.createRadialGradient(p.x - 5 * z, p.y - 5 * z, z, p.x, p.y, Math.max(hw * 1.65, hh * 2.1));
         wash.addColorStop(0, base);
         wash.addColorStop(.68, base);
-        wash.addColorStop(1, k === 'sand' ? 'rgba(170,144,100,0)' : 'rgba(112,111,73,0)');
+        wash.addColorStop(1, k === 'sand' ? 'rgba(169,155,112,0)' : 'rgba(105,155,90,0)');
         layer.fillStyle = wash;
         layer.beginPath();
         layer.ellipse(p.x, p.y, hw * 1.7, hh * 2.05, 0, 0, Math.PI * 2);
@@ -201,7 +201,7 @@
             for (let blade = 0; blade < blades; blade++) {
               const spread = (blade - (blades - 1) / 2) * 2.3 * z;
               const height = (4.5 + ((seedA + blade * 7) % 5)) * z;
-              layer.strokeStyle = ['rgba(39,91,46,.66)','rgba(94,139,62,.7)','rgba(184,198,112,.62)'][blade % 3];
+              layer.strokeStyle = ['rgba(39,105,49,.66)','rgba(88,151,65,.7)','rgba(174,207,112,.62)'][blade % 3];
               layer.lineWidth = Math.max(.7, (blade % 2 ? 1.15 : 1.5) * z);
               layer.beginPath(); layer.moveTo(gx + spread * .25, gy + 2 * z);
               layer.quadraticCurveTo(gx + spread + (blade % 2 ? 2 : -2) * z, gy - height * .58, gx + spread * 1.35, gy - height);
@@ -638,28 +638,7 @@
       }
     }
 
-    // Winding island footpaths connect the garden, open café, lagoon and fishing dock.
-    // Layered strokes create a softly raised packed-earth road with stone edging.
-    const drawIslandPath=(tiles,width=18)=>{
-      const pts=tiles.map(([i,j])=>Farm.toScreen(iso(i,j).x,iso(i,j).y));
-      const trace=()=>{ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let n=1;n<pts.length-1;n++){const mx=(pts[n].x+pts[n+1].x)/2,my=(pts[n].y+pts[n+1].y)/2;ctx.quadraticCurveTo(pts[n].x,pts[n].y,mx,my);}ctx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);};
-      ctx.save();ctx.lineCap='round';ctx.lineJoin='round';trace();ctx.strokeStyle='rgba(73,54,35,.22)';ctx.lineWidth=(width+7)*z;ctx.stroke();
-      trace();ctx.strokeStyle='#b99a68';ctx.lineWidth=(width+2)*z;ctx.stroke();
-      trace();ctx.strokeStyle='#a88b5e';ctx.lineWidth=width*z;ctx.stroke();
-      trace();ctx.strokeStyle='rgba(222,198,145,.28)';ctx.lineWidth=1.5*z;ctx.stroke();
-      // Small irregular stepping stones soften the path edges.
-      for(let n=1;n<pts.length-1;n++){const p=pts[n];for(let side of [-1,1]){ctx.fillStyle='rgba(116,111,87,.42)';ctx.beginPath();ctx.ellipse(p.x+side*10*z,p.y+((n%2)?5:-5)*z,3.2*z,1.9*z,.2,0,Math.PI*2);ctx.fill();}}
-      ctx.restore();
-    };
-    // Main avenue from the café plaza into the garden, then toward the lagoon.
-    // Main footpath joins the café forecourt to the farm gate.
-    drawIslandPath([[5,4],[6,5],[7,6],[8,7],[9,8],[10,9],[10,11]],15);
-    // West orchard and livestock lane, kept outside the crop rows.
-    drawIslandPath([[5,4],[4,6],[3,8],[2,10],[2,12],[3,14],[4,17]],12);
-    // East lane leads to the raised fishing jetty and stops at its shore entrance.
-    drawIslandPath([[10,9],[12,8],[14,6],[16,4],[18,3],[19,2]],12);
-    // A short path reaches the lagoon bank; the bridge carries foot traffic over water.
-    drawIslandPath([[10,11],[12,12],[14,13]],12);
+    // No decorative road network: preserve open grass between the island districts.
 
     // Timber fence around the rectangular crop district, matching the clear
     // farm-zone boundaries in the reference screenshots.
@@ -1237,17 +1216,7 @@
         ctx.restore();
         // Romantic moonlit cove: flowering banks, paired lanterns and a small
         // timber fishing nook that gives the lagoon its own second fishing spot.
-        // Curved timber footbridge across the upper cove, with visible planks,
-        // handrails and posts to give the lagoon a strong new focal point.
-        ctx.save();ctx.translate(0,96);ctx.rotate(-.12);
-        ctx.fillStyle='rgba(18,45,40,.28)';ctx.beginPath();ctx.ellipse(0,9,67,13,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#5b3b28';ctx.beginPath();ctx.moveTo(-116,-5);ctx.quadraticCurveTo(0,18,116,-5);ctx.lineTo(116,7);ctx.quadraticCurveTo(0,30,-116,7);ctx.closePath();ctx.fill();
-        ctx.fillStyle='#bd8953';ctx.beginPath();ctx.moveTo(-112,-11);ctx.quadraticCurveTo(0,12,112,-11);ctx.lineTo(112,1);ctx.quadraticCurveTo(0,24,-112,1);ctx.closePath();ctx.fill();
-        ctx.strokeStyle='rgba(255,225,184,.62)';ctx.lineWidth=1.3;
-        for(let plank=-8;plank<=8;plank++){const x=plank*14;ctx.beginPath();ctx.moveTo(x,-9+Math.abs(plank)*.25);ctx.lineTo(x,3+Math.abs(plank)*.25);ctx.stroke();}
-        ctx.strokeStyle='#68472e';ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-110,-13);ctx.quadraticCurveTo(0,10,110,-13);ctx.moveTo(-110,-1);ctx.quadraticCurveTo(0,22,110,-1);ctx.stroke();
-        for(let post=-4;post<=4;post++){const x=post*27,y=-8+Math.abs(post)*.35;ctx.strokeStyle='#704a2c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+1);ctx.lineTo(x,y-15);ctx.stroke();ctx.fillStyle='#d7aa72';ctx.beginPath();ctx.arc(x,y-17,2,0,Math.PI*2);ctx.fill();}
-        ctx.restore();
+        // The lagoon remains a natural open-water cove with an unobstructed surface.
         [[-156,-72],[145,-72],[-144,73],[116,91]].forEach(([x,y],i)=>{
           ctx.fillStyle='rgba(28,58,34,.2)';ctx.beginPath();ctx.ellipse(x,y+7,18,6,.1,0,Math.PI*2);ctx.fill();
           for(let n=0;n<4;n++){const a=n*Math.PI/2+i*.3;ctx.fillStyle=['#d98da8','#f0c6a1','#e7a4c2','#f7d58b'][n];ctx.beginPath();ctx.arc(x+Math.cos(a)*6,y+Math.sin(a)*4,3.2,0,Math.PI*2);ctx.fill();}
@@ -1424,8 +1393,8 @@
     // rectangular fishing platform, so the silhouette is unmistakable.
     // The main dock now opens toward the eastern sea, with its landward
     // approach behind the pier and the fishing head projecting offshore.
-    const land={x:p.x-108*z,y:p.y+27*z},elbow={x:p.x+28*z,y:p.y-10*z};
-    const end={x:p.x+194*z,y:p.y-10*z};
+    const land={x:p.x-108*z,y:p.y+27*z},elbow={x:p.x+48*z,y:p.y-10*z};
+    const end={x:p.x+276*z,y:p.y-10*z};
     const quad=(a,b,w)=>{const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),nx=-dy/len*w,ny=dx/len*w;return [{x:a.x+nx,y:a.y+ny},{x:b.x+nx,y:b.y+ny},{x:b.x-nx,y:b.y-ny},{x:a.x-nx,y:a.y-ny}];};
     const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.slice(1).forEach(q=>ctx.lineTo(q.x,q.y));ctx.closePath();ctx.fill();};
     const approach=quad(land,elbow,12*z),arm=quad(elbow,end,16*z);

@@ -1,95 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" width="880" height="600">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340" width="1040" height="680">
 <defs>
- <linearGradient id="patio" x2="0" y2="1"><stop stop-color="#f6e6c5"/><stop offset="1" stop-color="#c79a69"/></linearGradient>
- <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#efbd83"/><stop offset=".55" stop-color="#c77b50"/><stop offset="1" stop-color="#874c38"/></linearGradient>
- <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#c58a55"/><stop offset="1" stop-color="#70432d"/></linearGradient>
- <linearGradient id="counter" x2="0" y2="1"><stop stop-color="#d6a16c"/><stop offset="1" stop-color="#885333"/></linearGradient>
- <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#c9e6d7"/><stop offset="1" stop-color="#659b89"/></linearGradient>
- <radialGradient id="leaf"><stop stop-color="#a5cf75"/><stop offset="1" stop-color="#347446"/></radialGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
- <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+ <linearGradient id="lawn" x2="0" y2="1"><stop stop-color="#8bc96d"/><stop offset="1" stop-color="#3f8749"/></linearGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#f1e6c9"/><stop offset="1" stop-color="#c7b58f"/></linearGradient>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#dca66a"/><stop offset="1" stop-color="#87502f"/></linearGradient>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#f3f6ed"/><stop offset="1" stop-color="#708783"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
 </defs>
-<!-- floating island footprint and layered stone patio -->
-<ellipse cx="220" cy="259" rx="190" ry="34" fill="#193b2a" opacity=".28" filter="url(#shadow)"/>
-<path d="M24 202 220 99 416 202 220 299Z" fill="#477e45"/>
-<path d="M34 198 220 105 406 198 220 286Z" fill="url(#patio)" stroke="#fff0cb" stroke-width="4"/>
-<path d="M47 198 220 112 393 198 220 278Z" fill="#ead8b7" stroke="#b68b60" stroke-width="2"/>
-<g stroke="#c5a47c" stroke-width="1.4" opacity=".75">
- <path d="m78 182 142 71m-105-87 142 71m-105-87 142 71m-105-87 142 71m-105-87 142 71"/>
- <path d="m86 218 143-71m-108 87 143-71m-108 87 143-71m-108 87 143-71m-108 87 143-71"/>
-</g>
-<!-- rear timber service wall and open kitchen -->
-<path d="m126 150 94-49 94 49-94 50Z" fill="#8e5a3c" stroke="#69442f" stroke-width="3"/>
-<path d="m126 150 94 50v29l-94-50Z" fill="#9f6844"/>
-<path d="m220 200 94-50v29l-94 50Z" fill="#75482f"/>
-<path d="m137 145 83-43 83 43-83 44Z" fill="#f5e6c9" stroke="#a8754e" stroke-width="3"/>
-<!-- tiled back splash -->
-<path d="m151 143 69-36 69 36-69 37Z" fill="#d4e1cf" stroke="#b18a64" stroke-width="2"/>
-<g stroke="#aec1ac" stroke-width="1" opacity=".8"><path d="m174 131 69 37m-36-49 69 37m-88-16 0 22m35-40 0 39m35-22 0 22"/></g>
-<!-- service counter -->
-<path d="m137 153 83 44 83-44v22l-83 45-83-45Z" fill="url(#counter)" stroke="#6d442e" stroke-width="2"/>
-<path d="m145 154 75 39 75-39" fill="none" stroke="#f1c58d" stroke-width="3"/>
-<g stroke="#e1b17b" stroke-width="2"><path d="m153 170 0 15m15-7v16m15-8v17m15-8v17m15-8v17m15-17v17m15-25v17m15-25v17m15-25v17"/></g>
-<!-- espresso machine, grinder and serving pieces -->
-<rect x="166" y="116" width="43" height="25" rx="5" fill="#334c48" stroke="#d7c3a2" stroke-width="3"/>
-<rect x="173" y="121" width="29" height="10" rx="2" fill="url(#glass)"/>
-<circle cx="187" cy="136" r="3" fill="#f3d28e"/><path d="M176 141v7m24-7v7" stroke="#67432e" stroke-width="4"/>
-<rect x="230" y="125" width="28" height="16" rx="3" fill="#b7774d" stroke="#75482e" stroke-width="2"/>
-<path d="M235 125v-7h18v7" fill="#d9b184" stroke="#75482e" stroke-width="2"/>
-<circle cx="244" cy="133" r="4" fill="#f5e7c6"/>
-<path d="M270 140q8-12 16 0v7h-16Z" fill="#f3ead8" stroke="#9d7956" stroke-width="2"/>
-<!-- timber pergola structure -->
-<g fill="#765039" stroke="#4d3528" stroke-width="2">
- <path d="m75 184 11 6V77l-11-6Z"/><path d="m354 184 11-6V71l-11 6Z"/>
- <path d="m130 211 10 5v-95l-10-5Z"/><path d="m300 211 10-5v-95l-10 5Z"/>
-</g>
-<g stroke="#a9784d" stroke-width="5" stroke-linecap="round"><path d="m80 76 140-71 140 71"/><path d="m132 117 88-45 88 45"/></g>
-<!-- deep terracotta roof with individual tile rows -->
-<path d="m54 101 166-86 166 86-166 86Z" fill="#774735" stroke="#633a2d" stroke-width="4"/>
-<path d="m66 98 154-79 154 79-154 80Z" fill="url(#roof)" stroke="#f2c18a" stroke-width="3"/>
-<g fill="none" stroke="#a85f43" stroke-width="2" opacity=".82">
- <path d="m91 85 154 79m-128-92 154 79m-128-92 154 79m-128-92 154 79m-128-92 154 79m-128-92 154 79"/>
- <path d="m96 117 154-79m-128 92 154-79m-128 92 154-79m-128 92 154-79m-128 92 154-79"/>
-</g>
-<!-- striped scalloped awning -->
-<path d="m66 98 154 80 154-80-2 20-152 79-152-79Z" fill="#fff1d8" stroke="#8d5239" stroke-width="2"/>
-<g fill="#bd634d"><path d="m91 111 22 11v19l-22-11Zm44 23 22 11v19l-22-11Zm44 23 22 11v19l-22-11Zm88 0 22-11v19l-22 11Zm44-23 22-11v19l-22 11Zm44-23 22-11v19l-22 11Z"/></g>
-<!-- trailing vines and leaves on the posts -->
-<g stroke="#477c43" stroke-width="3" fill="url(#leaf)">
- <path d="M91 105q-12 28 2 49m-2-24q-18-12-21 2 13 10 21-2m-1 11q16-12 20 2-11 11-20-2"/>
- <path d="M348 104q14 29-1 50m1-25q18-12 22 2-13 10-22-2m1 11q-16-12-20 2 11 11 20-2"/>
- <path d="M142 148q-10 21 1 34m-1-17q-13-8-16 2 10 8 16-2"/>
-</g>
-<!-- festoon lights, warm bulb halos -->
-<path d="M88 109q132 65 264 0" fill="none" stroke="#61452f" stroke-width="2"/>
-<g fill="#ffd887" opacity=".28" filter="url(#glow)"><circle cx="119" cy="127" r="12"/><circle cx="166" cy="148" r="12"/><circle cx="220" cy="164" r="13"/><circle cx="275" cy="146" r="12"/><circle cx="321" cy="125" r="12"/></g>
-<g fill="#ffe9aa" stroke="#fff7d7" stroke-width="2"><circle cx="119" cy="127" r="4"/><circle cx="166" cy="148" r="4"/><circle cx="220" cy="164" r="4.5"/><circle cx="275" cy="146" r="4"/><circle cx="321" cy="125" r="4"/></g>
-<!-- café seating, timber bistro tables and chairs -->
+<!-- open tropical restaurant garden footprint -->
+<ellipse cx="260" cy="294" rx="220" ry="31" fill="#183d2b" opacity=".25" filter="url(#shadow)"/>
+<path d="M24 194 260 72 496 194 260 328Z" fill="#397d45"/>
+<path d="M38 191 260 82 482 191 260 313Z" fill="url(#lawn)" stroke="#d6d7a1" stroke-width="4"/>
+<path d="M60 190 260 91 460 190 260 296Z" fill="url(#stone)" stroke="#a68d68" stroke-width="3"/>
+<g stroke="#b7a27f" stroke-width="1.5" opacity=".55"><path d="m93 174 167 88m-115-111 167 88m-115-111 167 88m-115-111 167 88"/><path d="m96 218 167-83m-115 111 167-83m-115 111 167-83m-115 111 167-83"/></g>
+<!-- real outdoor service counter and back prep line -->
+<path d="m122 149 138-69 138 69-138 71Z" fill="#80502f" stroke="#563a29" stroke-width="3"/>
+<path d="m132 145 128-64 128 64-128 66Z" fill="#d6c9a9" stroke="#8b6849" stroke-width="3"/>
+<path d="m132 145 128 66v24l-128-66Z" fill="url(#wood)"/><path d="m260 211 128-66v24l-128 66Z" fill="#87502f"/>
+<path d="m146 142 114-57 114 57-114 58Z" fill="#dce8dd" stroke="#8ba39a" stroke-width="2"/>
+<!-- stainless prep counter, sink, grill and display -->
+<path d="m154 137 106-53 106 53-106 54Z" fill="url(#steel)" stroke="#536d68" stroke-width="2"/>
+<path d="m172 134 47-24 43 22-47 24Z" fill="#4b9ba0" stroke="#edf4e8" stroke-width="3"/>
+<path d="m180 131 39-19 33 17-39 19Z" fill="#8ed5cf"/>
+<path d="m278 116 38-19 40 20-39 20Z" fill="#34484a" stroke="#f2d7a6" stroke-width="3"/>
+<g stroke="#d89a53" stroke-width="3"><path d="m289 116 28 14m-16-20 28 14m-16-20 28 14"/></g>
+<path d="m340 143 24-12 25 13-24 13Z" fill="#f8f4e8" stroke="#a38a67" stroke-width="2"/>
+<g><circle cx="352" cy="142" r="5" fill="#e78b55"/><circle cx="366" cy="149" r="4" fill="#8dbb63"/><circle cx="377" cy="141" r="4" fill="#e8bd68"/></g>
+<!-- front serving bar with food display -->
+<path d="m142 184 118 61 118-61v22l-118 62-118-62Z" fill="url(#wood)" stroke="#704329" stroke-width="3"/>
+<path d="m151 184 109 56 109-56" fill="none" stroke="#f4d39c" stroke-width="4"/>
+<g fill="#fff7e6" stroke="#9e896c" stroke-width="1.5"><ellipse cx="199" cy="197" rx="19" ry="8"/><ellipse cx="260" cy="228" rx="22" ry="9"/><ellipse cx="319" cy="197" rx="19" ry="8"/></g>
+<g><circle cx="193" cy="195" r="5" fill="#e45c4d"/><circle cx="202" cy="199" r="4" fill="#8cb95a"/><circle cx="260" cy="226" r="6" fill="#e7ad4e"/><circle cx="253" cy="231" r="4" fill="#79a85b"/><circle cx="315" cy="196" r="5" fill="#d95b4b"/><circle cx="324" cy="199" r="4" fill="#e5c45f"/></g>
+<!-- individual dining tables, chairs, plates and drinks -->
 <g>
- <ellipse cx="106" cy="220" rx="31" ry="11" fill="#63452e" opacity=".28"/>
- <path d="M106 216v22m-9-3h18" stroke="#6f472d" stroke-width="5"/>
- <ellipse cx="106" cy="212" rx="29" ry="12" fill="#805333"/>
- <ellipse cx="106" cy="208" rx="29" ry="11" fill="#d6a16c" stroke="#815333" stroke-width="3"/>
- <path d="M92 207q14-7 28 0" fill="none" stroke="#f4d5a3" stroke-width="2"/>
- <ellipse cx="330" cy="218" rx="31" ry="11" fill="#63452e" opacity=".28"/>
- <path d="M330 214v22m-9-3h18" stroke="#6f472d" stroke-width="5"/>
- <ellipse cx="330" cy="210" rx="29" ry="12" fill="#805333"/>
- <ellipse cx="330" cy="206" rx="29" ry="11" fill="#d6a16c" stroke="#815333" stroke-width="3"/>
- <path d="M316 205q14-7 28 0" fill="none" stroke="#f4d5a3" stroke-width="2"/>
- <g fill="#845535" stroke="#5d3d2a" stroke-width="2"><path d="m68 215 10-4 1 23-10 4Zm171 31 10-4 1 22-10 4Zm121-28 10-4 1 23-10 4Z"/></g>
- <g fill="#f8ebce"><ellipse cx="106" cy="203" rx="6" ry="3"/><ellipse cx="330" cy="201" rx="6" ry="3"/></g>
- <g fill="#cf7855"><circle cx="98" cy="203" r="2"/><circle cx="322" cy="201" r="2"/></g>
+ <g transform="translate(112 240)"><ellipse cy="24" rx="34" ry="8" fill="#4a3927" opacity=".2"/><path d="M0 0v30" stroke="#6d442b" stroke-width="6"/><ellipse cy="-5" rx="32" ry="13" fill="#98613b"/><ellipse cy="-9" rx="32" ry="12" fill="#e2b77c" stroke="#774b2e" stroke-width="3"/><ellipse cx="-13" cy="-10" rx="8" ry="4" fill="#fff"/><ellipse cx="14" cy="-10" rx="8" ry="4" fill="#fff"/><path d="M-42-6v22m84-22v22" stroke="#765039" stroke-width="7" stroke-linecap="round"/><path d="M-48 13h13m70 0h13" stroke="#d8b17b" stroke-width="4"/></g>
+ <g transform="translate(408 240)"><ellipse cy="24" rx="34" ry="8" fill="#4a3927" opacity=".2"/><path d="M0 0v30" stroke="#6d442b" stroke-width="6"/><ellipse cy="-5" rx="32" ry="13" fill="#98613b"/><ellipse cy="-9" rx="32" ry="12" fill="#e2b77c" stroke="#774b2e" stroke-width="3"/><ellipse cx="-13" cy="-10" rx="8" ry="4" fill="#fff"/><ellipse cx="14" cy="-10" rx="8" ry="4" fill="#fff"/><path d="M-42-6v22m84-22v22" stroke="#765039" stroke-width="7" stroke-linecap="round"/><path d="M-48 13h13m70 0h13" stroke="#d8b17b" stroke-width="4"/></g>
+ <g transform="translate(260 282)"><ellipse cy="18" rx="34" ry="7" fill="#4a3927" opacity=".2"/><path d="M0 0v22" stroke="#6d442b" stroke-width="6"/><ellipse cy="-4" rx="32" ry="12" fill="#98613b"/><ellipse cy="-8" rx="32" ry="11" fill="#e2b77c" stroke="#774b2e" stroke-width="3"/><ellipse cx="-13" cy="-9" rx="8" ry="4" fill="#fff"/><ellipse cx="14" cy="-9" rx="8" ry="4" fill="#fff"/><path d="M-42-4v18m84-18v18" stroke="#765039" stroke-width="7" stroke-linecap="round"/></g>
 </g>
-<!-- planters with layered tropical foliage and flowers -->
-<g>
- <path d="m38 210 28 14-1 20-27-14Z" fill="#a85f43" stroke="#70452e" stroke-width="2"/>
- <path d="M53 216q-17-25-7-39 18 11 10 36m-3 2q8-30 26-25 1 18-21 29m-1-3q-4-25 10-32 11 15-7 32" fill="#4b884b" stroke="#356c40" stroke-width="1.5"/>
- <g fill="#f4b5a1"><circle cx="49" cy="194" r="5"/><circle cx="69" cy="198" r="5"/></g><circle cx="49" cy="194" r="2" fill="#e8c35f"/>
- <path d="m373 209 28-14v20l-27 15Z" fill="#a85f43" stroke="#70452e" stroke-width="2"/>
- <path d="M386 214q-17-25-7-39 18 11 10 36m-3 2q8-30 26-25 1 18-21 29" fill="#4b884b" stroke="#356c40" stroke-width="1.5"/>
- <g fill="#f4b5a1"><circle cx="381" cy="193" r="5"/><circle cx="400" cy="197" r="5"/></g>
-</g>
-<!-- stone edging and small herb clusters -->
-<g fill="#d7c6a5" stroke="#9c8768" stroke-width="1"><ellipse cx="83" cy="248" rx="9" ry="4"/><ellipse cx="116" cy="263" rx="8" ry="3.5"/><ellipse cx="159" cy="276" rx="9" ry="4"/><ellipse cx="280" cy="277" rx="9" ry="4"/><ellipse cx="324" cy="263" rx="8" ry="3.5"/><ellipse cx="357" cy="247" rx="9" ry="4"/></g>
-<g fill="#4b8749"><ellipse cx="145" cy="264" rx="5" ry="2"/><ellipse cx="294" cy="264" rx="6" ry="2.5"/></g>
+<!-- low palms and flowering planters, deliberately no roof or canopy -->
+<g fill="#a96843" stroke="#74452e" stroke-width="2"><path d="m48 208 32 16-1 22-31-17Z"/><path d="m440 207 32-16v22l-31 17Z"/></g>
+<g fill="#3e8749" stroke="#2e6e3c" stroke-width="2"><path d="M65 214q-27-38-10-52 24 14 13 50m0 0q9-39 34-31 0 24-34 31m-3 0q-4-34 17-42 15 19-17 42"/><path d="M455 213q-27-38-10-52 24 14 13 50m0 0q9-39 34-31 0 24-34 31"/></g>
+<g fill="#f5a9bc"><circle cx="58" cy="174" r="5"/><circle cx="91" cy="182" r="5"/><circle cx="448" cy="173" r="5"/><circle cx="480" cy="180" r="5"/></g>
+<!-- lantern posts only, no overhead beams -->
+<g stroke="#6c482f" stroke-width="5"><path d="M84 206v-50m352 50v-50"/></g>
+<g fill="#ffe2a1" stroke="#a06c3d" stroke-width="2"><rect x="77" y="146" width="14" height="17" rx="3"/><rect x="429" y="146" width="14" height="17" rx="3"/></g>
 </svg>
