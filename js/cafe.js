@@ -34,7 +34,7 @@
   const toStage = (sx, sy) => { const L = Cafe.L, C=Cafe.cam, {w,h}=G.main; const x=(sx-w/2-C.x)/C.zoom+w/2, y=(sy-h/2-C.y)/C.zoom+h/2; return { x: (x-L.ox)/L.S, y: (y-L.oy)/L.S }; };
   const toScreen = (x, y) => { const L = Cafe.L, C=Cafe.cam, {w,h}=G.main; const px=L.ox+x*L.S, py=L.oy+y*L.S; return { x:(px-w/2)*C.zoom+w/2+C.x, y:(py-h/2)*C.zoom+h/2+C.y }; };
   Cafe.zoomAt=(factor,sx,sy)=>{layout();const before=toStage(sx,sy),C=Cafe.cam;C.zoom=G.clamp(C.zoom*factor,1,2.45);layout();const after=toScreen(before.x,before.y);C.x+=sx-after.x;C.y+=sy-after.y;};
-  Cafe.pan=(dx,dy)=>{Cafe.cam.x+=dx;Cafe.cam.y+=dy;};
+  Cafe.pan=(dx,dy)=>{const C=Cafe.cam,{w,h}=G.main;const mx=Math.max(0,(w*(C.zoom-1))/2),my=Math.max(0,(h*(C.zoom-1))/2);C.x=G.clamp(C.x+dx,-mx,mx);C.y=G.clamp(C.y+dy,-my,my);};
   Cafe.resetCamera=()=>{Cafe.cam.zoom=1;Cafe.cam.x=0;Cafe.cam.y=0;};
 
   const seatPos = (ti, side) => { const [x, y] = Cafe.L.tables[ti]; return { x: x + (side ? 52 : -52), y: y + 8 }; };
