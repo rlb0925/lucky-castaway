@@ -289,8 +289,8 @@
         $('world-clock-meta').textContent = `Day ${clock.day} · ${clock.season} · ${clock.weather}`;
       }
       if (main.tab === 'farm') G.Farm.update(dt);
-      else if (main.tab === 'cafe') G.Cafe.update(dt);
-      else if (main.tab === 'aqua') G.Aqua.update(dt);
+      if (G.state.cafe && G.state.cafe.built) G.Cafe.update(dt);
+      if (main.tab === 'aqua') G.Aqua.update(dt);
     }
     if (main.mode === 'story') G.Story.update(dt);
     G.fx.update(dt);
