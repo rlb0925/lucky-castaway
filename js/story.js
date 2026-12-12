@@ -6,7 +6,7 @@
   const Story = (G.Story = {
     active: false,
     play(scenes, done) {
-      Object.assign(this, { scenes, done, si: 0, li: 0, t: 0, lt: 0, typed: 0, fade: 1, fadeDir: -1, flags: {}, active: true, _shown: '' });
+      Object.assign(this, { scenes, done, si: 0, li: 0, t: 0, lt: 0, typed: 0, fade: 1, fadeDir: -1, flags: {}, active: true, _shown: '', autoAdvance: true, lineHold: 0, cameraSeed: 0 });
       G.main.setMode('story');
       this.showLine();
     },
@@ -17,7 +17,7 @@
     },
     showLine() {
       const ln = this.line();
-      this.lt = 0; this.typed = 0; this._shown = null;
+      this.lt = 0; this.typed = 0; this.lineHold = 0; this._shown = null;
       if (ln.fx) this.runFx(ln.fx);
       const nameEl = document.getElementById('story-name');
       const who = ln.who;
@@ -43,7 +43,7 @@
     advance() {
       if (!this.active || this.fadeDir) return;
       const full = this.text(this.line()).length;
-      if (this.typed < full) { this.typed = full; return; }
+      if (this.typed < full) { this.typed = full; this.lineHold = 0; return; }
       G.sfx('tap');
       if (this.li < this.scenes[this.si].lines.length - 1) { this.li++; this.showLine(); }
       else this.fadeDir = 1;
@@ -51,7 +51,12 @@
     update(dt) {
       if (!this.active) return;
       this.t += dt; this.lt += dt;
-      this.typed += dt * 42;
+      this.typed += dt * 58;
+      if (this.autoAdvance && !this.fadeDir && this.typed >= this.text(this.line()).length) {
+        this.lineHold += dt;
+        const hold = this.line().who === 'narrator' ? 1.35 : 1.9;
+        if (this.lineHold >= hold) this.advance();
+      }
       if (this.fadeDir === 1) {
         this.fade += dt * 2.2;
         if (this.fade >= 1) {
@@ -73,12 +78,56 @@
       const sc = this.scenes[this.si];
       ctx.save();
       const S = Math.min(w / 500, h / 640);
-      ctx.translate(w / 2, h * 0.4);
-      ctx.scale(S, S);
+      const driftX = Math.sin(this.t * 0.22 + this.si * 1.7) * 5;
+      const driftY = Math.cos(this.t * 0.19 + this.si) * 3;
+      const pushIn = 1 + Math.min(this.t, 12) * 0.0018;
+      ctx.translate(w / 2 + driftX, h * 0.4 + driftY);
+      ctx.scale(S * pushIn, S * pushIn);
       ctx.translate(-400, -300);
       sc.draw(ctx, this);
+      this.drawCartoonAtmosphere(ctx, sc);
       ctx.restore();
-      if (this.fade > 0) { ctx.fillStyle = `rgba(0,0,0,${this.fade})`; ctx.fillRect(0, 0, w, h); }
+      // Soft storybook vignette and warm animated scene transitions.
+      const vignette = ctx.createRadialGradient(w / 2, h * .42, Math.min(w,h)*.2, w / 2, h * .42, Math.max(w,h)*.72);
+      vignette.addColorStop(0, 'rgba(16,42,54,0)');
+      vignette.addColorStop(1, 'rgba(16,42,54,.2)');
+      ctx.fillStyle = vignette; ctx.fillRect(0, 0, w, h);
+      if (this.fade > 0) { ctx.fillStyle = `rgba(255,248,225,${this.fade})`; ctx.fillRect(0, 0, w, h); }
+    },
+    drawCartoonAtmosphere(ctx, scene) {
+      const t = this.t, si = this.si;
+      ctx.save();
+      // Tiny drifting storybook motes keep every shot alive without obscuring the characters.
+      if (si === 2 || si === 5 || si === 6) {
+        for (let i = 0; i < 13; i++) {
+          const x = (i * 83 + Math.sin(t * .55 + i) * 17 + t * (si === 2 ? 7 : 2)) % 820 - 10;
+          const y = 80 + ((i * 61 + Math.sin(t * .8 + i * 2) * 14) % 390);
+          const a = .18 + (Math.sin(t * 2 + i) + 1) * .16;
+          ctx.globalAlpha = a; ctx.fillStyle = si === 2 ? '#ffe58a' : '#fff8d8';
+          ctx.beginPath(); ctx.arc(x, y, 2 + (i % 3), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // Puffy clouds drift continuously in the outdoor shots.
+      if (si === 1 || si === 3 || si === 5 || si === 6) {
+        ctx.globalAlpha = .32; ctx.fillStyle = '#fff';
+        for (let i = 0; i < 3; i++) {
+          const x = ((i * 300 + t * (si === 1 ? 8 : 4)) % 1050) - 120;
+          const y = 62 + i * 37;
+          ctx.beginPath(); ctx.ellipse(x, y, 42, 12, 0, 0, Math.PI * 2); ctx.ellipse(x + 22, y - 7, 24, 15, 0, 0, Math.PI * 2); ctx.ellipse(x + 43, y, 30, 11, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // A playful animated impact burst on the table flip and jackpot reveal.
+      if ((si === 0 && this.flags.flipT != null && t - this.flags.flipT < 1.1) || (si === 2 && this.li >= 4)) {
+        const burst = si === 0 ? G.clamp((t - this.flags.flipT) / .18, 0, 1) : 1;
+        const cx = si === 0 ? 420 : 400, cy = si === 0 ? 310 : 165;
+        ctx.translate(cx, cy); ctx.rotate(t * .8); ctx.globalAlpha = si === 0 ? 1 - burst * .55 : .75;
+        ctx.strokeStyle = si === 0 ? '#ffb454' : '#ffe27a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        for (let i = 0; i < 12; i++) {
+          const a = i * Math.PI / 6, r1 = 28 + burst * 10, r2 = 48 + burst * 36;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); ctx.stroke();
+        }
+      }
+      ctx.restore();
     },
     finish() {
       this.active = false;
