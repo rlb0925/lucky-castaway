@@ -381,7 +381,7 @@
     Cafe.steam.forEach((p) => G.drawEmoji(ctx, '💨', p.x + Math.sin(p.t * 5) * 6, p.y - p.t * 40, 16 + p.t * 10, { alpha: 1 - p.t / 1.4 }));
 
     // A real prep board makes the chopping action readable at a glance.
-    if((Cafe.chef.action==='chop'||Cafe.chef.action==='cook'||Cafe.chef.action==null)&&!Cafe.chef.walk){
+    if(Cafe.chef.action==='chop'&&!Cafe.chef.walk){
       const prepX=Cafe.chef.x+30*Cafe.chef.look,prepY=(Cafe.chef.y==null?L.chefY+34:Cafe.chef.y)-18;
       ctx.save();ctx.fillStyle='rgba(47,30,18,.22)';ctx.beginPath();ctx.ellipse(prepX,prepY+10,24,6,0,0,Math.PI*2);ctx.fill();
       const board=ctx.createLinearGradient(prepX-18,prepY-8,prepX+18,prepY+8);board.addColorStop(0,'#e6bd82');board.addColorStop(1,'#98603a');ctx.fillStyle=board;G.rr(ctx,prepX-20,prepY-8,40,17,4);ctx.fill();
