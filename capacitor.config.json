@@ -1,0 +1,6 @@
+{
+  "appId": "com.luckycastaway.game",
+  "appName": "Lucky Castaway",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
