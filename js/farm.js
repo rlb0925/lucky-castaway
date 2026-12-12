@@ -414,18 +414,17 @@
     }
     ctx.closePath();ctx.clip();
     const hw = (TW / 2) * z, hh = (TH / 2) * z;
-    // island slab + foam
-    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-      if (kind[i][j] === 'water' || !insideIsland(i,j,G.state.level)) continue;
-      const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
-      if (kind[i][j] === 'sand') {
-        ctx.fillStyle = `rgba(255,255,255,${0.25 + Math.sin(t * 2 + i + j) * 0.12})`;
-        diamond(ctx, p.x, p.y + 4 * z, hw * 1.35, hh * 1.35); ctx.fill();
-      }
-      ctx.fillStyle = kind[i][j] === 'sand' ? '#c9a35b' : '#3f7d2c';
-      ctx.beginPath(); ctx.moveTo(p.x - hw, p.y); ctx.lineTo(p.x, p.y + hh); ctx.lineTo(p.x + hw, p.y); ctx.lineTo(p.x + hw, p.y + 10 * z); ctx.lineTo(p.x, p.y + hh + 10 * z); ctx.lineTo(p.x - hw, p.y + 10 * z); ctx.fill();
-    }
-    // Cached soft ground washes replace hundreds of radial gradients per frame.
+    // One continuous landform replaces the old stack of hard-edged tile slabs.
+    // The irregular coastline clips the layered ground, while cached colour washes
+    // provide quiet sand and grass variation without visible diamond seams.
+    const islandBase = ctx.createLinearGradient(0, coast.y - coastRy, 0, coast.y + coastRy);
+    islandBase.addColorStop(0, '#d8c18a');
+    islandBase.addColorStop(.16, '#e4d09b');
+    islandBase.addColorStop(.28, '#a5bd72');
+    islandBase.addColorStop(.56, '#78a85a');
+    islandBase.addColorStop(1, '#4c8548');
+    ctx.fillStyle = islandBase; ctx.fillRect(0, 0, w, h);
+    // Cached soft ground washes add blended terrain colour with no tile outlines.
     drawGroundWash(ctx, w, h, z, hw, hh, s.level);
     // Soft irregular patches add natural variation without hard tile edges.
     for(let q=0;q<34;q++){
@@ -901,8 +900,12 @@
       };
       ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.35,1.25);ctx.translate(-p.x,-p.y);
       ctx.fillStyle='rgba(28,57,35,.22)';ctx.beginPath();ctx.ellipse(p.x,p.y+14*z,145*z,72*z,-.08,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#c9ad76';lagoonPath();ctx.fill();
-      ctx.strokeStyle='rgba(255,242,201,.8)';ctx.lineWidth=3*z;lagoonPath();ctx.stroke();
+      ctx.save();ctx.shadowColor='rgba(28,57,35,.24)';ctx.shadowBlur=13*z;ctx.shadowOffsetY=5*z;
+      ctx.fillStyle='#c9ad76';lagoonPath();ctx.fill();ctx.restore();
+      // Layered soft bank: a muted natural edge, warm sand lip and fine wet-sand highlight.
+      ctx.strokeStyle='rgba(63,105,65,.28)';ctx.lineWidth=13*z;ctx.lineJoin='round';lagoonPath();ctx.stroke();
+      ctx.strokeStyle='rgba(224,202,151,.92)';ctx.lineWidth=6*z;lagoonPath();ctx.stroke();
+      ctx.strokeStyle='rgba(255,248,220,.52)';ctx.lineWidth=1.5*z;lagoonPath();ctx.stroke();
       if(built){
         const water=ctx.createLinearGradient(p.x-70*z,p.y-58*z,p.x+75*z,p.y+54*z);
         water.addColorStop(0,'#9be7d9');water.addColorStop(.35,'#42c6cf');water.addColorStop(.72,'#138da7');water.addColorStop(1,'#075b78');
