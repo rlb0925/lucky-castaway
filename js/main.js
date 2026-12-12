@@ -195,8 +195,8 @@
     if (p.multi) for (const q of pointers.values()) q.multi = true;
     pointers.set(e.pointerId, p);
     if (main.mode === 'game' && main.tab === 'farm' && G.Garden && G.Garden.editing) { p.edit=true; G.Garden.pointerDown(e.clientX,e.clientY); return; }
-    if (main.mode === 'game' && main.tab === 'farm') p.pan=true;
-    if (main.mode === 'game' && main.tab === 'cafe' && G.state.cafe.built && G.Cafe && G.Cafe.pointerDown(e.clientX,e.clientY)) { p.cafeDrag=true; return; }
+    if (main.mode === 'game' && ['farm','cafe','aqua'].includes(main.tab)) p.pan=true;
+    if (main.mode === 'game' && main.tab === 'cafe' && G.state.cafe.built && G.Cafe && G.Cafe.pointerDown(e.clientX,e.clientY)) { p.cafeDrag=true; p.pan=false; return; }
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       pinch = { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
@@ -219,7 +219,11 @@
       else if(scene==='cafe')G.Cafe.zoomAt(ratio,cx,cy);
       else G.Aqua.zoomAt(ratio,cx,cy);
       pinch.d=d;
-    } else if (scene==='farm' && p.pan && pointers.size===1 && p.moved) G.Farm.pan(dx,dy);
+    } else if (p.pan && pointers.size===1 && p.moved) {
+      if(scene==='farm')G.Farm.pan(dx,dy);
+      else if(scene==='cafe')G.Cafe.pan(dx,dy);
+      else if(scene==='aqua')G.Aqua.pan(dx,dy);
+    }
   });
   const finishPointer = (e, cancelled) => {
     const p = pointers.get(e.pointerId); if (!p) return;

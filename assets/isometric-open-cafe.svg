@@ -12,6 +12,26 @@
 <path d="M38 191 260 82 482 191 260 313Z" fill="url(#lawn)" stroke="#d6d7a1" stroke-width="4"/>
 <path d="M60 190 260 91 460 190 260 296Z" fill="url(#stone)" stroke="#a68d68" stroke-width="3"/>
 <g stroke="#b7a27f" stroke-width="1.5" opacity=".55"><path d="m93 174 167 88m-115-111 167 88m-115-111 167 88m-115-111 167 88"/><path d="m96 218 167-83m-115 111 167-83m-115 111 167-83m-115 111 167-83"/></g>
+<!-- taller island pavilion: layered thatch roof, raised ridge and substantial timber posts -->
+<g id="restaurant-pavilion" stroke-linejoin="round">
+ <path d="M42 117 260 8 478 117 260 226Z" fill="#4b3020" stroke="#59351f" stroke-width="5"/>
+ <path d="M53 109 260 20 467 109 260 190Z" fill="#a66a36" stroke="#754323" stroke-width="4"/>
+ <path d="M53 109 260 190 260 207 45 125Z" fill="#704329"/>
+ <path d="M260 190 467 109 475 125 260 207Z" fill="#85502c"/>
+ <path d="M72 108 260 29 448 108 260 181Z" fill="#c18a4e"/>
+ <path d="M92 105 260 36 428 105 260 170Z" fill="#d6a35f"/>
+ <g fill="none" stroke="#85502e" stroke-width="3" opacity=".75">
+  <path d="M102 105 260 43 418 105M118 111 260 55 402 111M137 118 260 68 383 118M156 125 260 80 364 125"/>
+  <path d="M260 31V180M222 48 260 180 298 48M181 65 260 180 339 65"/>
+ </g>
+ <path d="M53 109 260 190 467 109" fill="none" stroke="#f0c27d" stroke-width="7"/>
+ <g stroke="#674329" stroke-width="9">
+  <path d="M78 112V224M442 112V224M260 190V257"/>
+ </g>
+ <g stroke="#d9a66a" stroke-width="3" opacity=".85">
+  <path d="M78 124V220M442 124V220M260 201V252"/>
+ </g>
+</g>
 <!-- real outdoor service counter and back prep line -->
 <path d="m122 149 138-69 138 69-138 71Z" fill="#80502f" stroke="#563a29" stroke-width="3"/>
 <path d="m132 145 128-64 128 64-128 66Z" fill="#d6c9a9" stroke="#8b6849" stroke-width="3"/>

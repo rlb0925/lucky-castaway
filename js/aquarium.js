@@ -65,7 +65,7 @@
   };
 
   Aqua.zoomAt=(factor,sx,sy)=>{const C=Aqua.cam,{w,h}=G.main;const z=G.clamp(C.zoom*factor,1,2.5);const wx=(sx-w/2-C.x)/C.zoom+w/2,wy=(sy-h/2-C.y)/C.zoom+h/2;C.zoom=z;C.x=sx-w/2-(wx-w/2)*z;C.y=sy-h/2-(wy-h/2)*z;};
-  Aqua.pan=(dx,dy)=>{Aqua.cam.x+=dx;Aqua.cam.y+=dy;};
+  Aqua.pan=(dx,dy)=>{const C=Aqua.cam,{w,h}=G.main;const mx=Math.max(0,(w*(C.zoom-1))/2),my=Math.max(0,(h*(C.zoom-1))/2);C.x=G.clamp(C.x+dx,-mx,mx);C.y=G.clamp(C.y+dy,-my,my);};
   Aqua.resetCamera=()=>{Aqua.cam.zoom=1;Aqua.cam.x=0;Aqua.cam.y=0;};
 
   Aqua.draw = (ctx, w, h) => {
