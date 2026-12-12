@@ -156,6 +156,20 @@
     { id: 'mangroveRoot', name: 'Mangrove Roots', icon: '🪵', level: 13, cost: 1800, bonus: 15 },
     { id: 'lotusLantern', name: 'Lotus Lantern', icon: '🏮', level: 15, cost: 2400, bonus: 18 },
   ];
+  D.islandDecor = [
+    {id:'flowerbed',name:'Tropical Flower Bed',icon:'🌺',level:1,cost:45,size:23},
+    {id:'gardenLamp',name:'Garden Lantern',icon:'🏮',level:2,cost:90,size:24},
+    {id:'bench',name:'Wooden Garden Bench',icon:'🪑',level:2,cost:125,size:25},
+    {id:'stoneFountain',name:'Stone Fountain',icon:'⛲',level:4,cost:320,size:30},
+    {id:'hibiscus',name:'Hibiscus Shrub',icon:'🌺',level:3,cost:85,size:24},
+    {id:'pottedPalm',name:'Potted Palm',icon:'🪴',level:3,cost:110,size:25},
+    {id:'swing',name:'Hammock',icon:'🛏️',level:5,cost:260,size:28},
+    {id:'gardenArch',name:'Flower Garden Arch',icon:'🌿',level:6,cost:380,size:30},
+    {id:'rockGarden',name:'Rock Garden',icon:'🪨',level:4,cost:180,size:24},
+    {id:'gazebo',name:'Island Gazebo',icon:'🏡',level:8,cost:750,size:34},
+    {id:'birdBath',name:'Bird Bath',icon:'🕊️',level:5,cost:230,size:24},
+    {id:'bougainvillea',name:'Bougainvillea',icon:'🌸',level:4,cost:145,size:24}
+  ];
   D.tankCap = [5, 8, 12, 16, 20];
   D.tankCost = [0, 500, 1500, 4000, 9000];
   D.hungryAfter = 90; // seconds after feeding a fish gets hungry
