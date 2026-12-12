@@ -41,12 +41,12 @@
   D.producers.forEach((p) => { const [i, j] = p.tile; occ[key(i, j)] = { type: 'prod', id: p.id, i, j }; });
   const structureZones = [
     ...D.producers.map(p => ({i:p.tile[0],j:p.tile[1],r:2.25})),
-    {i:16,j:4,r:3.0}, {i:17,j:17,r:3.0},
+    {i:16,j:4,r:3.0}, {i:18,j:16,r:3.2},
   ];
   const nearStructure = (i,j) => structureZones.some(o => Math.hypot(i-o.i,j-o.j) < o.r);
   const buildings = [
     { type: 'bld', id: 'cafe', i: 16, j: 4 },
-    { type: 'bld', id: 'aqua', i: 17, j: 17 },
+    { type: 'bld', id: 'aqua', i: 18, j: 16 },
   ];
   buildings.forEach((b) => (occ[key(b.i, b.j)] = b));
   // palms on free sand
