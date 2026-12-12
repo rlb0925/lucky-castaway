@@ -1692,7 +1692,31 @@
     for (const o of tall) {
       const p = Farm.toScreen(iso(o.i, o.j).x, iso(o.i, o.j).y);
       const isFruitTree = D.prod(o.id) && D.prod(o.id).type === 'fruitTree';
-      const hitWidth = isFruitTree ? 48 : o.id === 'dock' ? 260 : 42, hitTop = isFruitTree ? 104 : o.id === 'dock' ? 154 : 76;
+      if (o.id === 'dock') {
+        // Match the actual reversed-L pier footprint. The old 520px-wide
+        // rectangle reached inland and stole taps from nearby buildings
+        // such as the chicken coop.
+        const pointSegmentDistance = (px,py,ax,ay,bx,by) => {
+          const dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;
+          const u=len2?G.clamp(((px-ax)*dx+(py-ay)*dy)/len2,0,1):0;
+          return Math.hypot(px-(ax+u*dx),py-(ay+u*dy));
+        };
+        const land={x:p.x-108*z,y:p.y+27*z},elbow={x:p.x+48*z,y:p.y-10*z},end={x:p.x+276*z,y:p.y-10*z};
+        const onApproach=pointSegmentDistance(sx,sy,land.x,land.y,elbow.x,elbow.y)<17*z;
+        const onPier=pointSegmentDistance(sx,sy,elbow.x,elbow.y,end.x,end.y)<21*z;
+        const onHead=sx>p.x+239*z&&sx<p.x+316*z&&sy>p.y-42*z&&sy<p.y+24*z;
+        if(onApproach||onPier||onHead){
+          // Anchor the fishing action above Tomas at the offshore end,
+          // beside the water, rather than below the dock's inland base.
+          const anchor=Farm.toWorld(p.x+278*z,p.y+3*z);
+          const def=D.prod(o.id),st=s.producers[o.id];
+          const label=!st.owned?'Build':!st.running?'Start':'Collect';
+          Farm.actionPrompt={x:anchor.x,y:anchor.y,label:label+' '+def.name,t:5,lift:78,run:o.f};
+          return;
+        }
+        continue;
+      }
+      const hitWidth = isFruitTree ? 48 : 42, hitTop = isFruitTree ? 104 : 76;
       if (Math.abs(sx - p.x) < hitWidth * z && sy < p.y + 24 * z && sy > p.y - hitTop * z) {
         if(isFruitTree){const st=s.producers[o.id],def=D.prod(o.id);const label=!st.owned?'Build':!st.running?'Start':'Collect';Farm.actionPrompt={x:iso(o.i,o.j).x,y:iso(o.i,o.j).y,label:label+' '+def.name,t:5,lift:Math.max(88,hitTop*.72),run:o.f};return;}
         return o.f();
