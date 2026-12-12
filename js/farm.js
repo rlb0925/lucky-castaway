@@ -825,7 +825,7 @@
     walkers.forEach((v) => items.push({ d: depthOf(v) + 0.3, f: () => drawWalker(ctx, v, z, t) }));
     items.push({ d: depthOf(avatar) + 0.3, f: () => {
       const p = Farm.toScreen(avatar.x, avatar.y);
-      const footY = p.y + TH / 2 * z;
+      const footY = p.y + (TH / 2 + 2.5) * z;
       G.drawPerson(ctx, p.x, footY, 0.62 * z, G.playerLook({ walk: avatar.walk, look: avatar.look, facing: avatar.facing || 'front', t, seed: 4.2 }));
       if (avatar.walk > 0) {
         ctx.save(); ctx.globalAlpha = .2; ctx.fillStyle = '#fff1cf';
@@ -1634,7 +1634,7 @@
     }
     // villagers first (they are on top)
     for (const v of walkers) {
-      const p = Farm.toScreen(v.x, v.y), footY=p.y+TH/2*z;
+      const p = Farm.toScreen(v.x, v.y), footY=p.y+(TH/2+2.5)*z;
       if (Math.abs(sx - p.x) < 22 * z + 6 && sy < footY + 5 && sy > footY - 78 * z) {
         G.sfx('pop');
         Farm.bubbles = Farm.bubbles.filter((b) => b.who !== v);
