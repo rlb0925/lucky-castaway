@@ -2,7 +2,7 @@
 (function () {
   const G = window.G;
   const D = G.DATA;
-  const TW = 64, TH = 32, N = 20, SHIFT = 4, ISLAND_CX = 9.5, ISLAND_CY = 9.5;
+  const TW = 64, TH = 32, N = 20, SHIFT = 4, ISLAND_CX = 9.5, ISLAND_CY = 9.5, thirtySeconds = 32;
   // Illustrated isometric world assets. Keep the canvas fallback while images load.
   const cafeArt = new Image();
   cafeArt.src = 'assets/isometric-open-cafe.svg';
@@ -1165,21 +1165,32 @@
         G.drawEmoji(ctx,'🐠',-74+Math.sin(t*.22)*38,-18+Math.cos(t*.3)*16,21,{flip:Math.cos(t*.22)>0});
         G.drawEmoji(ctx,'🐟',57-Math.sin(t*.2)*34,28+Math.cos(t*.26)*13,19,{flip:Math.cos(t*.2)<0});
         G.drawEmoji(ctx,'🐟',-4+Math.sin(t*.17)*56,-54+Math.cos(t*.21)*12,15,{flip:Math.cos(t*.17)>0});
-        // A villager swims laps through the lagoon. The head stays above water,
-        // while alternating arm strokes, wake rings and splashes animate the swim.
+        // An occasional relaxed swimmer crosses the cove. The body stays horizontal,
+        // the face remains clearly above the surface, and long quiet gaps keep the lagoon calm.
         {
-          const sx=24+Math.sin(t*.34)*54,sy=12+Math.cos(t*.48)*18,stroke=Math.sin(t*5.8);
-          ctx.fillStyle='rgba(226,255,247,.22)';ctx.beginPath();ctx.ellipse(sx,sy+9,29,8,.08,0,Math.PI*2);ctx.fill();
-          ctx.strokeStyle='rgba(231,255,248,.58)';ctx.lineWidth=1.5;
-          for(let ring=0;ring<3;ring++){const pulse=(t*.42+ring/3)%1;ctx.globalAlpha=(1-pulse)*.55;ctx.beginPath();ctx.ellipse(sx-24-pulse*12,sy+7,7+pulse*12,2+pulse*2,0,0,Math.PI*2);ctx.stroke();}
-          ctx.globalAlpha=1;
-          ctx.strokeStyle='#e9b38d';ctx.lineWidth=5;ctx.lineCap='round';
-          ctx.beginPath();ctx.moveTo(sx-5,sy+5);ctx.quadraticCurveTo(sx-18,sy-4+stroke*6,sx-24,sy+3);ctx.moveTo(sx+5,sy+5);ctx.quadraticCurveTo(sx+18,sy-4-stroke*6,sx+24,sy+3);ctx.stroke();
-          ctx.fillStyle='#e88ba8';ctx.beginPath();ctx.ellipse(sx,sy+7,12,6,.04,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle='#f0c49b';ctx.beginPath();ctx.arc(sx,sy-5,8,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle='#211714';ctx.beginPath();ctx.arc(sx-5,sy-10,4,Math.PI,Math.PI*2);ctx.arc(sx+2,sy-12,5,Math.PI,Math.PI*2);ctx.fill();
-          ctx.fillStyle='#3b2821';ctx.beginPath();ctx.arc(sx-2.8,sy-5,1,0,Math.PI*2);ctx.arc(sx+2.8,sy-5,1,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(sx-20+stroke*3,sy-1,2,0,Math.PI*2);ctx.arc(sx+20-stroke*3,sy+1,1.7,0,Math.PI*2);ctx.fill();
+          const cycle=(t+4.5)% thirtySeconds;
+          const active=cycle<10;
+          if(active){
+            const fade=Math.min(1,cycle/.9,(10-cycle)/1.2);
+            const progress=cycle/10;
+            const sx=-92+progress*184,sy=18+Math.sin(progress*Math.PI*2)*3;
+            const stroke=Math.sin(cycle*2.2);
+            ctx.save();ctx.globalAlpha=Math.max(0,fade)*.88;
+            ctx.fillStyle='rgba(226,255,247,.25)';ctx.beginPath();ctx.ellipse(sx,sy+8,34,8,.02,0,Math.PI*2);ctx.fill();
+            ctx.strokeStyle='rgba(231,255,248,.52)';ctx.lineWidth=1.4;
+            for(let ring=0;ring<3;ring++){const pulse=(cycle*.36+ring/3)%1;ctx.globalAlpha=Math.max(0,fade)*(1-pulse)*.48;ctx.beginPath();ctx.ellipse(sx-25-pulse*18,sy+8,7+pulse*15,2+pulse*2,0,0,Math.PI*2);ctx.stroke();}
+            ctx.globalAlpha=Math.max(0,fade);
+            // Legs and torso float flat on the surface, trailing behind the head.
+            ctx.strokeStyle='#e9b38d';ctx.lineWidth=4.5;ctx.lineCap='round';
+            ctx.beginPath();ctx.moveTo(sx-10,sy+8);ctx.lineTo(sx-26,sy+10+stroke*1.5);ctx.moveTo(sx-8,sy+11);ctx.lineTo(sx-25,sy+14-stroke*1.5);ctx.stroke();
+            ctx.fillStyle='#e88ba8';ctx.beginPath();ctx.ellipse(sx-2,sy+7,17,5,.02,0,Math.PI*2);ctx.fill();
+            // One arm reaches forward in a gentle paddle, never flailing overhead.
+            ctx.strokeStyle='#f0c49b';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(sx+4,sy+5);ctx.quadraticCurveTo(sx+14,sy+1+stroke*2,sx+20,sy+5);ctx.stroke();
+            ctx.fillStyle='#f0c49b';ctx.beginPath();ctx.arc(sx+13,sy-4,8,0,Math.PI*2);ctx.fill();
+            ctx.fillStyle='#211714';ctx.beginPath();ctx.arc(sx+9,sy-8,4,Math.PI,Math.PI*2);ctx.arc(sx+15,sy-9,4,Math.PI,Math.PI*2);ctx.fill();
+            ctx.fillStyle='#3b2821';ctx.beginPath();ctx.arc(sx+11,sy-4,1,0,Math.PI*2);ctx.arc(sx+16,sy-4,1,0,Math.PI*2);ctx.fill();
+            ctx.restore();
+          }
         }
         ctx.restore();
         // Stones sit in a few natural clusters, rather than forming a dotted ring.
@@ -1387,17 +1398,23 @@
     }
     // Small ambient dining group: guests remain seated, chat with one another,
     // lift food toward their faces and react while the restaurant stays open-air.
-    const diners=[{x:-49,skin:'#d99b76',shirt:'#e87968',hair:'#38251f',gender:'female',arm:1.35},{x:48,skin:'#f0c49b',shirt:'#4f91a2',hair:'#2a211d',gender:'male',arm:1.5}];
+    const diners=[{x:-75,skin:'#d99b76',shirt:'#e87968',hair:'#38251f',gender:'female',arm:1.35},{x:75,skin:'#f0c49b',shirt:'#4f91a2',hair:'#2a211d',gender:'male',arm:1.5}];
     diners.forEach((d,i)=>{
-      const bob=Math.sin(t*2.8+i*1.7)*1.2*z;
-      G.drawPerson(ctx,p.x+d.x*z,p.y-25*z+bob,.43*z,{
+      const bob=Math.sin(t*1.8+i*1.7)*.55*z;
+      const seatY=p.y-25*z;
+      // Draw a visible chair seat and back directly beneath each guest.
+      ctx.save();ctx.fillStyle='rgba(45,35,24,.22)';ctx.beginPath();ctx.ellipse(p.x+d.x*z,seatY+3*z,13*z,4*z,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#80502d';G.rr(ctx,p.x+(d.x-10)*z,seatY-19*z,20*z,17*z,4*z);ctx.fill();
+      ctx.fillStyle='#bd8751';G.rr(ctx,p.x+(d.x-8)*z,seatY-17*z,16*z,13*z,3*z);ctx.fill();
+      ctx.fillStyle='#704126';G.rr(ctx,p.x+(d.x-10)*z,seatY-2*z,20*z,5*z,2*z);ctx.fill();ctx.restore();
+      G.drawPerson(ctx,p.x+d.x*z,seatY+bob,.36*z,{
         gender:d.gender,skin:d.skin,shirt:d.shirt,hair:d.hair,build:'slim',
         facing:'front',sit:true,t,seed:11+i*2.3,mood:'happy',
-        armL:1.1+Math.sin(t*2.1+i)*.22,
-        armR:d.arm+Math.sin(t*3.2+i)*.35,
+        armL:1.12+Math.sin(t*2.1+i)*.12,
+        armR:d.arm+Math.sin(t*2.2+i)*.18,
       });
-      G.drawEmoji(ctx,i?'🍹':'🍽️',p.x+(d.x+(i?16:-15))*z,p.y-48*z+bob,13*z);
-      if(Math.sin(t*1.1+i*2)>.88)G.drawEmoji(ctx,'💬',p.x+d.x*z,p.y-88*z+bob,12*z);
+      G.drawEmoji(ctx,i?'🍹':'🍽️',p.x+(d.x+(i?13:-13))*z,p.y-48*z+bob,11*z);
+      if(Math.sin(t*1.1+i*2)>.88)G.drawEmoji(ctx,'💬',p.x+d.x*z,p.y-86*z+bob,11*z);
     });
     ctx.restore();
     return 150*z;
