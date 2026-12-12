@@ -102,3 +102,15 @@ icons/            app icons
 ```
 
 Enjoy island life! 🌴
+
+
+## 📲 Download the Android APK
+
+The repository now builds a standalone Android APK with the game files bundled inside the app, so the core game does not need a live website connection.
+
+1. Open the repository's **Actions** tab.
+2. Open the latest **Build Lucky Castaway Android APK** run.
+3. Under **Artifacts**, download **Lucky-Castaway-Android-APK**.
+4. Extract the ZIP and open `app-debug.apk` on your Android phone to install it. If Android asks, allow your browser or file manager to install unknown apps.
+
+This is a debug-signed APK for direct installation and testing. It is not a Play Store release-signed build. The workflow runs automatically when game files are updated on `main`, and can also be started manually from Actions.
