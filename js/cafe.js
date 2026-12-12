@@ -3,7 +3,7 @@
   const G = window.G;
   const D = G.DATA;
 
-  const Cafe = (G.Cafe = { t: 0, customers: [], spawnIn: 0.35, chef: { x: 200, tx: 200, walk: 0, look: 1 }, waiter: null, steam: [], cam: {zoom:1,x:0,y:0} });
+  const Cafe = (G.Cafe = { t: 0, passiveRevenueIn: 30, customers: [], spawnIn: 0.35, chef: { x: 200, tx: 200, walk: 0, look: 1 }, waiter: null, steam: [], cam: {zoom:1,x:0,y:0} });
 
   // ---------- layout (portrait phones vs. wide screens) ----------
   function layout() {
@@ -50,6 +50,18 @@
     if (!s || !s.cafe.built) return;
     const L = layout();
     Cafe.t += dt;
+    // Lola's café keeps trading while the player explores other areas.
+    // Walk-in sales are credited automatically, with a modest bonus for extra tables.
+    Cafe.passiveRevenueIn -= dt;
+    if (Cafe.passiveRevenueIn <= 0) {
+      const tables = G.clamp(Math.floor(Number(s.cafe.tables) || 2), 2, D.maxTables);
+      const revenue = 8 + tables * 2;
+      Cafe.passiveRevenueIn += 30;
+      G.addCoins(revenue);
+      G.track('serve', 'cafe_walk_in', 1);
+      G.fx.float(G.main.w - 110, 92, '+' + revenue + ' 🪙 Café', '#fde047', 14);
+      G.save();
+    }
     // chef walking
     const c = Cafe.chef;
     if (!c.init) { c.x=c.tx=L.stoves[0].x; c.y=c.ty=L.chefY+34; c.init=true; }
