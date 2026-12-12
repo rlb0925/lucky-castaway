@@ -48,7 +48,7 @@
   ];
   const nearStructure = (i,j) => structureZones.some(o => Math.hypot(i-o.i,j-o.j) < o.r);
   const basePlotTiles = plotTiles.map(p=>p.slice());
-  const layout=()=>{if(!G.state.islandLayout)G.state.islandLayout={plots:{},producers:{},buildings:{},palms:{},mapRevision:5};const l=G.state.islandLayout;if((l.mapRevision||0)<3){l.buildings={};l.palms={};}if((l.mapRevision||0)<5){l.producers={};l.mapRevision=5;}return l;};
+  const layout=()=>{if(!G.state.islandLayout)G.state.islandLayout={plots:{},producers:{},buildings:{},palms:{},mapRevision:6};const l=G.state.islandLayout;if((l.mapRevision||0)<3){l.buildings={};l.palms={};}if((l.mapRevision||0)<6){l.producers={};l.mapRevision=6;}return l;};
   const plotTile=idx=>layout().plots[idx]||basePlotTiles[idx];
   const producerTile=def=>layout().producers[def.id]||def.tile;
   const buildingTile=b=>layout().buildings[b.id]||[b.i,b.j];
