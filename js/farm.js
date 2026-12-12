@@ -1651,11 +1651,7 @@
   // ---------- input ----------
   Farm.onTap = (sx, sy) => {
     const z = Farm.cam.zoom, s = G.state;
-    // A tap on the floating action chip runs the action attached to that exact target.
-    const prompt=Farm.actionPrompt;
-    if(prompt&&prompt.t>0&&prompt.hit&&Math.abs(sx-prompt.hit.x)<=prompt.hit.w/2+5&&Math.abs(sy-prompt.hit.y)<=prompt.hit.h/2+7){
-      const run=prompt.run;Farm.actionPrompt=null;if(run)run();return;
-    }
+    // Direct-tap interaction: characters, trees and animals respond immediately.
     Farm.actionPrompt=null;
     if (G.Garden && G.Garden.editing) return G.Garden.tap(sx,sy);
     // Resolve a plot tap before tall NPC/building hitboxes can intercept it.
@@ -1668,14 +1664,10 @@
       walkTo(plotI, plotJ);
       return tapPlot(plotHit.idx, sx, sy);
     }
-    // Mei's lagoon fishing interaction is anchored directly above her head.
+    // Tap Mei directly to fish with her. No extra action button.
     if(s.aqua.built){
       const ab=buildings.find(b=>b.id==='aqua'),[ai,aj]=buildingTile(ab),ap=Farm.toScreen(iso(ai,aj).x,iso(ai,aj).y);
-      if(Math.abs(sx-(ap.x+101*z))<30*z&&Math.abs(sy-(ap.y+9*z))<34*z){
-        const anchor=Farm.toWorld(ap.x+101*z,ap.y+9*z);
-        Farm.actionPrompt={x:anchor.x,y:anchor.y,label:'Fish with Mei',t:5,lift:55,run:()=>tapLagoonFishing(ap.x+101*z,ap.y+9*z)};
-        return;
-      }
+      if(Math.abs(sx-(ap.x+101*z))<30*z&&Math.abs(sy-(ap.y+9*z))<34*z){tapLagoonFishing(ap.x+101*z,ap.y+9*z);return;}
     }
     // villagers first (they are on top)
     for (const v of walkers) {
@@ -1683,10 +1675,9 @@
       if (Math.abs(sx - p.x) < 22 * z + 6 && sy < footY + 5 && sy > footY - 78 * z) {
         G.sfx('pop');
         const line=G.choice(villagerLines[v.id]);
-        Farm.actionPrompt={x:v.x,y:v.y,label:'Talk to '+V[v.id].name,t:5,lift:66,run:()=>{
-          Farm.bubbles=Farm.bubbles.filter((b)=>b.who!==v);Farm.bubbles.push({who:v,text:line,t:3});
-          G.speak(line,{gender:V[v.id].gender||'male',rate:v.id==='kiko'?.96:.90});
-        }};
+        Farm.bubbles=Farm.bubbles.filter((b)=>b.who!==v);
+        Farm.bubbles.push({who:v,text:line,t:3});
+        G.speak(line,{gender:V[v.id].gender||'male',rate:v.id==='kiko'?.96:.90});
         return;
       }
     }
@@ -1712,17 +1703,12 @@
         if(onApproach||onPier||onHead){
           // Anchor the fishing action above Tomas at the offshore end,
           // beside the water, rather than below the dock's inland base.
-          const anchor=Farm.toWorld(p.x+278*z,p.y+3*z);
-          const def=D.prod(o.id),st=s.producers[o.id];
-          const label=!st.owned?'Build':!st.running?'Start':'Collect';
-          Farm.actionPrompt={x:anchor.x,y:anchor.y,label:label+' '+def.name,t:5,lift:60,run:o.f};
-          return;
+          return o.f();
         }
         continue;
       }
       const hitWidth = isFruitTree ? 48 : 42, hitTop = isFruitTree ? 104 : 76;
       if (Math.abs(sx - p.x) < hitWidth * z && sy < p.y + 24 * z && sy > p.y - hitTop * z) {
-        if(isFruitTree){const st=s.producers[o.id],def=D.prod(o.id);const label=!st.owned?'Build':!st.running?'Start':'Collect';Farm.actionPrompt={x:iso(o.i,o.j).x,y:iso(o.i,o.j).y,label:label+' '+def.name,t:5,lift:Math.max(88,hitTop*.72),run:o.f};return;}
         return o.f();
       }
     }
