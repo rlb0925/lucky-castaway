@@ -18,7 +18,6 @@
     t: 0,
     tool: null, // {type:'seed', id}
     bubbles: [],
-    actionPrompt: null,
   });
 
   // ---------- map setup ----------
@@ -279,7 +278,6 @@
       } else { const targetSpeed = Math.min(48, d * 1.8); v.speed += (targetSpeed - v.speed) * Math.min(1, dt * 3.5); const sp = Math.min(d, v.speed * dt); v.x += (dx / d) * sp; v.y += (dy / d) * sp; v.walk += dt * (1.35 + v.speed * .012); v.look = dx >= 0 ? 1 : -1; v.facing = 'front'; }
     });
     Farm.bubbles = Farm.bubbles.filter((b) => (b.t -= dt) > 0);
-    if(Farm.actionPrompt&&((Farm.actionPrompt.t-=dt)<=0))Farm.actionPrompt=null;
   };
 
   // ---------- drawing ----------
@@ -830,19 +828,6 @@
 
     // All vessels stay in the ocean background layer. Never draw a boat
     // over the island foreground: this keeps it offshore at every zoom level.
-    // Context action button stays attached to the selected world character or object.
-    if (Farm.actionPrompt && Farm.actionPrompt.t > 0) {
-      const a=Farm.actionPrompt, p=Farm.toScreen(a.x,a.y), lift=(a.lift||82)*z;
-      const bx=p.x, by=p.y-lift+Math.sin(t*4)*2*z;
-      ctx.save();ctx.font='800 '+(12*Math.max(.82,z))+'px system-ui';const bw=Math.max(82,ctx.measureText(a.label).width+30)*Math.max(.82,z),bh=30*Math.max(.82,z);
-      ctx.shadowColor='rgba(20,40,30,.28)';ctx.shadowBlur=9*z;ctx.shadowOffsetY=3*z;
-      G.rr(ctx,bx-bw/2,by-bh/2,bw,bh,bh/2);ctx.fillStyle='#fffdf4';ctx.fill();ctx.shadowColor='transparent';
-      ctx.strokeStyle='#e8b85c';ctx.lineWidth=2*z;ctx.stroke();
-      ctx.fillStyle='#315b3a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.label,bx,by);
-      ctx.beginPath();ctx.moveTo(bx-5*z,by+bh/2-1*z);ctx.lineTo(bx,by+bh/2+6*z);ctx.lineTo(bx+5*z,by+bh/2-1*z);ctx.closePath();ctx.fillStyle='#fffdf4';ctx.fill();ctx.restore();
-      a.hit={x:bx,y:by,w:bw,h:bh};
-    }
-
     // speech bubbles
     Farm.bubbles.forEach((b) => {
       const p = Farm.toScreen(b.who.x, b.who.y);
@@ -1651,12 +1636,6 @@
   // ---------- input ----------
   Farm.onTap = (sx, sy) => {
     const z = Farm.cam.zoom, s = G.state;
-    // A tap on the floating action chip runs the action attached to that exact target.
-    const prompt=Farm.actionPrompt;
-    if(prompt&&prompt.t>0&&prompt.hit&&Math.abs(sx-prompt.hit.x)<=prompt.hit.w/2+5&&Math.abs(sy-prompt.hit.y)<=prompt.hit.h/2+7){
-      const run=prompt.run;Farm.actionPrompt=null;if(run)run();return;
-    }
-    Farm.actionPrompt=null;
     if (G.Garden && G.Garden.editing) return G.Garden.tap(sx,sy);
     // Resolve a plot tap before tall NPC/building hitboxes can intercept it.
     const wpt = Farm.toWorld(sx, sy);
@@ -1668,14 +1647,10 @@
       walkTo(plotI, plotJ);
       return tapPlot(plotHit.idx, sx, sy);
     }
-    // Mei's lagoon fishing interaction is anchored directly above her head.
+    // Tap Mei herself to fish with her. Her fishing float is drawn in the lagoon's foreground water.
     if(s.aqua.built){
       const ab=buildings.find(b=>b.id==='aqua'),[ai,aj]=buildingTile(ab),ap=Farm.toScreen(iso(ai,aj).x,iso(ai,aj).y);
-      if(Math.abs(sx-(ap.x+101*z))<30*z&&Math.abs(sy-(ap.y+9*z))<34*z){
-        const anchor=Farm.toWorld(ap.x+101*z,ap.y+9*z);
-        Farm.actionPrompt={x:anchor.x,y:anchor.y,label:'Fish with Mei',t:5,lift:55,run:()=>tapLagoonFishing(ap.x+101*z,ap.y+9*z)};
-        return;
-      }
+      if(Math.abs(sx-(ap.x+101*z))<30*z&&Math.abs(sy-(ap.y+9*z))<34*z){tapLagoonFishing(ap.x+126*z,ap.y+72*z);return;}
     }
     // villagers first (they are on top)
     for (const v of walkers) {
@@ -1683,10 +1658,9 @@
       if (Math.abs(sx - p.x) < 22 * z + 6 && sy < footY + 5 && sy > footY - 78 * z) {
         G.sfx('pop');
         const line=G.choice(villagerLines[v.id]);
-        Farm.actionPrompt={x:v.x,y:v.y,label:'Talk to '+V[v.id].name,t:5,lift:66,run:()=>{
-          Farm.bubbles=Farm.bubbles.filter((b)=>b.who!==v);Farm.bubbles.push({who:v,text:line,t:3});
-          G.speak(line,{gender:V[v.id].gender||'male',rate:v.id==='kiko'?.96:.90});
-        }};
+        Farm.bubbles=Farm.bubbles.filter((b)=>b.who!==v);
+        Farm.bubbles.push({who:v,text:line,t:3});
+        G.speak(line,{gender:V[v.id].gender||'male',rate:v.id==='kiko'?.96:.90});
         return;
       }
     }
@@ -1710,21 +1684,15 @@
         const onPier=pointSegmentDistance(sx,sy,elbow.x,elbow.y,end.x,end.y)<21*z;
         const onHead=sx>p.x+239*z&&sx<p.x+316*z&&sy>p.y-42*z&&sy<p.y+24*z;
         if(onApproach||onPier||onHead){
-          // Anchor the fishing action above Tomas at the offshore end,
-          // beside the water, rather than below the dock's inland base.
-          const anchor=Farm.toWorld(p.x+278*z,p.y+3*z);
-          const def=D.prod(o.id),st=s.producers[o.id];
-          const label=!st.owned?'Build':!st.running?'Start':'Collect';
-          Farm.actionPrompt={x:anchor.x,y:anchor.y,label:label+' '+def.name,t:5,lift:60,run:o.f};
-          return;
+          return o.f();
         }
         continue;
       }
+      // Tap the visible animals inside their pen, not just the structure's centre.
+      if(o.id==='coop' && Math.abs(sx-p.x)<66*z && Math.abs(sy-(p.y-3*z))<48*z) return o.f();
+      if(o.id==='barn' && Math.abs(sx-p.x)<58*z && Math.abs(sy-(p.y-5*z))<38*z) return o.f();
       const hitWidth = isFruitTree ? 48 : 42, hitTop = isFruitTree ? 104 : 76;
-      if (Math.abs(sx - p.x) < hitWidth * z && sy < p.y + 24 * z && sy > p.y - hitTop * z) {
-        if(isFruitTree){const st=s.producers[o.id],def=D.prod(o.id);const label=!st.owned?'Build':!st.running?'Start':'Collect';Farm.actionPrompt={x:iso(o.i,o.j).x,y:iso(o.i,o.j).y,label:label+' '+def.name,t:5,lift:Math.max(88,hitTop*.72),run:o.f};return;}
-        return o.f();
-      }
+      if (Math.abs(sx - p.x) < hitWidth * z && sy < p.y + 24 * z && sy > p.y - hitTop * z) return o.f();
     }
     // tiles
     const i = Math.round(fi), j = Math.round(fj);
