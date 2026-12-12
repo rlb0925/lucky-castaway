@@ -48,7 +48,7 @@
   ];
   const nearStructure = (i,j) => structureZones.some(o => Math.hypot(i-o.i,j-o.j) < o.r);
   const basePlotTiles = plotTiles.map(p=>p.slice());
-  const layout=()=>{if(!G.state.islandLayout)G.state.islandLayout={plots:{},producers:{},buildings:{},palms:{},mapRevision:3};const l=G.state.islandLayout;if((l.mapRevision||0)<3){l.producers={};l.buildings={};l.palms={};l.mapRevision=3;}return l;};
+  const layout=()=>{if(!G.state.islandLayout)G.state.islandLayout={plots:{},producers:{},buildings:{},palms:{},mapRevision:4};const l=G.state.islandLayout;if((l.mapRevision||0)<3){l.buildings={};l.palms={};}if((l.mapRevision||0)<4){l.producers={};l.mapRevision=4;}return l;};
   const plotTile=idx=>layout().plots[idx]||basePlotTiles[idx];
   const producerTile=def=>layout().producers[def.id]||def.tile;
   const buildingTile=b=>layout().buildings[b.id]||[b.i,b.j];
@@ -1203,6 +1203,28 @@
           ctx.beginPath();ctx.ellipse(x,y,r*1.18,r*.72,(i%3)*.17,0,Math.PI*2);ctx.fill();
           ctx.strokeStyle='rgba(245,244,225,.42)';ctx.lineWidth=1.2;
           ctx.beginPath();ctx.arc(x-2,y-2,r*.7,Math.PI*1.05,Math.PI*1.72);ctx.stroke();
+        });
+        // Small shoreline planting grows between selected stones, rooted on the
+        // landward side so the open water and loose stone outline stay visible.
+        [[-155,-61,0],[-91,-105,1],[48,-107,2],[128,-69,3],[176,-8,4],
+         [164,54,5],[101,99,6],[16,119,7],[-73,103,8],[-143,59,9]].forEach(([x,y,k])=>{
+          const sway=Math.sin(t*.8+k*1.3)*1.1;
+          ctx.save();
+          ctx.fillStyle='rgba(25,49,31,.2)';ctx.beginPath();ctx.ellipse(x+2,y+5,13,5,.12,0,Math.PI*2);ctx.fill();
+          for(let leaf=0;leaf<5;leaf++){
+            const a=(-1.05+leaf*.48)+(k%2?Math.PI:0),len=8+(leaf%3)*2;
+            const ex=x+Math.cos(a)*len+sway,ey=y+Math.sin(a)*len*.52-4;
+            ctx.fillStyle=['#397a43','#4f914d','#6a9e55'][leaf%3];
+            ctx.beginPath();ctx.moveTo(x,y+2);ctx.quadraticCurveTo(x+Math.cos(a)*len*.55-3,y+Math.sin(a)*len*.3-7,ex,ey);
+            ctx.quadraticCurveTo(x+Math.cos(a)*len*.5+3,y+Math.sin(a)*len*.3+1,x,y+2);ctx.fill();
+            ctx.strokeStyle='rgba(205,231,163,.42)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(x,y+2);ctx.lineTo(ex,ey);ctx.stroke();
+          }
+          if(k%2===0){
+            const fx=x+(k%3-1)*4,fy=y-8;
+            for(let pet=0;pet<5;pet++){const a=pet*Math.PI*2/5;ctx.fillStyle=['#f4c1d4','#f5d58b','#e9b5d1'][k%3];ctx.beginPath();ctx.ellipse(fx+Math.cos(a)*3,fy+Math.sin(a)*2.4,3.2,2.1,a,0,Math.PI*2);ctx.fill();}
+            ctx.fillStyle='#e7b84d';ctx.beginPath();ctx.arc(fx,fy,1.6,0,Math.PI*2);ctx.fill();
+          }
+          ctx.restore();
         });
         // Layered aquatic garden: clustered lily pads, lotus blooms and submerged
         // grasses create a natural focal point instead of a few isolated circles.
