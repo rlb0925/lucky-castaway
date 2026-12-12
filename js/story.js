@@ -159,56 +159,83 @@
   }
   function palm(ctx, x, y, s, t, lean = 0.15) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-    const sway = Math.sin(t * 1.15 + x * .02) * 5.5;
-    const bend = lean * 150;
-    // A gently curved, shaded trunk with irregular bark rings and a sunlit edge.
-    const trunk = ctx.createLinearGradient(-8, 0, 10, -160);
-    trunk.addColorStop(0, '#704326'); trunk.addColorStop(.42, '#b77b43'); trunk.addColorStop(.72, '#d5a267'); trunk.addColorStop(1, '#81502e');
-    ctx.fillStyle = trunk; ctx.strokeStyle = '#704326'; ctx.lineWidth = 2.1;
-    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.bezierCurveTo(-15, -48, bend * .28 - 4, -105, bend - 7, -160);
-    ctx.lineTo(bend + 8, -160); ctx.bezierCurveTo(bend * .35 + 13, -102, 13, -48, 8, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = 'rgba(78,45,24,.42)'; ctx.lineWidth = 1.7;
-    for (let k = 1; k < 10; k++) {
-      const u = k / 10, yy = -k * 15.5, bx = bend * Math.pow(u, 1.55);
-      ctx.beginPath(); ctx.quadraticCurveTo(bx - 5, yy - 3, bx + 7, yy - 1); ctx.stroke();
+    const sway = Math.sin(t * 1.05 + x * .02) * 5;
+    const trunkLean = lean * 145;
+    // Tapered, gently curved trunk with warm sunlit bark and darker side shading.
+    const bark = ctx.createLinearGradient(-11, 0, 13, -170);
+    bark.addColorStop(0, '#56351f'); bark.addColorStop(.2, '#95603a');
+    bark.addColorStop(.48, '#c18a55'); bark.addColorStop(.72, '#d7a66b');
+    bark.addColorStop(1, '#694329');
+    ctx.fillStyle = bark; ctx.strokeStyle = '#634027'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-10, 0);
+    ctx.bezierCurveTo(-17, -48, trunkLean * .3 - 5, -112, trunkLean - 8, -166);
+    ctx.quadraticCurveTo(trunkLean, -174, trunkLean + 9, -165);
+    ctx.bezierCurveTo(trunkLean * .38 + 15, -108, 15, -48, 10, 0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Irregular growth rings and fine vertical fibers give the trunk a less plastic finish.
+    for (let k = 1; k < 13; k++) {
+      const u = k / 13, yy = -k * 12.5, bx = trunkLean * Math.pow(u, 1.45);
+      ctx.strokeStyle = k % 3 ? 'rgba(75,43,25,.35)' : 'rgba(244,194,128,.42)';
+      ctx.lineWidth = k % 3 ? 1.6 : 2.1;
+      ctx.beginPath(); ctx.quadraticCurveTo(bx - 6, yy - 2, bx + 7, yy + 1); ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(255,219,158,.35)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(-3, -8); ctx.bezierCurveTo(-5, -54, bend * .3, -112, bend - 3, -154); ctx.stroke();
-    const crownX = bend + sway, crownY = -160;
+    ctx.strokeStyle = 'rgba(255,222,171,.42)'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-4, -8); ctx.bezierCurveTo(-6, -55, trunkLean * .3, -112, trunkLean - 3, -158); ctx.stroke();
+    ctx.strokeStyle = 'rgba(54,35,22,.3)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(7, -14); ctx.bezierCurveTo(9, -65, trunkLean * .5 + 10, -118, trunkLean + 7, -157); ctx.stroke();
+
+    const crownX = trunkLean + sway, crownY = -166;
     ctx.save(); ctx.translate(crownX, crownY);
-    // Each crown frond is built from a flexible rib and tapered leaflets.
-    // Subtle differences in length and curvature keep the canopy organic.
-    for (let i = 0; i < 11; i++) {
-      const a = -Math.PI / 2 + (i - 5) * .305 + Math.sin(t * .82 + i * 1.61) * .035;
-      const length = 70 + (i % 4) * 7;
-      ctx.save(); ctx.rotate(a);
-      const bend = Math.sin(t * 1.05 + i * 1.3) * 3.2;
-      ctx.strokeStyle = '#276c3d'; ctx.lineWidth = 2.2;
+    // Layered arching fronds: curved central ribs with paired, tapered leaflets.
+    for (let i = 0; i < 13; i++) {
+      const angle = -Math.PI / 2 + (i - 6) * .245 + Math.sin(t * .7 + i * 1.6) * .025;
+      const length = 66 + (i % 5) * 7;
+      ctx.save(); ctx.rotate(angle);
+      const droop = 5 + (i % 3) * 2;
+      const wave = Math.sin(t * .9 + i * 1.2) * 2.5;
+      ctx.strokeStyle = '#245b35'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(length * .25, -5, length * .68, 8 + bend, length, 2 + bend); ctx.stroke();
-      for (let q = 1; q <= 15; q++) {
-        const u = q / 16, lx = length * u, taper = Math.sin(u * Math.PI) * (5.2 - u * 1.6);
-        const sweep = bend * u * u;
+      ctx.bezierCurveTo(length * .22, -9, length * .66, droop + wave, length, 8 + droop + wave); ctx.stroke();
+      ctx.strokeStyle = i % 2 ? '#76ad55' : '#5e9d4d'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(1, -1);
+      ctx.bezierCurveTo(length * .3, -8, length * .7, droop + wave - 1, length - 2, 7 + droop + wave); ctx.stroke();
+      for (let q = 1; q <= 18; q++) {
+        const u = q / 19, lx = length * u;
+        const reach = Math.sin(u * Math.PI) * (7.5 - u * 2.5);
+        const centerY = -9 * u * (1 - u) + (droop + wave) * u * u;
         for (const side of [-1, 1]) {
-          const reach = taper * (side < 0 ? 1 : .82), leafEndX = lx + 5.5 + u * 3;
-          const leafEndY = 2 + sweep + side * reach;
-          ctx.fillStyle = side < 0 ? (i % 2 ? '#39884a' : '#4b9a50') : (i % 2 ? '#2f7842' : '#3d8d49');
-          ctx.beginPath(); ctx.moveTo(lx - 1.5, 1 + sweep);
-          ctx.quadraticCurveTo(lx + 1, side * reach * .72 + sweep, leafEndX, leafEndY);
-          ctx.quadraticCurveTo(lx + 3, side * reach * .42 + sweep, lx + 1.2, 2 + sweep);
+          const tipX = lx + 5 + u * 4, tipY = centerY + side * reach;
+          ctx.fillStyle = side < 0 ? (i % 2 ? '#4b9850' : '#5ba65a') : (i % 2 ? '#2f7540' : '#3b8748');
+          ctx.beginPath(); ctx.moveTo(lx - 1, centerY);
+          ctx.quadraticCurveTo(lx + 1.5, centerY + side * reach * .75, tipX, tipY);
+          ctx.quadraticCurveTo(lx + 3, centerY + side * reach * .38, lx + 1, centerY + 1);
           ctx.closePath(); ctx.fill();
         }
       }
-      ctx.strokeStyle = 'rgba(190,231,151,.3)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(5, -1); ctx.quadraticCurveTo(length * .52, -1, length - 4, 2 + bend); ctx.stroke();
       ctx.restore();
     }
-    // Fresh green crown sheath, coconuts and small specular highlights.
-    ctx.fillStyle = '#347e43'; ctx.beginPath(); ctx.ellipse(0, 1, 13, 8, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#875126'; ctx.strokeStyle = '#5e381e'; ctx.lineWidth = 1.5;
-    [[-8, 10], [7, 11], [0, 20]].forEach(([cx, cy], i) => {
-      ctx.beginPath(); ctx.ellipse(cx, cy, 7.2, 8.2, i * .18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,220,165,.48)'; ctx.beginPath(); ctx.arc(cx - 2, cy - 3, 2, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#875126';
+    // Crown base and fresh spear leaves.
+    const crown = ctx.createRadialGradient(-3, -3, 2, 0, 1, 19);
+    crown.addColorStop(0, '#78b95a'); crown.addColorStop(.55, '#367e43'); crown.addColorStop(1, '#1d5934');
+    ctx.fillStyle = crown; ctx.beginPath(); ctx.ellipse(0, 2, 15, 9, 0, 0, Math.PI * 2); ctx.fill();
+    for (let q = 0; q < 4; q++) {
+      ctx.strokeStyle = q % 2 ? '#80bb61' : '#4f984e'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo((q - 1.5) * 3, 1); ctx.quadraticCurveTo((q - 1.5) * 7, -18, (q - 1.5) * 13, -30 - (q % 2) * 5); ctx.stroke();
+    }
+    // Three oval coconuts with husk texture and natural highlights.
+    [[-9, 11, -0.22], [8, 12, .2], [0, 23, -.04]].forEach(([cx, cy, rot], i) => {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+      const husk = ctx.createLinearGradient(-7, -8, 7, 9);
+      husk.addColorStop(0, '#c28a4d'); husk.addColorStop(.35, '#98602f');
+      husk.addColorStop(.72, '#704322'); husk.addColorStop(1, '#4e321f');
+      ctx.fillStyle = husk; ctx.strokeStyle = '#4d321f'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(0, 0, 7.2, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(230,184,119,.5)'; ctx.lineWidth = .7;
+      for (let strand = -2; strand <= 2; strand++) {
+        ctx.beginPath(); ctx.moveTo(strand * 1.5, -7); ctx.quadraticCurveTo(strand * 2.2 + 1, 0, strand * 1.4, 7); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(255,225,174,.52)'; ctx.beginPath(); ctx.ellipse(-2.4, -3.5, 1.8, 2.6, -.3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     });
     ctx.restore(); ctx.restore();
   }
