@@ -244,7 +244,7 @@
     if (g.t === 'sell') return `Sell ${n} ${g.id ? D.item(g.id).icon+' '+D.item(g.id).name : 'items'}`;
     if (g.t === 'water') return `Water ${n} growing crops 💧`;
     if (g.t === 'buy') {
-      const names = { plot: 'Clear a farm plot 🪓', cafe: 'Rebuild the Café ☕', aqua: 'Restore the Fish Pond 🌊', stove: 'Buy a new stove 🔥', table: 'Buy a new table 🪑', decor: 'Buy fish pond decorations 🍄', tank: 'Expand the lagoon 🌊', waiter: 'Hire a waiter 🤵' };
+      const names = { plot: 'Clear a farm plot 🪓', cafe: 'Rebuild the Café ☕', aqua: 'Restore the Fish Pond 🌊', stove: 'Buy a new stove 🔥', table: 'Buy a new table 🪑', decor: 'Buy fish pond decorations 🍄', tank: 'Expand the Fish Pond 🌊', waiter: 'Hire a waiter 🤵' };
       const p = D.prod(g.id);
       return (p ? `Build the ${p.name} ${p.icon}` : names[g.id] || g.id) + (n > 1 ? ` ×${n}` : '');
     }
