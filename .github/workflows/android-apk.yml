@@ -1,4 +1,4 @@
-name: Build Lucky Castaway Android APK
+name: Build Lucky Castaway Android APK # v1.0.2 clean-package build
 
 on:
   workflow_dispatch:
