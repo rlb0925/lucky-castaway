@@ -886,65 +886,83 @@
     }
     if (b.id === 'aqua') {
       const built = s.aqua.built, unlocked = s.level >= D.areas.aqua.level;
-      // A winding, sheltered tidal pool with a hooked inlet, pale sand shelf and deep central channel.
-      const lagoonPath=(inset=0)=>{
+      // A single, softly irregular freshwater fish pond. Each bank and water edge
+      // is drawn once to avoid the doubled, stamped-outline appearance.
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.scale(z,z);
+      const pondPath=(scale=1)=>{
         ctx.beginPath();
-        ctx.moveTo(p.x-122*z+inset,p.y-5*z);
-        ctx.bezierCurveTo(p.x-111*z,p.y-51*z+inset,p.x-52*z,p.y-73*z+inset,p.x+3*z,p.y-62*z+inset);
-        ctx.bezierCurveTo(p.x+44*z,p.y-55*z,p.x+53*z,p.y-31*z,p.x+91*z,p.y-35*z);
-        ctx.bezierCurveTo(p.x+132*z,p.y-39*z,p.x+144*z,p.y-8*z,p.x+119*z,p.y+20*z);
-        ctx.bezierCurveTo(p.x+96*z,p.y+47*z,p.x+48*z,p.y+54*z,p.x+8*z,p.y+43*z);
-        ctx.bezierCurveTo(p.x-30*z,p.y+65*z,p.x-92*z,p.y+45*z,p.x-116*z,p.y+20*z);
-        ctx.bezierCurveTo(p.x-130*z,p.y+7*z,p.x-133*z,p.y-1*z,p.x-122*z,p.y-5*z);
+        ctx.moveTo(-118*scale,-2*scale);
+        ctx.bezierCurveTo(-111*scale,-43*scale,-68*scale,-62*scale,-24*scale,-57*scale);
+        ctx.bezierCurveTo(13*scale,-70*scale,62*scale,-53*scale,91*scale,-28*scale);
+        ctx.bezierCurveTo(126*scale,-1*scale,113*scale,34*scale,78*scale,48*scale);
+        ctx.bezierCurveTo(42*scale,66*scale,-7*scale,58*scale,-39*scale,48*scale);
+        ctx.bezierCurveTo(-83*scale,54*scale,-127*scale,31*scale,-128*scale,12*scale);
+        ctx.quadraticCurveTo(-130*scale,3*scale,-118*scale,-2*scale);
         ctx.closePath();
       };
-      ctx.save();ctx.translate(p.x,p.y);ctx.scale(1.35,1.25);ctx.translate(-p.x,-p.y);
-      ctx.fillStyle='rgba(28,57,35,.22)';ctx.beginPath();ctx.ellipse(p.x,p.y+14*z,145*z,72*z,-.08,0,Math.PI*2);ctx.fill();
-      ctx.save();ctx.shadowColor='rgba(28,57,35,.24)';ctx.shadowBlur=13*z;ctx.shadowOffsetY=5*z;
-      ctx.fillStyle='#c9ad76';lagoonPath();ctx.fill();ctx.restore();
-      // Layered soft bank: a muted natural edge, warm sand lip and fine wet-sand highlight.
-      ctx.strokeStyle='rgba(63,105,65,.28)';ctx.lineWidth=13*z;ctx.lineJoin='round';lagoonPath();ctx.stroke();
-      ctx.strokeStyle='rgba(224,202,151,.92)';ctx.lineWidth=6*z;lagoonPath();ctx.stroke();
-      ctx.strokeStyle='rgba(255,248,220,.52)';ctx.lineWidth=1.5*z;lagoonPath();ctx.stroke();
+      // Soft ground shadow and one continuous grassy bank.
+      ctx.fillStyle='rgba(35,54,34,.22)';
+      ctx.beginPath();ctx.ellipse(0,13,139,69,-.05,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#668b4d';pondPath(1.08);ctx.fill();
+      ctx.strokeStyle='rgba(48,83,48,.55)';ctx.lineWidth=2.5;pondPath(1.08);ctx.stroke();
+      // Warm earth and sand shelf, inset evenly around the water.
+      ctx.fillStyle='#d6bd8b';pondPath(.94);ctx.fill();
+      ctx.strokeStyle='rgba(245,229,190,.72)';ctx.lineWidth=1.6;pondPath(.94);ctx.stroke();
       if(built){
-        const water=ctx.createLinearGradient(p.x-70*z,p.y-58*z,p.x+75*z,p.y+54*z);
-        water.addColorStop(0,'#9be7d9');water.addColorStop(.35,'#42c6cf');water.addColorStop(.72,'#138da7');water.addColorStop(1,'#075b78');
-        ctx.fillStyle=water;lagoonPath(7*z);ctx.fill();
-        ctx.save();lagoonPath(7*z);ctx.clip();
-        // Sunlit shallow sandbars and a darker winding channel create real depth.
-        ctx.fillStyle='rgba(231,224,164,.32)';ctx.beginPath();ctx.ellipse(p.x-67*z,p.y+14*z,37*z,15*z,-.3,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='rgba(4,82,111,.22)';ctx.beginPath();ctx.ellipse(p.x+24*z,p.y-1*z,76*z,17*z,-.18,0,Math.PI*2);ctx.fill();
-        for(let r=0;r<6;r++){
-          const rx=p.x-65*z+r*24*z,ry=p.y-27*z+Math.sin(t*.55+r)*18*z;
-          ctx.strokeStyle='rgba(226,255,248,'+(.28+.12*Math.sin(t+r))+')';ctx.lineWidth=1.5*z;
-          ctx.beginPath();ctx.ellipse(rx,ry,18*z+(r%3)*7*z,3*z,Math.sin(r)*.12,0,Math.PI*2);ctx.stroke();
+        const water=ctx.createLinearGradient(-65,-55,70,58);
+        water.addColorStop(0,'#a8e5cf');water.addColorStop(.34,'#62c7b5');
+        water.addColorStop(.72,'#319b9b');water.addColorStop(1,'#216f78');
+        ctx.fillStyle=water;pondPath(.83);ctx.fill();
+        ctx.save();pondPath(.83);ctx.clip();
+        // Gentle depth shading and a few clean, slow-moving surface rings.
+        const depth=ctx.createRadialGradient(-22,-22,8,8,0,125);
+        depth.addColorStop(0,'rgba(218,247,207,.16)');depth.addColorStop(1,'rgba(10,70,78,.25)');
+        ctx.fillStyle=depth;ctx.fillRect(-140,-80,280,160);
+        for(let ripple=0;ripple<4;ripple++){
+          const rx=-67+ripple*42+Math.sin(t*.42+ripple)*5;
+          const ry=-20+Math.sin(t*.55+ripple*1.7)*19;
+          ctx.strokeStyle='rgba(232,255,240,'+(.25-ripple*.025)+')';
+          ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(rx,ry,13+(ripple%2)*5,2.2,.08,0,Math.PI*2);ctx.stroke();
         }
-        // Reef stones and broken coral at the quiet inside edge.
-        for(let rock=0;rock<9;rock++){
-          const rx=p.x-94*z+(rock*23%190)*z,ry=p.y+Math.sin(rock*1.7)*29*z;
-          ctx.fillStyle=rock%3?'rgba(64,125,102,.65)':'rgba(224,183,126,.78)';
-          ctx.beginPath();ctx.ellipse(rx,ry,4*z+(rock%3)*2*z,2.4*z,rock*.3,0,Math.PI*2);ctx.fill();
-        }
-        ctx.restore();
-        G.drawEmoji(ctx,'🐠',p.x+Math.sin(t*.7)*62*z,p.y-8*z+Math.cos(t)*17*z,21*z,{flip:Math.cos(t)>.0});
-        G.drawEmoji(ctx,'🐟',p.x-Math.sin(t*.55)*57*z,p.y+13*z+Math.cos(t*1.3)*11*z,18*z,{flip:Math.cos(t*.55)<0});
-        G.drawEmoji(ctx,'🐚',p.x-112*z,p.y+2*z,16*z);
-        // Lilies gather in quiet coves instead of forming a neat circular ring.
-        for(let lily=0;lily<6;lily++){
-          const lx=p.x-63*z+(lily*31%128)*z,ly=p.y-34*z+Math.sin(lily*2.1)*25*z,sway=Math.sin(t*.8+lily*1.7)*1.4*z;
+        // Small fish glide through the pond with plenty of open water around them.
+        G.drawEmoji(ctx,'🐠',-43+Math.sin(t*.48)*35,-7+Math.cos(t*.7)*13,17,{flip:Math.cos(t*.48)>0});
+        G.drawEmoji(ctx,'🐟',43-Math.sin(t*.38)*29,17+Math.cos(t*.62)*9,15,{flip:Math.cos(t*.38)<0});
+        G.drawEmoji(ctx,'🐟',4+Math.sin(t*.31+2)*58,-31+Math.cos(t*.44+2)*7,12,{flip:Math.cos(t*.31+2)>0});
+        // Lily pads sit near the edges, not in a perfect repeated ring.
+        [[-83,-25],[-53,34],[72,-28],[88,12]].forEach(([lx,ly],i)=>{
+          const sway=Math.sin(t*.65+i*1.8)*1.2;
           ctx.save();ctx.translate(lx+sway,ly);
-          ctx.fillStyle='rgba(5,72,76,.2)';ctx.beginPath();ctx.ellipse(1*z,3*z,11*z,5*z,.18,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle=['#397d54','#4d985d','#34764d'][lily%3];ctx.beginPath();ctx.ellipse(0,0,11*z,6*z,-.22,0,Math.PI*2);ctx.fill();
-          ctx.strokeStyle='rgba(190,229,155,.52)';ctx.lineWidth=.8*z;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(8*z,-2*z);ctx.stroke();ctx.restore();
-          if(lily===1||lily===4){ctx.save();ctx.translate(lx+sway,ly-4*z+Math.sin(t*1.7+lily)*.7*z);for(let pet=0;pet<7;pet++){const pa=pet*Math.PI*2/7;ctx.fillStyle=pet%2?'#fff0f5':'#ffd4e5';ctx.beginPath();ctx.ellipse(Math.cos(pa)*3.5*z,Math.sin(pa)*3.5*z,2.6*z,1.7*z,pa,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#f4bd55';ctx.beginPath();ctx.arc(0,0,1.8*z,0,Math.PI*2);ctx.fill();ctx.restore();}
+          ctx.fillStyle='rgba(12,66,57,.18)';ctx.beginPath();ctx.ellipse(1,3,9,4,.1,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle=['#4e9256','#397e4b','#5a9b5c'][i%3];
+          ctx.beginPath();ctx.ellipse(0,0,9,5,-.2,0,Math.PI*2);ctx.fill();
+          ctx.strokeStyle='rgba(205,231,163,.5)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(6,-1);ctx.stroke();
+          if(i===1){ctx.fillStyle='#f6c5d4';for(let pet=0;pet<5;pet++){const a=pet*Math.PI*2/5;ctx.beginPath();ctx.arc(Math.cos(a)*3,Math.sin(a)*3,1.8,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#f5c45a';ctx.beginPath();ctx.arc(0,0,1.4,0,Math.PI*2);ctx.fill();}
+          ctx.restore();
+        });
+        ctx.restore();
+        // Reeds and a couple of stones frame the pond without crowding it.
+        for(let reed=0;reed<5;reed++){
+          const rx=-103+reed*49,ry=reed%2?-31:35;
+          ctx.strokeStyle='#477d4b';ctx.lineWidth=1.7;ctx.lineCap='round';
+          for(let blade=0;blade<2;blade++){
+            const sway=Math.sin(t*1.1+reed+blade)*2.2;
+            ctx.beginPath();ctx.moveTo(rx,ry+5);ctx.quadraticCurveTo(rx+sway,ry-3,rx+sway*1.4,ry-12-blade*3);ctx.stroke();
+          }
         }
-        // Reeds, tiny flowers, dragonflies and a hopping frog soften the coves.
-        for(let reed=0;reed<9;reed++){const rxp=p.x-112*z+(reed*29%220)*z,ryp=p.y+Math.sin(reed*1.4)*48*z;ctx.save();ctx.translate(rxp,ryp);ctx.strokeStyle='#477d48';ctx.lineWidth=1.4*z;for(let blade=0;blade<3;blade++){ctx.beginPath();ctx.moveTo(0,4*z);ctx.quadraticCurveTo((blade-1)*4*z,-2*z,(blade-1)*6*z,-10*z+Math.sin(t*1.4+reed)*z);ctx.stroke();}if(reed%3===0){ctx.fillStyle='#f8b4c8';ctx.beginPath();ctx.arc(0,-11*z,2*z,0,Math.PI*2);ctx.fill();}ctx.restore();}
-        for(let fly=0;fly<3;fly++){const fx=p.x+Math.sin(t*(.72+fly*.12)+fly*2.2)*88*z,fy=p.y-35*z+Math.cos(t*1.1+fly*2.4)*20*z,flap=Math.sin(t*22+fly*2)*2.2*z;ctx.save();ctx.translate(fx,fy);ctx.strokeStyle='rgba(47,86,77,.75)';ctx.lineWidth=1.1*z;ctx.beginPath();ctx.moveTo(-4*z,0);ctx.lineTo(5*z,0);ctx.stroke();ctx.fillStyle='rgba(201,242,239,.78)';ctx.beginPath();ctx.ellipse(-1*z,-flap,4*z,1.2*z,-.3,0,Math.PI*2);ctx.ellipse(2*z,flap,4*z,1.2*z,.3,0,Math.PI*2);ctx.fill();ctx.restore();}
-        {const hop=Math.pow(Math.max(0,Math.sin(t*.72+1.4)),8)*7*z,fx=p.x+35*z+Math.sin(t*.42)*5*z,fy=p.y+12*z-hop;ctx.save();ctx.translate(fx,fy);ctx.fillStyle='#5e9d55';ctx.beginPath();ctx.ellipse(0,0,5*z,3*z,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#82b96a';ctx.beginPath();ctx.arc(-3*z,-2*z,2*z,0,Math.PI*2);ctx.arc(3*z,-2*z,2*z,0,Math.PI*2);ctx.fill();ctx.restore();}
-      }else G.drawEmoji(ctx,'🚧',p.x,p.y-7*z,22*z);
+        [[-108,19],[105,-9],[-74,45],[88,37]].forEach(([rx,ry],i)=>{
+          ctx.fillStyle=i%2?'#a9a18a':'#c6b28d';ctx.beginPath();ctx.ellipse(rx,ry,4.5,2.6,.2,0,Math.PI*2);ctx.fill();
+        });
+        // A tiny frog rests on the bank and occasionally makes a small hop.
+        const hop=Math.pow(Math.max(0,Math.sin(t*.7+1.2)),8)*5;
+        ctx.fillStyle='#4e9253';ctx.beginPath();ctx.ellipse(103,31-hop,5,3,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#9acb70';ctx.beginPath();ctx.arc(100,28-hop,2,0,Math.PI*2);ctx.arc(106,28-hop,2,0,Math.PI*2);ctx.fill();
+      }else{
+        G.drawEmoji(ctx,'🚧',0,-4,22);
+      }
       ctx.restore();
-      label(ctx,built?'Lagoon':'Restore Lagoon',p.x,p.y+82*z,z);
+      label(ctx,built?'Fish Pond':'Restore Fish Pond',p.x,p.y+91*z,z);
     }
   }
 

@@ -187,7 +187,7 @@
         ${locked ? `<div class="lock">🔒 Lv ${d.level}</div>` : ''}</button>`;
     });
     ui.modal({
-      title: '🍄 Lagoon Decorations', body: cardsHtml(cards),
+      title: '🍄 Fish Pond Decorations', body: cardsHtml(cards),
       onMount: (el) => el.querySelectorAll('.card').forEach((b) => (b.onclick = () => {
         const d = D.decorType(b.dataset.id);
         if (s.level < d.level) { G.sfx('error'); return ui.toast(`${d.name} unlocks at level ${d.level}`); }
@@ -244,7 +244,7 @@
     if (g.t === 'sell') return `Sell ${n} ${g.id ? D.item(g.id).icon+' '+D.item(g.id).name : 'items'}`;
     if (g.t === 'water') return `Water ${n} growing crops 💧`;
     if (g.t === 'buy') {
-      const names = { plot: 'Clear a farm plot 🪓', cafe: 'Rebuild the Café ☕', aqua: 'Restore the Lagoon 🌊', stove: 'Buy a new stove 🔥', table: 'Buy a new table 🪑', decor: 'Buy lagoon decorations 🍄', tank: 'Expand the lagoon 🌊', waiter: 'Hire a waiter 🤵' };
+      const names = { plot: 'Clear a farm plot 🪓', cafe: 'Rebuild the Café ☕', aqua: 'Restore the Fish Pond 🌊', stove: 'Buy a new stove 🔥', table: 'Buy a new table 🪑', decor: 'Buy fish pond decorations 🍄', tank: 'Expand the Fish Pond 🌊', waiter: 'Hire a waiter 🤵' };
       const p = D.prod(g.id);
       return (p ? `Build the ${p.name} ${p.icon}` : names[g.id] || g.id) + (n > 1 ? ` ×${n}` : '');
     }
@@ -286,7 +286,7 @@
       ...D.fish.filter((x) => x.level === lv), ...D.decor.filter((x) => x.level === lv),
     ];
     if (D.areas.cafe.level === lv) un.push({ icon: '☕', name: 'Beach Café' });
-    if (D.areas.aqua.level === lv) un.push({ icon: '🌊', name: 'Lagoon Aquarium' });
+    if (D.areas.aqua.level === lv) un.push({ icon: '🌊', name: 'Fish Pond' });
     if (D.waiter.level === lv) un.push({ icon: '🤵', name: 'Waiter' });
     if (lv === 3) un.push({ icon: '🧺', name: 'Harvest All' });
     ui.modal({

@@ -11,7 +11,7 @@
   D.areas = {
     farm: { level: 1 },
     cafe: { level: 2, buildCost: 100, name: 'Garden Resto & Bar' },
-    aqua: { level: 4, buildCost: 300, name: 'Lagoon Aquarium' },
+    aqua: { level: 4, buildCost: 300, name: 'Fish Pond' },
   };
 
   // Unlockable player cosmetics. Purchases are stored in the player's save.
@@ -185,20 +185,20 @@
     { id: 'q9', giver: 'tomas', level: 3, title: 'Gone Fishing', text: 'Ahoy! Rebuild my old fishing dock and we\'ll have fresh fish every day.', goals: [{ t: 'buy', id: 'dock', n: 1 }, { t: 'collect', id: 'fish', n: 4 }], reward: { coins: 120, xp: 25 } },
     { id: 'q10', giver: 'lola', level: 3, title: 'Busy Kitchen', text: 'Two stoves are better than one!', goals: [{ t: 'buy', id: 'stove', n: 1 }, { t: 'serve', n: 15 }], reward: { coins: 150, xp: 30, gems: 3 } },
     { id: 'q11', giver: 'chief', level: 4, title: 'Moo!', text: 'A cow wandered over from the hills. Build a barn and feed her corn for milk.', goals: [{ t: 'buy', id: 'barn', n: 1 }, { t: 'collect', id: 'milk', n: 4 }], reward: { coins: 150, xp: 30 } },
-    { id: 'q12', giver: 'tomas', level: 4, title: 'The Old Lagoon', text: 'The lagoon used to be full of beautiful fish. Let\'s restore it! Open the Lagoon tab.', goals: [{ t: 'buy', id: 'aqua', n: 1 }], reward: { coins: 100, xp: 30, gems: 3 } },
+    { id: 'q12', giver: 'tomas', level: 4, title: 'The Fish Pond', text: 'Tomas\' fish pond used to be full of beautiful fish. Let\'s restore it! Open the Fish Pond tab.', goals: [{ t: 'buy', id: 'aqua', n: 1 }], reward: { coins: 100, xp: 30, gems: 3 } },
     { id: 'q13', giver: 'tomas', level: 4, title: 'Fishy Friends', text: 'Buy some fish and feed them. Tap the water to drop food. Happy fish drop coins!', goals: [{ t: 'buyFish', n: 3 }, { t: 'feed', n: 10 }], reward: { coins: 150, xp: 35 } },
     { id: 'q14', giver: 'lola', level: 4, title: 'Taco Time', text: 'Fresh fish, tomato, corn... Fish Tacos!', goals: [{ t: 'cook', id: 'taco', n: 2 }, { t: 'cook', id: 'pancakes', n: 1 }], reward: { coins: 180, xp: 40 } },
     { id: 'q15', giver: 'kiko', level: 5, title: 'Pretty Tank', text: 'The fish look bored. Decorations make them happier (and richer)!', goals: [{ t: 'buy', id: 'decor', n: 2 }], reward: { coins: 150, xp: 40, gems: 3 } },
     { id: 'q16', giver: 'kiko', level: 5, title: 'Strawberry Fields', text: 'I love strawberries! Grow lots of them, please?', goals: [{ t: 'harvest', id: 'strawberry', n: 12 }], reward: { coins: 200, xp: 45 } },
     { id: 'q17', giver: 'lola', level: 5, title: 'Movie Night', text: 'The village is having movie night. We need popcorn and shakes!', goals: [{ t: 'cook', id: 'popcorn', n: 2 }, { t: 'cook', id: 'shake', n: 2 }], reward: { coins: 220, xp: 50 } },
     { id: 'q18', giver: 'chief', level: 5, title: 'Room for Everyone', text: 'More villagers want to eat at the café. Add a table!', goals: [{ t: 'buy', id: 'table', n: 1 }, { t: 'serve', n: 30 }], reward: { coins: 250, xp: 50, gems: 4 } },
-    { id: 'q19', giver: 'tomas', level: 6, title: 'Coin Collector', text: 'Collect coins from your fish. A full lagoon is a rich lagoon!', goals: [{ t: 'fishcoins', n: 150 }], reward: { coins: 200, xp: 55 } },
+    { id: 'q19', giver: 'tomas', level: 6, title: 'Coin Collector', text: 'Collect coins from your fish. A lively fish pond is a rich fish pond!', goals: [{ t: 'fishcoins', n: 150 }], reward: { coins: 200, xp: 55 } },
     { id: 'q20', giver: 'chief', level: 6, title: 'Buzzing', text: 'Bees make the sweetest honey. Build a hive!', goals: [{ t: 'buy', id: 'hive', n: 1 }, { t: 'collect', id: 'honey', n: 3 }], reward: { coins: 300, xp: 60, gems: 4 } },
     { id: 'q21', giver: 'lola', level: 6, title: 'Chocolate Dreams', text: 'Kiko\'s birthday is coming! Bake Choco Cakes.', goals: [{ t: 'cook', id: 'cake', n: 3 }], reward: { coins: 300, xp: 65 } },
     { id: 'q22', giver: 'lola', level: 7, title: 'Island Favorite', text: 'Word is spreading about our café. Keep those customers smiling!', goals: [{ t: 'serve', n: 80 }, { t: 'cook', id: 'waffles', n: 2 }], reward: { coins: 400, xp: 80, gems: 5 } },
-    { id: 'q23', giver: 'kiko', level: 7, title: 'Bigger Tank', text: 'The fish need more room! Upgrade the lagoon.', goals: [{ t: 'buy', id: 'tank', n: 1 }], reward: { coins: 300, xp: 70 } },
+    { id: 'q23', giver: 'kiko', level: 7, title: 'Bigger Tank', text: 'The fish need more room! Expand the fish pond.', goals: [{ t: 'buy', id: 'tank', n: 1 }], reward: { coins: 300, xp: 70 } },
     { id: 'q24', giver: 'chief', level: 8, title: 'Harvest Festival', text: 'The Harvest Festival needs pumpkin pies for everyone!', goals: [{ t: 'harvest', id: 'pumpkin', n: 10 }, { t: 'cook', id: 'pie', n: 2 }], reward: { coins: 500, xp: 100, gems: 5 } },
-    { id: 'q25', giver: 'tomas', level: 9, title: 'Tropical Party', text: 'A beach party! Piña Coladas and a lagoon full of fish.', goals: [{ t: 'cook', id: 'colada', n: 3 }, { t: 'buyFish', n: 8 }], reward: { coins: 600, xp: 120 } },
+    { id: 'q25', giver: 'tomas', level: 9, title: 'Tropical Party', text: 'A beach party! Piña Coladas and a fish pond full of fish.', goals: [{ t: 'cook', id: 'colada', n: 3 }, { t: 'buyFish', n: 8 }], reward: { coins: 600, xp: 120 } },
     { id: 'q26', giver: 'tomas', level: 10, title: 'The Yacht', text: 'I found your yacht on the reef! With enough supplies we can repair it...', goals: [{ t: 'harvest', id: 'coconut', n: 30 }, { t: 'collect', id: 'fish', n: 20 }, { t: 'level', n: 10 }], reward: { coins: 1000, xp: 200, gems: 25 }, ending: true },
   ];
 
@@ -207,7 +207,7 @@
     (lv) => { const c = G.choice(D.crops.filter((x) => x.level <= lv)); const n = 6 + lv * 2; return { title: `${c.name} Delivery`, text: `Could you grow some ${c.name.toLowerCase()} for the village?`, goals: [{ t: 'harvest', id: c.id, n }], reward: { coins: n * c.sell + 20, xp: 10 + lv * 4 } }; },
     (lv) => { const d = G.choice(D.dishes.filter((x) => x.level <= lv)); if (!d) return null; return { title: `Craving ${d.name}`, text: `I just can't stop thinking about ${d.name}!`, goals: [{ t: 'cook', id: d.id, n: 2 }], reward: { coins: d.price * 3, xp: 12 + lv * 4 } }; },
     (lv) => (lv >= 2 ? { title: 'Lunch Rush', text: 'Big crowd coming to the café!', goals: [{ t: 'serve', n: 10 + lv * 2 }], reward: { coins: 60 + lv * 25, xp: 15 + lv * 5, gems: 1 } } : null),
-    (lv) => (lv >= 4 ? { title: 'Fish Feast', text: 'Feed the lagoon fish, they look hungry!', goals: [{ t: 'feed', n: 15 }], reward: { coins: 80 + lv * 15, xp: 15 + lv * 4 } } : null),
+    (lv) => (lv >= 4 ? { title: 'Fish Feast', text: 'Feed the fish pond residents, they look hungry!', goals: [{ t: 'feed', n: 15 }], reward: { coins: 80 + lv * 15, xp: 15 + lv * 4 } } : null),
   ];
 
   // Extra repeatable village commissions keep coins flowing between story milestones.
