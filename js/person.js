@@ -5,10 +5,10 @@
   G.HAIRS=['#2b1d14','#6b3e1e','#d4a54a','#b4441f'];
   G.drawPerson=function(ctx,x,y,s,o={}){
     const skin=o.skin||'#c68642',hair=o.hair||'#2b1d14',shirt=o.shirt||'#3b82f6',pants=o.pants||'#40516a';
-    const t=o.t||0,phase=t+(o.seed||0),walk=o.walk||0,step=Math.sin(walk*Math.PI*2);
-    const bob=walk>0?-Math.abs(step)*2.7:Math.sin(phase*2.1)*1.2;
+    const t=o.t||0,phase=t+(o.seed||0),walk=o.walk||0,step=Math.sin(walk*Math.PI*2),stride=Math.max(0,Math.cos(walk*Math.PI*2));
+    const bob=walk>0?-Math.pow(Math.max(0,step),1.35)*3.1:Math.sin(phase*2.1)*1.25;
     const kind=o.build||'classic',head=o.chibiScale||(kind==='kid'?1.48:kind==='elder'?1.4:1.45);
-    const sway=Math.sin(phase*1.55),breath=1+Math.sin(phase*1.8)*.014,idleSway=walk>0?step*.08:Math.sin(phase*1.35)*.035;
+    const sway=Math.sin(phase*1.55),breath=1+Math.sin(phase*1.8)*.018,idleSway=walk>0?step*.095:Math.sin(phase*1.35)*.045;
     ctx.save();ctx.translate(x,y+bob);ctx.scale(s*(o.look||1),s);if(o.rot)ctx.rotate(o.rot);
     ctx.lineCap='round';ctx.lineJoin='round';
     const line=(a,b,c,d)=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();};
@@ -16,12 +16,12 @@
     // Footwear, leg stance and body proportions are intentionally different per villager.
     const legGap=kind==='broad'?8:kind==='slim'?6:kind==='kid'?5:7;
     if(!o.sit){
-      const stride=step*(kind==='kid'?3.2:4.1);
+      const stride=step*(kind==='kid'?3.5:4.4), lift=stride>0?stride*.48:0, otherLift=stride<0?-stride*.48:0;
       ctx.strokeStyle=o.socks||'#f4e8d2';ctx.lineWidth=kind==='kid'?5:6;
-      line(-legGap,-19,-legGap+stride,-7);line(legGap,-19,legGap-stride,-7);
-      fillRound(-legGap-5+stride,-9,11,5,2,o.shoes||'#3c3544');
-      fillRound(legGap-5-stride,-9,11,5,2,o.shoes||'#3c3544');
-      ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(-legGap-2+stride,-8,3,1.2);
+      line(-legGap,-19,-legGap+stride,-7-lift);line(legGap,-19,legGap-stride,-7-otherLift);
+      fillRound(-legGap-5+stride,-9-lift,11,5,2,o.shoes||'#3c3544');
+      fillRound(legGap-5-stride,-9-otherLift,11,5,2,o.shoes||'#3c3544');
+      ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(-legGap-2+stride,-8-lift,3,1.2);
     }else{
       fillRound(-14,-16,28,10,4,pants);fillRound(-16,-6,12,6,3,o.shoes||'#3c3544');fillRound(4,-6,12,6,3,o.shoes||'#3c3544');
     }
@@ -68,7 +68,7 @@
     if(o.tie){ctx.fillStyle=o.tie;ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(3,-10);ctx.lineTo(0,1);ctx.lineTo(-3,-10);ctx.closePath();ctx.fill();}
     ctx.restore();
     // Arms animate differently for walking, waving, fishing and idle gestures.
-    const armSwing=walk>0?step*.9:sway*.16;
+    const armSwing=walk>0?step*1.05:sway*.2;
     const pose=o.pose||'relaxed';
     const arm=(side)=>{const shoulder=side*10,angle=(side===-1?(o.armL??armSwing):(o.armR??-armSwing));
       let elbowX=shoulder+side*Math.sin(angle)*9,elbowY=-45+Math.cos(angle)*8;
@@ -81,7 +81,7 @@
     };
     arm(-1);arm(1);
     // Head is intentionally oversized and individually shaped.
-    ctx.save();ctx.translate(0,-79);ctx.scale(head,head);ctx.translate(0,79);
+    ctx.save();ctx.translate(0,-79);ctx.rotate(walk>0?-step*.018:Math.sin(phase*1.1)*.012);ctx.scale(head,head);ctx.translate(0,79);
     const shape=o.faceShape||'soft';
     const hw=o.headWidth||1, hh=o.headHeight||1;
     ctx.save();ctx.translate(0,-81);ctx.scale(hw,hh);ctx.translate(0,81);

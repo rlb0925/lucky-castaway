@@ -70,7 +70,7 @@
   // people walking around the farm
   const avatar = { ...iso(7, 8.2), tx: null, ty: null, walk: 0, look: 1 };
   const V = D.villagers;
-  const walkers = Object.keys(V).map((id, k) => { const [i, j] = openWalkable()[(k * 7 + 3) % openWalkable().length]; const p = iso(i, j); return { id, x: p.x, y: p.y, tx: p.x, ty: p.y, walk: 0, look: 1, wait: k, emote: '', emoteT: 0, idleSeed: k * 2.37 }; });
+  const walkers = Object.keys(V).map((id, k) => { const [i, j] = openWalkable()[(k * 7 + 3) % openWalkable().length]; const p = iso(i, j); return { id, x: p.x, y: p.y, tx: p.x, ty: p.y, walk: 0, speed: 0, look: 1, wait: k, emote: '', emoteT: 0, idleSeed: k * 2.37 }; });
   const villagerLines = {
     chief: ['The island is looking better every day!', 'Remember to check your tasks 📜', 'Our ancestors farmed this land for centuries.'],
     lola: ['My café needs fresh ingredients!', 'Customers love a full counter.', 'Cooking is just love you can eat!'],
@@ -172,12 +172,12 @@
       const dx = v.tx - v.x, dy = v.ty - v.y, d = Math.hypot(dx, dy);
       v.emoteT = Math.max(0, (v.emoteT || 0) - dt);
       if (d < 2) {
-        v.walk = 0; v.wait -= dt;
+        v.walk = 0; v.speed = 0; v.wait -= dt;
         if (v.wait <= 0) {
           if (Math.random() < 0.58) { v.emote = G.choice(['wave','heart','sparkle','thought']); v.emoteT = G.rand(1.1,2.0); }
           const [i, j] = G.choice(nearbyWalkable(v.x,v.y)); const p = iso(i, j); v.tx = p.x; v.ty = p.y; v.wait = G.rand(3, 7);
         }
-      } else { const sp = Math.min(d, 48 * dt); v.x += (dx / d) * sp; v.y += (dy / d) * sp; v.walk += dt * 1.8; v.look = dx >= 0 ? 1 : -1; }
+      } else { const targetSpeed = Math.min(48, d * 1.8); v.speed += (targetSpeed - v.speed) * Math.min(1, dt * 3.5); const sp = Math.min(d, v.speed * dt); v.x += (dx / d) * sp; v.y += (dy / d) * sp; v.walk += dt * (1.35 + v.speed * .012); v.look = dx >= 0 ? 1 : -1; }
     });
     Farm.bubbles = Farm.bubbles.filter((b) => (b.t -= dt) > 0);
   };
