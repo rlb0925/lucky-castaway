@@ -82,9 +82,18 @@
 
   // ---------- camera ----------
   Farm.fit = (w, h) => {
-    const z = Math.min(w / (N * TW * 0.84), (h - 160) / (N * TH * 1.06));
-    Farm.cam.zoom = G.clamp(z, 0.35, 2.2);
-    Farm.cam.x = 0; Farm.cam.y = 176 - 10;
+    // Fit the actual expanded island coastline, not the smaller tile-grid
+    // estimate. The old 0.35 minimum forced the map wider than narrow phones.
+    const radius = islandRadius((G.state && G.state.level) || 1);
+    const worldW = radius * 96;
+    const worldH = radius * 49.6;
+    const availableW = Math.max(220, w - 28);
+    const availableH = Math.max(180, h - 190);
+    const z = Math.min(availableW / worldW, availableH / worldH);
+    Farm.cam.zoom = G.clamp(z, 0.20, 2.2);
+    Farm.cam.x = 0;
+    Farm.cam.y = 176;
+    groundWashKey = '';
   };
   Farm.toScreen = (wx, wy) => {
     const { w, h } = G.main, c = Farm.cam;
@@ -94,6 +103,46 @@
     const { w, h } = G.main, c = Farm.cam;
     return { x: (sx - w / 2) / c.zoom + c.x, y: (sy - h / 2) / c.zoom + c.y };
   };
+
+  // The island's soft ground washes are static between camera/level changes.
+  // Cache their gradients once instead of rebuilding hundreds of radial gradients
+  // on every animation frame, which was a major source of mobile and desktop lag.
+  let groundWashCanvas = null;
+  let groundWashKey = '';
+  function drawGroundWash(ctx, w, h, z, hw, hh, level) {
+    const c = Farm.cam;
+    const key = [w, h, z.toFixed(3), c.x.toFixed(1), c.y.toFixed(1), level,
+      (G.state && G.state.islandExpansions) || 0].join(':');
+    if (!groundWashCanvas || groundWashCanvas.width !== Math.ceil(w) || groundWashCanvas.height !== Math.ceil(h)) {
+      groundWashCanvas = document.createElement('canvas');
+      groundWashCanvas.width = Math.max(1, Math.ceil(w));
+      groundWashCanvas.height = Math.max(1, Math.ceil(h));
+      groundWashKey = '';
+    }
+    if (groundWashKey !== key) {
+      const layer = groundWashCanvas.getContext('2d');
+      layer.clearRect(0, 0, groundWashCanvas.width, groundWashCanvas.height);
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const k = kind[i][j];
+        if (k === 'water' || !insideIsland(i, j, level)) continue;
+        const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
+        const seed = (i * 17 + j * 23) % 9;
+        const base = k === 'sand' ? (seed % 2 ? '#f0d79a' : '#ead092') :
+          (seed % 3 === 0 ? '#63994a' : seed % 3 === 1 ? '#6b9f4d' : '#65964a');
+        const wash = layer.createRadialGradient(p.x - 5 * z, p.y - 5 * z, z, p.x, p.y, Math.max(hw * 1.65, hh * 2.1));
+        wash.addColorStop(0, base);
+        wash.addColorStop(.68, base);
+        wash.addColorStop(1, k === 'sand' ? 'rgba(235,211,151,0)' : 'rgba(101,150,74,0)');
+        layer.fillStyle = wash;
+        layer.beginPath();
+        layer.ellipse(p.x, p.y, hw * 1.7, hh * 2.05, 0, 0, Math.PI * 2);
+        layer.fill();
+      }
+      groundWashKey = key;
+    }
+    ctx.drawImage(groundWashCanvas, 0, 0, w, h);
+  }
+
   Farm.pan = (dx, dy) => {
     const c = Farm.cam;
     c.x = G.clamp(c.x - dx / c.zoom, -N * TW * 0.5, N * TW * 0.5);
@@ -372,17 +421,8 @@
       ctx.fillStyle = kind[i][j] === 'sand' ? '#c9a35b' : '#3f7d2c';
       ctx.beginPath(); ctx.moveTo(p.x - hw, p.y); ctx.lineTo(p.x, p.y + hh); ctx.lineTo(p.x + hw, p.y); ctx.lineTo(p.x + hw, p.y + 10 * z); ctx.lineTo(p.x, p.y + hh + 10 * z); ctx.lineTo(p.x - hw, p.y + 10 * z); ctx.fill();
     }
-    // Continuous, overlapping ground washes replace the visible diamond-tile checkerboard.
-    // The island still uses an isometric grid for placement, but the land itself reads as soil.
-    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-      const k = kind[i][j]; if (k === 'water' || !insideIsland(i,j,G.state.level)) continue;
-      const p = Farm.toScreen(iso(i, j).x, iso(i, j).y);
-      const seed=(i*17+j*23)%9;
-      const base=k==='sand'?(seed%2?'#f0d79a':'#ead092'):(seed%3===0?'#63994a':seed%3===1?'#6b9f4d':'#65964a');
-      const wash=ctx.createRadialGradient(p.x-5*z,p.y-5*z,1*z,p.x,p.y,Math.max(hw*1.65,hh*2.1));
-      wash.addColorStop(0,base);wash.addColorStop(.68,base);wash.addColorStop(1,k==='sand'?'rgba(235,211,151,0)':'rgba(101,150,74,0)');
-      ctx.fillStyle=wash;ctx.beginPath();ctx.ellipse(p.x,p.y,hw*1.7,hh*2.05,0,0,Math.PI*2);ctx.fill();
-    }
+    // Cached soft ground washes replace hundreds of radial gradients per frame.
+    drawGroundWash(ctx, w, h, z, hw, hh, s.level);
     // Soft irregular patches add natural variation without hard tile edges.
     for(let q=0;q<34;q++){
       const a=q*2.399,rad=2.2+(q%6)*.78;
