@@ -119,28 +119,31 @@
     ctx.beginPath(); ctx.moveTo(-3, -8); ctx.bezierCurveTo(-5, -54, bend * .3, -112, bend - 3, -154); ctx.stroke();
     const crownX = bend + sway, crownY = -160;
     ctx.save(); ctx.translate(crownX, crownY);
-    // Fronds are layered from back to front, with tapered leaf blades and fine midribs.
-    for (let i = 0; i < 10; i++) {
-      const a = -Math.PI / 2 + (i - 4.5) * .34 + Math.sin(t * .9 + i * 1.7) * .045;
-      const length = 78 + (i % 3) * 8;
+    // Each crown frond is built from a flexible rib and tapered leaflets.
+    // Subtle differences in length and curvature keep the canopy organic.
+    for (let i = 0; i < 11; i++) {
+      const a = -Math.PI / 2 + (i - 5) * .305 + Math.sin(t * .82 + i * 1.61) * .035;
+      const length = 70 + (i % 4) * 7;
       ctx.save(); ctx.rotate(a);
-      const leaf = ctx.createLinearGradient(0, -13, length, 7);
-      leaf.addColorStop(0, i % 2 ? '#3b984b' : '#58ad57'); leaf.addColorStop(.58, '#2d8846'); leaf.addColorStop(1, '#1d683c');
-      ctx.fillStyle = leaf; ctx.beginPath(); ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(length * .25, -17, length * .72, -11, length, 2);
-      ctx.bezierCurveTo(length * .72, 12, length * .25, 7, 0, 0); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#1b6839'; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(length * .55, -3, length, 2); ctx.stroke();
-      ctx.strokeStyle = 'rgba(18,91,47,.65)'; ctx.lineWidth = 1.35;
-      for (let q = 1; q <= 10; q++) {
-        const k = q / 11, lx = length * k, lift = Math.sin(k * Math.PI) * 4;
-        const spread = 7 + Math.sin(k * Math.PI) * 7;
-        ctx.beginPath(); ctx.moveTo(lx, -lift); ctx.quadraticCurveTo(lx + 4, -spread, lx + 9, -spread - 3);
-        ctx.moveTo(lx, -lift); ctx.quadraticCurveTo(lx + 4, spread, lx + 9, spread + 3); ctx.stroke();
+      const bend = Math.sin(t * 1.05 + i * 1.3) * 3.2;
+      ctx.strokeStyle = '#276c3d'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(length * .25, -5, length * .68, 8 + bend, length, 2 + bend); ctx.stroke();
+      for (let q = 1; q <= 15; q++) {
+        const u = q / 16, lx = length * u, taper = Math.sin(u * Math.PI) * (5.2 - u * 1.6);
+        const sweep = bend * u * u;
+        for (const side of [-1, 1]) {
+          const reach = taper * (side < 0 ? 1 : .82), leafEndX = lx + 5.5 + u * 3;
+          const leafEndY = 2 + sweep + side * reach;
+          ctx.fillStyle = side < 0 ? (i % 2 ? '#39884a' : '#4b9a50') : (i % 2 ? '#2f7842' : '#3d8d49');
+          ctx.beginPath(); ctx.moveTo(lx - 1.5, 1 + sweep);
+          ctx.quadraticCurveTo(lx + 1, side * reach * .72 + sweep, leafEndX, leafEndY);
+          ctx.quadraticCurveTo(lx + 3, side * reach * .42 + sweep, lx + 1.2, 2 + sweep);
+          ctx.closePath(); ctx.fill();
+        }
       }
-      // A fine warm highlight follows the upper edge of each frond.
-      ctx.strokeStyle = 'rgba(190,235,143,.34)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(8, -2); ctx.quadraticCurveTo(length * .5, -12, length - 5, 0); ctx.stroke();
+      ctx.strokeStyle = 'rgba(190,231,151,.3)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(5, -1); ctx.quadraticCurveTo(length * .52, -1, length - 4, 2 + bend); ctx.stroke();
       ctx.restore();
     }
     // Fresh green crown sheath, coconuts and small specular highlights.
