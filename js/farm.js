@@ -656,8 +656,9 @@
     drawIslandPath([[5,4],[6,5],[7,6],[8,7],[9,8],[10,9]],20);
     // A separate narrow garden lane follows the crop beds and animal paddock.
     drawIslandPath([[9,8],[8,10],[7,12],[6,14],[5,16],[4,18]],15);
-    // No dirt road crosses the shore or continues into the sea.
-    // The fishing pier has its own raised timber walkway.
+    // A short east-side path reaches the dock entrance, then hands off to timber.
+    drawIslandPath([[10,9],[12,8],[14,7],[16,5],[18,4]],15);
+    // No dirt road continues past the shoreline into the sea.
 
     // Timber fence around the rectangular crop district, matching the clear
     // farm-zone boundaries in the reference screenshots.
