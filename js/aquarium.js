@@ -1,4 +1,4 @@
-/* Lucky Castaway - LAGOON AQUARIUM (buy fish, feed them, collect coins, decorate) */
+/* Lucky Castaway - FISH POND AQUARIUM (buy fish, feed them, collect coins, decorate) */
 (function () {
   const G = window.G;
   const D = G.DATA;
@@ -151,7 +151,7 @@
       }
     });
     if (!s.aqua.fish.length) {
-      G.outlinedText(ctx, 'The lagoon is empty...', w / 2, h * 0.38, 22);
+      G.outlinedText(ctx, 'The fish pond is empty...', w / 2, h * 0.38, 22);
       G.outlinedText(ctx, 'Tap 🐠 Fish Shop to buy your first fish!', w / 2, h * 0.38 + 30, 16);
     } else if (s.aqua.fish.some(hungry) && !Aqua.food.length) {
       G.outlinedText(ctx, 'Tap the water to feed hungry fish 💭', w / 2, B.y + 26, 15);
@@ -201,7 +201,7 @@
 
   Aqua.buyFish = (id) => {
     const s = G.state, def = D.fishType(id);
-    if (s.aqua.fish.length >= D.tankCap[s.aqua.cap]) { G.sfx('error'); return G.ui.toast('The lagoon is full! Upgrade it for more room.'); }
+    if (s.aqua.fish.length >= D.tankCap[s.aqua.cap]) { G.sfx('error'); return G.ui.toast('The fish pond is full! Upgrade it for more room.'); }
     if (!G.spendCoins(def.cost)) return;
     const f = { id, uid: Date.now() + '' + Math.floor(Math.random() * 1000), feeds: 0, lastFed: 0, nextCoin: 0, coin: 0 };
     s.aqua.fish.push(f);
@@ -218,16 +218,16 @@
   };
   Aqua.upgrade = () => {
     const s = G.state, n = s.aqua.cap + 1;
-    if (n >= D.tankCap.length) return G.ui.toast('Your lagoon is already the biggest it can be! 🌊');
-    G.ui.confirm('Expand the Lagoon', `<div class="big-emoji">🌊</div>Room for <b>${D.tankCap[n]}</b> fish (now ${D.tankCap[s.aqua.cap]}).`, `Expand for ${G.fmt(D.tankCost[n])} 🪙`, () => {
+    if (n >= D.tankCap.length) return G.ui.toast('your fish pond is already the biggest it can be! 🌊');
+    G.ui.confirm('Expand the Fish Pond', `<div class="big-emoji">🌊</div>Room for <b>${D.tankCap[n]}</b> fish (now ${D.tankCap[s.aqua.cap]}).`, `Expand for ${G.fmt(D.tankCost[n])} 🪙`, () => {
       if (!G.spendCoins(D.tankCost[n])) return;
       s.aqua.cap = n; G.sfx('levelup'); G.track('buy', 'tank'); G.addXP(8);
     });
   };
   Aqua.build = () => {
     const s = G.state;
-    if (s.level < D.areas.aqua.level) return G.ui.toast(`The lagoon unlocks at level ${D.areas.aqua.level}.`);
-    G.ui.confirm('Restore the Lagoon', '<div class="big-emoji">🏝️ ➜ 🐠</div>The storm filled Tomas\' lagoon with mud. Clean it up and fill it with beautiful fish that earn you coins!', `Restore for ${D.areas.aqua.buildCost} 🪙`, () => {
+    if (s.level < D.areas.aqua.level) return G.ui.toast(`The fish pond unlocks at level ${D.areas.aqua.level}.`);
+    G.ui.confirm('Restore the Fish Pond', '<div class="big-emoji">🏝️ ➜ 🐠</div>The storm filled Tomas\' fish pond with mud. Clean it up and fill it with beautiful fish that earn you coins!', `Restore for ${D.areas.aqua.buildCost} 🪙`, () => {
       if (!G.spendCoins(D.areas.aqua.buildCost)) return;
       s.aqua.built = true; G.sfx('levelup'); G.fx.confetti(G.main.w, G.main.h, 80); G.track('buy', 'aqua'); G.addXP(10);
       // a free starter fish
